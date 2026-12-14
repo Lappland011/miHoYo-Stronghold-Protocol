@@ -7,8 +7,14 @@ through.
 
 - `tools/golden.mjs` builds the corpus from `data/*.json` (fixed order, fixed seeds) and reduces every scenario to a
   digest. Its header documents the families and the digest fields.
-- `test/golden/<family>.json` hold the digests (`roster`, `bonds`, `fields`, `matches`, `standins`, `diy`).
+- `test/golden/<family>.json` hold the digests (`roster`, `bonds`, `fields`, `matches`, `standins`).
 - `test/golden.test.js` recomputes them and compares. On a mismatch it prints the scenario, the field and old → new.
+
+## Regulation baseline from PR #28
+
+On Node 24, `roster-057` and `boss-boss_17-solo` match the stored Regulation golden at `12e98a1c`, the parent of PR #28. At `7e629f25` and `816a3c83` both computed digests differ from that older golden. Computing those two scenarios in isolated copies and comparing the complete scenario digests shows that the results at `7e629f25`, `816a3c83`, and PR #48 head `54e6b697` are identical. The two digest updates therefore capture drift already present after PR #28, independently of DIY removal. Reproduce with `node tools/golden.mjs --version act3autochess@V3_1 --family roster,fields --only roster-057,boss-boss_17-solo` in each checkout.
+
+The 12 retained Regulation match scenarios in PR #48 were also checked independently. In an isolated copy of `816a3c83`, disabling only `synthesizeBotRoster` in `server/match/match/phases.js` makes every one of their complete digests identical to the corresponding digest at `54e6b697`, including both stand-in coverage scenarios. The unmodified `7e629f25` and `816a3c83` runs already differ from their stored `coop2-NORMAL-14-standins` golden in `players.h_0.stats.dmgDealt` (3432478 to 3435171). Removing DIY bot rosters is an intentional match behavior change. The other four versions delete the two DIY-only match scenarios without moving their retained match digests.
 
 ## The corpus
 
@@ -17,9 +23,8 @@ through.
 | `roster` | 49 battles: every visible chess record (normal and elite) with every selectable skill and module (DESIGN §16), 12 operators per battle on a real stage (all 11 in turn) against the round's real wave three times over, every non-leader enemy kind of `data/enemies.json` as extra spawns (half of them bounties), placeable summons on the board, every equipment item, band, battle-side 机变 card and stage map card in turn, bonds from the board |
 | `bonds` | 46 battles: every bond at its activation threshold (1 layer) and at its top tier (999 layers) |
 | `fields` | 22 battles: every Final Assault / Hidden Core leader on a pair and a solo template (shared pool, 200 s cap) and the 联防 field with 1 and 2 helpers on the round's stage, both halves (carried HP / SP, a knocked-out operator, two leakers' enemies) |
-| `matches` | Full matches in virtual time: bot-only solo and co-op, server-run combat, boosted Hidden Core runs, partially owned human rosters and a human with no NORMAL operators (AI 托管, offline; `standIns` records the fielded stand-ins per round), and human 自选 picks with 调度中心 level 5 from the first prep (`diy` records shop draws and deployed pieces). `matchScenarios()` lists every configuration. |
+| `matches` | Full matches in virtual time: bot-only solo and co-op, server-run combat, boosted Hidden Core runs, partially owned human rosters and a human with no NORMAL operators (AI 托管, offline; `standIns` records the fielded stand-ins per round). `matchScenarios()` lists every configuration. |
 | `standins` | 10 battles: every NORMAL chess record (normal and elite, 110) fielded as its 补位 stand-in (`standIn: true`: the stand-in's body, backup skill / module and kit — all 17 stand-ins, every skill a chess names for them), 12 per battle by strength band, laid out by the stand-in's position on a real stage, against the round's real wave three times over plus 8 ground enemy kinds (melee stand-ins always meet an enemy), an item each, bonds from the board |
-| `diy` | battles of 自选 pieces (a DIY slot with its `diy` pick, `shared/diy.js`): every owned 6★ with an operator kit (`kits/index.js OPERATOR_KITS`) in each form of tiers 5 and 6 (normal; elite with no module and with each module) under each skill, then every prototype pick with a kit at its locked selection, normal and elite, 12 per battle against the round's real wave; a new operator kit adds its scenarios (the battle count grows with the kits) |
 
 Battles go through the production BattleSpec path (`server/sim/spec.js`, as browsers and the server's headless fields
 run them); matches construct `Match` directly with a `VirtualScheduler`. Every option is explicit, so a change to a
@@ -64,11 +69,11 @@ node tools/golden.mjs --twice                   # determinism: the corpus twice 
   hook list is frozen in the tool and the corpus is regenerated only on `golden:update` — but new data records do join
   the corpus there (the roster family enumerates `data/chess.json`).
 
-The original stand-in / DIY seeds remain as outcome regressions even when they field no such operator. The
+The original stand-in seeds remain as outcome regressions even when they field no such operator. The
 `coop2-NORMAL-1-unowned-roster` scenario supplies no owned NORMAL operators, so stand-in coverage does not depend on
-the bot choosing one of a small set of missing operators. `coop2-NORMAL-5-coverage-diy` covers the DIY path.
+the bot choosing one of a small set of missing operators.
 
 Historical versions (0.3.2 M2): pass `--version <official-id>` to use the snapshot in an isolated process/worker.
-The six corpora live under `<versionSlug>/`; root JSON files remain the default. Generate a historical corpus with
+The five corpora live under `<versionSlug>/`; root JSON files remain the default. Generate a historical corpus with
 `node tools/golden.mjs --version act1autochess --update --twice`; the second pass reverses scenario order.
 `test/versions-golden.test.js` checks corpus identity, engine errors and representative worker execution.

@@ -165,7 +165,7 @@ test('room.create frees the sole-held old room set for default plugins at maxSet
           manifest: 2,
           version: '1.0.0',
           app: '*',
-          api: 1,
+          api: 3,
           class: 'content',
           scope: ['room'],
           permissions: ['data.patch'],
@@ -862,7 +862,6 @@ test("startMatch: a version room plays in its version host (version + requireCs)
   assert.equal(opts.version, 'act2autochess@V2_1');
   assert.equal(opts.requireCs, true);
   assert.equal(opts.cs, cs);
-  assert.equal(Object.hasOwn(opts, 'kitted'), false, 'kitted only with gameplay plugins');
   assert.equal(opts.data, getVersionData('act2autochess@V2_1'));
   h.lobby.simPool = null;
   const q = h.player('B');
@@ -974,7 +973,7 @@ test('server/plugins/roomSets.js resolving act1autochess: a content / script / t
     contents: {
       resolve: (ids) => {
         built.push(['content', ids]);
-        return { ok: true, set: { cs: 'ee'.repeat(32), plugins: [], dataBytes: 0, modes: [], kitted: [] } };
+        return { ok: true, set: { cs: 'ee'.repeat(32), plugins: [], dataBytes: 0, modes: [] } };
       },
     },
     policy: null,
@@ -1086,7 +1085,7 @@ test('switching from player to spectator cancels a version vote in every officia
 function storedLoadout(version) {
   const chess = getVersionData(version).chess || {};
   for (const c of Object.values(chess)) {
-    if (!c || c.isGolden || c.visible === false || c.isHidden || c.isDiy) continue;
+    if (!c || c.isGolden || c.visible === false || c.isHidden) continue;
     if (c.baseId && c.baseId !== c.chessId) continue;
     const opt = loadoutOptions(c, c.goldenId ? chess[c.goldenId] : null);
     const skill = opt.skills.find((i) => i !== opt.defaultSkill);

@@ -1,6 +1,6 @@
 // Compact records → the existing DATA.md shapes (DESIGN §32.5). No official record is replaced here.
 import { RECORD_SCHEMA, OPERATOR_ART_SCHEMA, OPERATOR_ORIGIN_SCHEMA } from './recordsSchema.js';
-import { composeUnitRecord, statusKey } from '../standIn.js';
+import { composeUnitRecord } from '../standIn.js';
 import { clone, object, own, problem, jsonProblems, mergeData, recordId, namespace, RECORD_MAPS } from './dataUtils.js';
 import { validateSkillSpec, matchesSchema, MODS_SCHEMA } from './skillSpec.js';
 
@@ -123,7 +123,7 @@ function operator(data, r, pluginId, validateDsl) {
   if (r.op !== 1 || !recordId(r.charId, pluginId, 'char_x'))
     fail('PLUGIN_RECORD_ID', 'charId', 'namespaced charId required');
   if (
-    !['chess', 'diy', 'both'].includes(r.as) ||
+    r.as !== 'chess' ||
     typeof r.name !== 'string' ||
     !r.name ||
     !['PIONEER', 'WARRIOR', 'TANK', 'SNIPER', 'CASTER', 'MEDIC', 'SUPPORT', 'SPECIAL'].includes(r.profession) ||
@@ -207,7 +207,7 @@ function operator(data, r, pluginId, validateDsl) {
     const attackKind =
       f.attackKind ?? r.attackKind ?? (dmgType === 'heal' ? 'heal' : r.position === 'RANGED' ? 'ranged' : 'melee');
     // [ASSUMED] A compact MELEE form may set placeOnRanged: true without 「可以放置于远程位」.
-    // composeUnitRecord copies that boolean onto the shop chess and a 自选 piece (GitHub #676).
+    // composeUnitRecord copies that boolean onto the shop chess (GitHub #676).
     // Any other value, and the flag on a RANGED operator, is not stored.
     const placeOnRanged = r.position === 'MELEE' && f.placeOnRanged === true;
     return {
@@ -240,7 +240,7 @@ function operator(data, r, pluginId, validateDsl) {
       ...(placeOnRanged ? { placeOnRanged: true } : {}),
     };
   };
-  if (r.as !== 'diy') {
+  {
     const c = r.chess,
       tier = c?.tier,
       econ = data.config?.economy;
@@ -276,7 +276,6 @@ function operator(data, r, pluginId, validateDsl) {
         identifier: c.identifier ?? 10000,
         shopSortId: c.shopSortId ?? 10000,
         isHidden: c.hidden === true,
-        isDiy: false,
         visible: c.hidden !== true,
         chessType: 'PRESET',
         backup: { charId: r.charId, tmplId: null, skillIndex, uniEquipId: null, potRank: 0 },
@@ -297,28 +296,6 @@ function operator(data, r, pluginId, validateDsl) {
       data.bonds[id].members = [...data.bonds[id].members, baseId];
       if (c.hidden !== true) data.bonds[id].visibleMembers = [...data.bonds[id].visibleMembers, baseId];
     }
-  }
-  if (r.as !== 'chess') {
-    const backups = data.backups;
-    if (!backups?.diy || own(backups.units, r.charId))
-      fail('PLUGIN_RECORD_EXISTS', r.charId, 'DIY data missing or unit already exists');
-    for (const slot of Object.keys(backups.diy.slots))
-      for (const c of [data.chess[slot], data.chess[backups.diy.slots[slot].goldenId]]) {
-        const f = form(c.isGolden ? 'elite' : 'normal', clone(c.status));
-        unit.forms[statusKey(c.status)] = { ...f, skills: f.skills.map(({ isDefault, ...s }) => s) };
-      }
-    backups.units[r.charId] = unit;
-    // [ASSUMED] Hidden operators with both identities are also absent from owned DIY selection.
-    if (!r.chess?.hidden) backups.diy.ownedPool.push(r.charId);
-    backups.diy.operators[r.charId] = {
-      name: r.name,
-      rarity: r.rarity,
-      profession: r.profession,
-      subProfessionId: r.subProfessionId,
-      obtainable: !r.chess?.hidden,
-      powers: r.powers ?? [],
-      bonds: r.chess?.bonds ?? [data.config.economy.fallbackBondId],
-    };
   }
 }
 
@@ -429,6 +406,8 @@ export function expandRecords(data, records, { pluginId = null, validateDsl = nu
   const out = clone(data);
   for (const [i, r] of records.entries()) {
     try {
+      if (r?.op === 1 && (r.as === 'both' || r.as === 'diy'))
+        fail('PLUGIN_RECORD_TYPE', `records[${i}].as`, 'API 3 removed DIY records; migrate shop forms to as: chess');
       const metadata = operatorMetadataProblems(r, pluginId, out);
       if (metadata.length) {
         problems.push(...metadata);

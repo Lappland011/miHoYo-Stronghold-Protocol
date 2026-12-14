@@ -43,7 +43,7 @@ test('official effect format and optional expansion preserve legacy records', ()
   const next = expandFxRecords(base, [r], opts);
   assert.deepEqual(next.problems, []);
   assert.deepEqual(next.data.chess.chess_x_data_demo_guard_a.fx, r.fx);
-  assert.deepEqual(next.data.backups.units[r.charId].fx, r.fx);
+  assert.equal(next.data.backups.units[r.charId], undefined);
   r.fx.unit = '../bad';
   assert.equal(expandFxRecords(base, [r], opts).data, base);
 });
@@ -103,7 +103,7 @@ test('compiled assets merge under a private namespace and all files are pinned',
     name: 'FX',
     version: '1.0.0',
     app: '>=0.3.0 <0.4.0',
-    api: 1,
+    api: 3,
     class: 'cosmetic',
     permissions: ['assets.add'],
     assets: { fx: config },
@@ -260,7 +260,7 @@ test('registry, pack/check and studio findings accept fx-only cosmetics and warn
     name: 'Effects',
     version: '1.0.0',
     app: '>=0.3.0 <0.4.0',
-    api: 1,
+    api: 3,
     class: 'cosmetic',
     scope: ['room'],
     permissions: ['assets.add'],
@@ -298,7 +298,7 @@ test('saved content fx mapping and DSL action survive production content-set com
     name: 'Demo',
     version: '1.0.0',
     app: '>=0.3.0 <0.4.0',
-    api: 1,
+    api: 3,
     class: 'content',
     scope: ['room'],
     permissions: ['data.add', 'dsl'],

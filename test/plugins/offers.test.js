@@ -252,7 +252,7 @@ test('the part is read off a plugin folder like every other part, and a bad wind
     name: { zh: '窗口', en: 'Windows' },
     version: '1.0.0',
     app: '*',
-    api: 2,
+    api: 3,
     class: 'content',
     scope: ['room'],
     permissions: ['offers'],
@@ -298,7 +298,7 @@ test('the part belongs to the data classes and needs the offers permission (mani
   assert.deepEqual(PERMISSIONS.offers, ['content', 'script', 'trusted']);
   assert.ok(MANIFEST_FIELDS.includes('offers'));
   const ctx = (id) => ({ id, app: '0.3.0' });
-  const base = { manifest: 2, version: '1.0.0', app: '*', api: 2, scope: ['room'], offers: ['o.json'] };
+  const base = { manifest: 2, version: '1.0.0', app: '*', api: 3, scope: ['room'], offers: ['o.json'] };
   const missing = readPluginManifest({ ...base, class: 'content', permissions: [] }, ctx('demo'));
   assert.ok(missing.problems.some((p) => /PLUGIN_PERMISSION|offers/.test(p)));
   const cosmetic = readPluginManifest({ ...base, class: 'cosmetic', permissions: ['offers'] }, ctx('demo'));
@@ -310,7 +310,7 @@ test('the part belongs to the data classes and needs the offers permission (mani
 
 test('the schema names the part and the level, and the frozen API table carries the new names', () => {
   const schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'schemas/plugin.schema.json'), 'utf8'));
-  assert.equal(schema.properties.api.maximum, 2);
+  assert.equal(schema.properties.api.maximum, 3);
   const api = fs.readFileSync(path.join(ROOT, 'docs/PLUGIN-API.md'), 'utf8');
   for (const row of [
     'manifest.field.offers',
@@ -325,7 +325,7 @@ test('the schema names the part and the level, and the frozen API table carries 
   assert.match(doc, /^## 10b\. Offers/m);
 });
 
-function offerFolder(t, { apply = { funds: 3 }, cards, data } = {}) {
+function offerFolder(t, { apply = { funds: 3 }, cards, data, operators } = {}) {
   const parent = tmpdir('checked'),
     dir = path.join(parent, 'demo');
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
@@ -333,13 +333,14 @@ function offerFolder(t, { apply = { funds: 3 }, cards, data } = {}) {
     manifest: 2,
     id: 'demo',
     version: '1.0.0',
-    api: 2,
+    api: 3,
     app: '*',
     class: 'content',
     scope: ['room'],
-    permissions: ['offers', ...(data ? ['data.add'] : [])],
+    permissions: ['offers', ...(data || operators ? ['data.add'] : [])],
     offers: ['offers/early-pick.json'],
     ...(data ? { data: ['data.json'] } : {}),
+    ...(operators ? { operators: ['operators/op.json'] } : {}),
   });
   put(dir, 'offers/early-pick.json', window({ apply }));
   put(
@@ -348,6 +349,7 @@ function offerFolder(t, { apply = { funds: 3 }, cards, data } = {}) {
     cards || ['a', 'b', 'c', 'd'].map((id) => ({ id, name: id, desc: 'Grant', icon: 'funds' })),
   );
   if (data) put(dir, 'data.json', data);
+  if (operators) put(dir, 'operators/op.json', operators);
   return dir;
 }
 
@@ -448,27 +450,74 @@ test('official references and actual own records are accepted; foreign effects o
   assert.ok(readPluginFolder(offerFolder(t, { cards })).issues.some((i) => i.code === 'PLUGIN_OFFER_REFERENCE'));
 });
 
-test('offers require API 2; existing API 1 manifests still load without offers', (t) => {
+test('offers accept chess declared under manifest.parts.operators and still reject undeclared ones', (t) => {
+  const operators = {
+    op: 1,
+    charId: 'char_x_demo_guard',
+    name: '演示守卫',
+    profession: 'TANK',
+    subProfessionId: 'protector',
+    position: 'MELEE',
+    rarity: 4,
+    as: 'chess',
+    chess: { tier: 1, bonds: ['deputShip'] },
+    forms: {
+      normal: {
+        stats: { maxHp: 2000, atk: 200, def: 250, bat: 1.2, blockCnt: 3 },
+        rangeGrid: [
+          [0, 0],
+          [0, 1],
+        ],
+      },
+      elite: {
+        stats: { maxHp: 3000, atk: 300, def: 400, bat: 1.2, blockCnt: 3 },
+        rangeGrid: [
+          [0, 0],
+          [0, 1],
+        ],
+      },
+    },
+    skills: [
+      {
+        skillId: 'skx_demo_guard_1',
+        name: '守御',
+        duration: 10,
+        spCost: 20,
+        initSp: 20,
+        bb: { max_hp: 0.4, def: 0.5 },
+        default: true,
+      },
+    ],
+    trait: { desc: '阻挡三个敌人' },
+    kit: { ref: 'chess_char_1_02_a' },
+    art: { ref: 'char_199_yak' },
+  };
+  for (const chess of ['chess_x_demo_guard_a', 'chess_x_demo_guard_b']) {
+    const r = readPluginFolder(offerFolder(t, { apply: { chess }, operators }));
+    assert.deepEqual(r.problems, [], chess);
+  }
+  const missing = readPluginFolder(offerFolder(t, { apply: { chess: 'chess_x_demo_missing_a' }, operators }));
+  assert.equal(missing.plugin, null);
+  assert.ok(missing.issues.some((i) => i.code === 'PLUGIN_OFFER_REFERENCE'));
+});
+
+test('API 1 and 2 plugins are rejected whether or not they use offers', (t) => {
   const dir = offerFolder(t),
     file = path.join(dir, 'plugin.json'),
     m = JSON.parse(fs.readFileSync(file));
-  m.api = 1;
-  put(dir, 'plugin.json', m);
-  assert.ok(readPluginFolder(dir).issues.some((i) => i.code === 'PLUGIN_API'));
-  delete m.offers;
-  m.permissions = [];
-  put(dir, 'plugin.json', m);
-  const read = readPluginFolder(dir);
-  assert.deepEqual(read.problems, []);
-  assert.deepEqual(
-    Object.keys(read.plugin.content.files),
-    ['plugin.json'],
-    'unused offer files never enter old plugin identity',
-  );
+  for (const api of [1, 2]) {
+    m.api = api;
+    put(dir, 'plugin.json', m);
+    assert.ok(readPluginFolder(dir).issues.some((i) => i.code === 'PLUGIN_API'));
+    const withoutOffers = { ...m, permissions: [] };
+    delete withoutOffers.offers;
+    put(dir, 'plugin.json', withoutOffers);
+    assert.ok(readPluginFolder(dir).issues.some((i) => i.code === 'PLUGIN_API'));
+  }
 });
 
-test('unresolved official DIY placeholders are not grantable offer references', (t) => {
-  for (const chess of ['chess_char_5_diy1_a', 'chess_char_5_diy1_b']) {
+test('unknown chess ids are not grantable offer references', (t) => {
+  for (const chess of ['chess_char_9_99_a', 'chess_char_9_98_a']) {
     const r = readPluginFolder(offerFolder(t, { apply: { chess } }));
     assert.ok(
       r.issues.some((i) => i.code === 'PLUGIN_OFFER_REFERENCE'),

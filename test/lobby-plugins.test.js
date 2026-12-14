@@ -75,27 +75,35 @@ describe('room.setPlugins (P1a: cosmetic plugins)', () => {
         manifest: 2,
         version: '1.0.0',
         app: '*',
-        api: 1,
+        api: 3,
         class: 'content',
         permissions: ['data.patch'],
         data: ['d.json'],
       },
       { 'd.json': { patch: 1, ops: [] } },
     );
-    writePlugin(path.join(plugins, 'base'), cosmetic({ assets: { chars: { char_112_siege: { avatar: 'b.png' } } } }), {
-      'b.png': png(2, 2),
-    });
+    writePlugin(
+      path.join(plugins, 'base'),
+      cosmetic({ assets: { chars: { char_1033_swire2: { avatar: 'b.png' } } } }),
+      {
+        'b.png': png(2, 2),
+      },
+    );
     writePlugin(
       path.join(plugins, 'top'),
       cosmetic({ requires: { base: '*' }, assets: { chars: { char_102_texas: { avatar: 't.png' } } } }),
       { 't.png': png(2, 2) },
     );
-    writePlugin(path.join(plugins, 'fresh'), cosmetic({ assets: { chars: { char_112_siege: { avatar: 'f.png' } } } }), {
-      'f.png': png(2, 2, [1, 1, 1, 255]),
-    });
+    writePlugin(
+      path.join(plugins, 'fresh'),
+      cosmetic({ assets: { chars: { char_1033_swire2: { avatar: 'f.png' } } } }),
+      {
+        'f.png': png(2, 2, [1, 1, 1, 255]),
+      },
+    );
     writePlugin(
       path.join(plugins, 'later'),
-      cosmetic({ assets: { chars: { char_112_siege: { portrait: 'l.png' } } } }),
+      cosmetic({ assets: { chars: { char_1033_swire2: { portrait: 'l.png' } } } }),
       { 'l.png': png(2, 2, [5, 5, 5, 255]) },
     );
     srv = await startServer({
@@ -426,7 +434,7 @@ describe('room content sets (P1c: gameplay plugins)', () => {
     name: { zh: '测试数据', en: 'Test data' },
     version: '1.0.0',
     app: '*',
-    api: 1,
+    api: 3,
     class: 'content',
     scope: ['room'],
     permissions: ['data.patch', 'data.add'],
@@ -811,11 +819,6 @@ describe('room content sets (P1c: gameplay plugins)', () => {
     await room(host, 'solo');
     await ok(host, { t: 'room.setPlugins', plugins: [{ id: 'data-demo' }] });
     const s1 = await host.waitFor('room.state', (s) => s.content?.vanilla === false);
-    assert.deepEqual(
-      s1.content.kittedExtra,
-      ['char_x_data_demo_guard'],
-      "the operator a 自选 slot may field here, beside welcome's",
-    );
     // the plugin's operator is an operator of this room: its 练度 is accepted here (a 潜能 is not: it has no curve) …
     await refuse(
       host,
@@ -927,7 +930,7 @@ describe("the server owner's policy and the content-set limit (P1c)", () => {
     manifest: 2,
     version: '1.0.0',
     app: '*',
-    api: 1,
+    api: 3,
     class: 'content',
     scope: ['room'],
     permissions: ['data.patch'],
