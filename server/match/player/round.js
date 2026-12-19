@@ -18,6 +18,8 @@ import {
   spaceAnchorLane,
 } from '../../../shared/trailblazeSilverRail.js';
 
+import { FLEET, capacity } from '../../../shared/starskiff.js';
+
 export class PlayerRound {
   startRound(r) {
     this.round = { refreshes: 0, buys: 0, sells: 0, spent: 0, gainedChess: 0, arts: 0 };
@@ -74,6 +76,8 @@ export class PlayerRound {
       if (p.kind === 'item') this.releaseItemStock(p);
       for (const it of p.items || []) this.releaseItemStock(it);
     }
+    for (const it of this.starskiff?.items ?? []) this.releaseItemStock(it);
+    this.starskiff = null;
     this.board.clear();
     this.hand.fill(null);
     this.temp.fill(null);
@@ -114,6 +118,19 @@ export class PlayerRound {
     const railBonus = this.bondCountBonus[TRAILBLAZE_SILVER_RAIL_BOND] ?? 0;
     if (rail?.active && rail.count - railBonus >= 3) this.spaceAnchor ||= { ...SPACE_ANCHOR_DEFAULT };
     else this.spaceAnchor = null;
+    const cap = capacity(this.bonds[FLEET]);
+    if (cap && !this.starskiff) this.starskiff = this.newPiece('starskiff', FLEET, { items: [] });
+    if (this.starskiff) {
+      this.starskiff.cap = cap;
+      const policy = this._slotPolicy();
+      let used = 0;
+      this.starskiff.items = this.starskiff.items.filter((it) => {
+        if (cap && (!policy.occupies(it) || ++used <= policy.slotCap(cap))) return true;
+        this.stow(it, { allowTemp: true });
+        return false;
+      });
+      if (!cap) this.starskiff = null;
+    }
     syncGardens(this);
     syncCommand(this);
     this.dirty();
@@ -228,6 +245,7 @@ export class PlayerRound {
       ...(spaceAnchorLane(this.spaceAnchor) && this.bonds[TRAILBLAZE_SILVER_RAIL_BOND]?.active
         ? { spaceAnchors: [{ ...this.spaceAnchor }] }
         : {}),
+      ...(this.starskiff ? { starskiff: { items: this.starskiff.items.map((it) => it.id) } } : {}),
       ...commandBattleInput(this, units),
       bonds: bondSnapshot(reached ? this.bondsView() : this.bonds),
       ...(chimeras.length ? { chimeras } : {}),

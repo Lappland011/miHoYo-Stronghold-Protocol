@@ -97,7 +97,10 @@ import {
   closeAllDialogs,
   useTicker,
 } from '../ui/components.js';
-import { useGameData, GIcon } from '../ui/gameComponents.js';
+import { launchSkiff } from '../ui/starskiffFlight.js';
+import { dockSlots, dockRequest, equipDock, replacementValid } from '../ui/gameLogic/placement.js';
+import { DOCK } from '../../../shared/starskiff.js';
+import { useGameData, GIcon, UnitThumb } from '../ui/gameComponents.js';
 import { useFieldView } from '../ui/fieldHost.js';
 import { sideLayout, watchHudLayout } from '../ui/hudLayout.js';
 import { TopBar, liveLp, ownLeaks, uniteRemaining, tempInfo, tempReadyReason } from '../ui/hud.js';
@@ -539,6 +542,8 @@ function MatchScreen() {
   const hasPersonalChoice = !!personalChoice;
   const roomRules = useStore((s) => s.room?.content?.rules ?? null);
   const morphMode = ruleOption(roomRules, 'morphPairing');
+  const dockRef = useRef(null);
+  const dockGeo = useTileScreen(view, priv?.starskiff ? DOCK.row : null, DOCK.col);
   const unequipAllow = ruleOption(roomRules, 'unequip') === 'allow';
   const prepLoadoutOpen = ruleOption(roomRules, 'prepLoadout') === 'prep';
   const hasOffers = !!pub?.offers?.length;
@@ -776,6 +781,13 @@ function MatchScreen() {
   // prep rendering (own board) vs battle rendering (m.field). The field object present when prep starts is stale
   // (last round's battle): combat only enters an m.field pushed after that (a new object), and every new m.field
   // push (watch switch, reconnect) re-enters the battle view.
+  const launchingSkiff = !!(combat && priv?.starskiff && dockGeo && !watchingOther && !pen);
+  useEffect(() => {
+    if (launchingSkiff)
+      return launchSkiff(dockRef.current?.querySelector('.gm-skiff-body'), () =>
+        audio.skiffCue('skiffLaunch', performance.now()),
+      );
+  }, [launchingSkiff]);
   const showPrep = (mode === 'prep' || mode === 'boot') && !watchingOther;
 
   // public issue #602: while a piece is picked up on the own prep board — a deploy / equip / reposition drag, or the
@@ -1824,8 +1836,27 @@ function MatchScreen() {
         ptr.released = false;
         ptr.tile = null;
         // capture phase: marked before the drag controller (canvas listener) ends the drag
-        const onUp = () => {
+        ptr.ship = false;
+        const onUp = (ev) => {
           ptr.released = true;
+          const ship = live.current.priv?.starskiff;
+          const box = dockRef.current?.getBoundingClientRect();
+          const item = entry.piece;
+          const rec = item.kind === 'item' && gd.item(item.id);
+          if (
+            !box ||
+            !ship ||
+            !live.current.editable ||
+            rec?.itemType !== 'EQUIP' ||
+            ev.clientX < box.left ||
+            ev.clientX > box.right ||
+            ev.clientY < box.top ||
+            ev.clientY > box.bottom
+          )
+            return;
+          ptr.ship = true;
+          const request = dockRequest(live.current.placeCtx, item, t('星槎'));
+          void equipDock(request, openReplaceRef.current, actions);
         };
         window.addEventListener('pointerup', onUp, { passive: true, capture: true });
         moveOff = () => window.removeEventListener('pointerup', onUp, { capture: true });
@@ -1835,6 +1866,7 @@ function MatchScreen() {
       }),
       view.on('pieceDrop', async (e) => {
         endDrag();
+        if (ptr.ship) return;
         const L = live.current;
         if (!e || !L.editable) return;
         const entry = L.placeCtx?.pieces.get(e.uid);
@@ -1860,7 +1892,7 @@ function MatchScreen() {
         const tile = ptr.tile;
         endDrag();
         const L = live.current;
-        if (!e || e.dropped || !released || !L.editable) return;
+        if (ptr.ship || !e || e.dropped || !released || !L.editable) return;
         const src = L.placeCtx?.pieces.get(e.uid);
         if (!src) return;
         const onOwnSlot =
@@ -1974,15 +2006,7 @@ function MatchScreen() {
   // the dialog closes (nothing sent) when editing stops or its operator / item / equipped items changed meanwhile
   useEffect(() => {
     if (!replace) return;
-    const r = replace.request;
-    const target = placeCtx.pieces.get(r.targetUid)?.piece;
-    const items = Array.isArray(target?.items) ? target.items : [];
-    const still =
-      editable &&
-      !!target &&
-      !!placeCtx.pieces.get(r.item.uid) &&
-      r.options.every((o) => items.some((x) => x && x.uid === o.uid));
-    if (!still) closeReplace(null);
+    if (!replacementValid(placeCtx, replace.request)) closeReplace(null);
   }, [replace, placeCtx, editable]);
   useEffect(
     () => () => {
@@ -2665,6 +2689,46 @@ function MatchScreen() {
   return html`<div class=${cx('screen', 'gm', `gm--${mode}`, regView && 'gm--reg', isBossPhase(phase) && 'is-boss', drag && 'is-dragging', barCollapsed && 'is-collapsed', deployPartial && 'is-deploy-partial', (sp || hasPersonalChoice || offerBlocksPrep(pub?.offers)) && 'has-sp', sp && 'has-spdraft', pen && 'is-pen', readyWhy && 'has-readywhy')}
       data-camera=${pen ? 'pen' : camKind}>
     <div class="gm__field" ref=${hostRef} onContextMenu=${(e) => e.preventDefault()}></div>
+    ${
+      priv?.starskiff &&
+      dockGeo &&
+      !pen &&
+      !watchingOther &&
+      (showPrep || combat) &&
+      html`
+      <div class=${cx('gm-skiff', combat && 'is-launching')} ref=${dockRef}
+       style=${{ left: dockGeo.x + 'px', top: dockGeo.y + 'px', width: dockGeo.s * 1.595 + 'px' }}>
+        <div class="gm-skiff-body">
+          <svg class="gm-skiff-optics" aria-hidden="true" width="0" height="0">
+            <defs>
+              <filter id="skiff-refraction" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency=".047" numOctaves="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+            </defs>
+          </svg>
+          <span class="gm-skiff-wave" aria-hidden="true"></span>
+          <div class="gm-skiff-flight">
+            <span class="gm-skiff-air" aria-hidden="true"></span>
+            <img src=${data.get('assets')?.ui?.['starskiff-jade']} alt=${t('星槎')} draggable=${false}/>
+          </div>
+          <svg class="gm-skiff-jet" aria-hidden="true" width="1" height="1">
+            <path fill="var(--accent-glow)" opacity=".36"/>
+            <path fill="var(--accent-glow)"/>
+            <path fill="var(--action)"/>
+            <path class="gm-skiff-sparks"/>
+          </svg>
+        </div>
+        ${html`<div class="gm-skiff-slots">
+        ${Array.from({ length: dockSlots(placeCtx).length }, (_, i) => {
+          const it = priv.starskiff.items[i];
+          return html`<button type="button" key=${i} disabled=${!it || !editable || !unequipAllow}
+           title=${it ? gd.item(it.id)?.name : t('星槎')} onClick=${() => it && actions.unequip(it.uid)}>
+           ${it ? html`<${UnitThumb} kind="item" id=${it.id} size="sm" showTier=${false}/>` : '+'}
+         </button>`;
+        })}</div>`}
+      </div>`
+    }
     ${
       anchorVisible && view
         ? html`<${SpaceAnchorMarker} view=${view} anchor=${shownAnchor} editable=${editable}

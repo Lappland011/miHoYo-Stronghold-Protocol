@@ -10,6 +10,55 @@ import { boardTileOf, fieldTile } from './camera.js';
 import { deployedRecord, fieldsStandIn, standInOf } from './standIn.js';
 import { t } from '../../../../shared/i18n.js';
 import { morphSlotPolicy } from '../../../../shared/plugins/rules.js';
+import { DOCK } from '../../../../shared/starskiff.js';
+
+export function dockSlots(ctx) {
+  const ship = ctx.priv.starskiff;
+  const policy = morphSlotPolicy(ctx.morphMode, (it) => !!ctx.getItem(it.id)?.canGiveBond);
+  const used = policy.slotsUsed(ship.items);
+  const cap = policy.slotCap(ship.cap);
+  return {
+    length: ship.items.length + Math.max(0, cap - used),
+    accepts: (rec) =>
+      rec?.itemType === 'EQUIP' && !rec.kind?.startsWith('consume_on_equip') && policy.accepts(ship.items, rec),
+    full: (rec) => policy.occupies(rec) && used >= cap,
+    options: ship.items.filter((it) => policy.occupies(it)),
+  };
+}
+
+export function dockRequest(ctx, item, name) {
+  const ship = ctx.priv.starskiff;
+  const slots = dockSlots(ctx);
+  const rec = ctx.getItem(item.id);
+  if (!slots.accepts(rec)) return null;
+  const describe = (it) => ({ ...it, name: ctx.getItem(it.id)?.name || it.id });
+  return {
+    targetUid: ship.uid,
+    targetName: name,
+    targetId: 'starskiff',
+    capacity: ship.cap,
+    item: describe(item),
+    options: slots.full(rec) ? slots.options.map(describe) : [],
+  };
+}
+
+export async function equipDock(request, openReplace, actions) {
+  if (!request) return;
+  if (!request.options.length) return actions.equip(request.item.uid, request.targetUid);
+  const uid = await openReplace(request);
+  if (request.options.some((it) => it.uid === uid)) return actions.equip(request.item.uid, request.targetUid, uid);
+}
+
+export function replacementValid(ctx, r) {
+  const ship = ctx.priv?.starskiff;
+  const target = ship?.uid === r.targetUid ? ship : ctx.pieces.get(r.targetUid)?.piece;
+  return !!(
+    ctx.editable &&
+    target &&
+    ctx.pieces.get(r.item.uid) &&
+    r.options.every((o) => target.items?.some((it) => it?.uid === o.uid))
+  );
+}
 import { equipmentCapacity } from '../../../../shared/itemRules.js';
 import { duplicatePluginDeployment } from '../../../../shared/pluginDeployment.js';
 
@@ -584,7 +633,15 @@ export function equipMerges(ctx, uid, itemMergeCount = 2) {
 export function boardTargets(ctx, uid) {
   const legal = [];
   const illegal = [];
-  if (!ctx?.pieces?.get(uid)) return { legal, illegal };
+  const entry = ctx?.pieces?.get(uid);
+  if (!entry) return { legal, illegal };
+  // The dock is an equipment target outside the deployable field. Keep normal placement unchanged.
+  const ship = ctx.priv?.starskiff;
+  if (ctx.editable && ship && entry.piece.kind === 'item') {
+    const item = ctx.getItem(entry.piece.id);
+    const slots = dockSlots(ctx);
+    if (slots.accepts(item) && !slots.full(item)) legal.push([DOCK.row, DOCK.col]);
+  }
   for (let r = GEO.FIELD.r0; r <= GEO.FIELD.r1; r++) {
     for (let c = GEO.FIELD.c0; c <= GEO.FIELD.c1; c++) {
       const k = tileKey(r, c);
