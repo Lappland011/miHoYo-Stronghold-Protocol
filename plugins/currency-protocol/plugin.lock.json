@@ -5,8 +5,8 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "1edcd919405e4b48008b6208d97bb70995bd9ff017adc90d1507248c9be4452b",
-      "bytes": 4315
+      "sha256": "045a43041a562347e73b3668206082adc6f86c491d46081836a7100870fe6fe5",
+      "bytes": 6552
     },
     "assets/audio/silver-rail-approach.ogg": {
       "sha256": "c9275a7692afd5244c26a47d19e38ad62b700f31cb162ad09b0db8e039359ce7",
@@ -23,6 +23,10 @@
     "assets/bonds/counter.png": {
       "sha256": "b3c375d0466d144c3bdbb7bb14b18e2d21ee4e712aa231f5cdc6f96943b7220e",
       "bytes": 7425
+    },
+    "assets/bonds/damage-over-time.png": {
+      "sha256": "4b72dab5639157e3477613ec5e799ae2039a05fc87e6b4bd83ed6434adcd7fad",
+      "bytes": 10225
     },
     "assets/bonds/golden-hotel.png": {
       "sha256": "23f1cc1a07f79bc806cb48677f200cdd592dfb5e6eacda9741985770287980f7",
@@ -113,8 +117,20 @@
       "bytes": 59983
     },
     "i18n/en.json": {
-      "sha256": "65cb75b2e699fae599482b1d846c2dc24d3f60ae9254c00744052850f6226161",
-      "bytes": 4057
+      "sha256": "00458a6fccbb95d880088b70222460d59ac1add0a4e2432d8f0b549c25038162",
+      "bytes": 4490
+    },
+    "i18n/ja.json": {
+      "sha256": "0d6d9d2c242903a742667ebd9b85bad7b585b1e6cad65a3336e6eafbb7ed35e9",
+      "bytes": 924
+    },
+    "i18n/ko.json": {
+      "sha256": "d818defec84662ac0bdbf3dd3076559e9cd869d0bcefae3f58fb9bc242e89ec1",
+      "bytes": 861
+    },
+    "i18n/zh-TW.json": {
+      "sha256": "90c430f1f9f40394a715332601f0ed46eb0fa633ecc28aa6ef92b7088274b2e8",
+      "bytes": 705
     },
     "modules/bonds/area-attack/bond.json": {
       "sha256": "7e2e3437487b1f161fc2c8450942fff68629cc395b34cb977a4f8deb65e37a17",
@@ -137,8 +153,8 @@
       "bytes": 386
     },
     "modules/bonds/damage-over-time/bond.json": {
-      "sha256": "381153b497f0f68e0d9b283450a48884a22f162d6577a9c8ba8c77ae95463117",
-      "bytes": 364
+      "sha256": "25bed72044e85ce166f78be84e7be524e80be44640ebfb13136f2ec1f2ebce7c",
+      "bytes": 858
     },
     "modules/bonds/elation/bond.json": {
       "sha256": "70a82a80338187a00159be2d940a2885312bbb439100a3989ce99dffe55beb27",
@@ -189,8 +205,8 @@
       "bytes": 781
     },
     "plugin.json": {
-      "sha256": "31787b8a88b436918ba91a18625ca85b3fa275a918157934436d1860c15f868a",
-      "bytes": 3435
+      "sha256": "785ce61ae842032839485b4b9f452d8e6674d8948b09f21663420b50209ba64c",
+      "bytes": 3607
     }
   },
   "spine": {}
