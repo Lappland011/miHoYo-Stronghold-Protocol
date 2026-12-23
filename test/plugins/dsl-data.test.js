@@ -114,7 +114,7 @@ test('Mydei pays HP once to strike his surrounding tiles in either form', (t) =>
     const chessId = `chess_x_hsr_mydei_one_${suffix}`;
     const row = set.data.chess[chessId];
     assert.equal(row.tier, 2);
-    assert.equal(row.stats.blockCnt, 1);
+    assert.equal(row.stats.blockCnt, 2);
     assert.deepEqual(
       row.bonds.map((id) => set.data.bonds[id].name),
       ['奇兽花园', '黄金大饭店', '反击'],
@@ -203,7 +203,7 @@ for (const [id, stem] of [
     }
   });
 
-test('both March forms block two and hit a single enemy four tiles straight ahead', (t) => {
+test('both March forms block two and hit a single enemy two tiles straight ahead', (t) => {
   const set = characterContent(t, 'hsr-march-test');
   for (const form of ['a', 'b']) {
     const chessId = 'chess_x_hsr_march_test_one_' + form;
@@ -219,8 +219,6 @@ test('both March forms block two and hit a single enemy four tiles straight ahea
       [0, 0],
       [0, 1],
       [0, 2],
-      [0, 3],
-      [0, 4],
     ]);
     const h = makeBattle({
       data: new DataSource(set.data),
@@ -232,8 +230,8 @@ test('both March forms block two and hit a single enemy four tiles straight ahea
     const dummy = enemyRec({ key: 'dummy', hp: 10000, def: 0, speed: 0 });
     const spawn = (row, col) => h.b.spawnEnemy(dummy.key, { routeIndex: 0, pos: [row, col], def: dummy });
     const side = spawn(11, 6);
-    const beyond = spawn(10, 10);
-    const pair = [spawn(10, 9), spawn(10, 9)];
+    const beyond = spawn(10, 8);
+    const pair = [spawn(10, 7), spawn(10, 7)];
     const hits = [];
     h.b.on('damaged', ({ source, target, dmg }) => {
       if (source === march && dmg.isAttack) hits.push(target);
@@ -326,15 +324,15 @@ test('Welt deals ranged splash damage and creates a ten-second slow zone with a 
     assert.deepEqual(rec.bonds, ['bond_x_currency_protocol_express_rail', 'bond_x_currency_protocol_area_attack']);
     assert.deepEqual(rec.rangeGrid, [
       [0, 0],
+      [-1, 1],
+      [-1, 2],
+      [-1, 3],
       [0, 1],
       [0, 2],
       [0, 3],
-      [-1, 0],
-      [-1, 1],
-      [-1, 2],
-      [1, 0],
       [1, 1],
       [1, 2],
+      [1, 3],
     ]);
     assert.deepEqual(rec.talents, []);
     const foe = flying ? 'enemy_1005_yokai' : enemy;
@@ -987,6 +985,26 @@ test('a DSL literal that reaches kit setup is a content fault, not a fight', () 
   assert.ok(bad.result().errors > 0);
 });
 
+test('Cipher casts at the permanent extended edge of the Patron grid', (t) => {
+  const set = characterContent(t, 'hsr-cipher');
+  const id = 'chess_x_hsr_cipher_one_b';
+  const h = makeBattle({
+    data: new DataSource(set.data),
+    autoFinish: false,
+    units: [{ chessId: id, row: 10, col: 5, dir: 'RIGHT' }],
+  });
+  h.b.start();
+  const unit = h.unit(id);
+  unit.atkCd = 20;
+  h.spawn('dummy', { pos: [10, 9], routeIndex: 0, def: enemyRec({ key: 'dummy', hp: 50000, speed: 0 }) });
+  unit.skill.gainSp(18, 'talent');
+  h.step();
+  assert.equal(unit.skill.activations, 0);
+  h.b.addBuff(unit, { key: 'module', mods: { rangeExtend: 1 }, persist: true });
+  h.step();
+  assert.equal(unit.skill.activations, 1);
+});
+
 test('Cipher banks actual allied HP damage and divides one payout among the Patron and neighbors', (t) => {
   const set = characterContent(t, 'hsr-cipher');
   for (const elite of [false, true]) {
@@ -1356,7 +1374,7 @@ test('Little Ica resists lethal ignoreSelect and HP-loss effects, Hyacine redepl
   close(allyOut.maxHp, baseOut);
   h.b.retreat(ica, { permanent: true, reason: 'expired' });
   assert.equal(ica.alive, false);
-  assert.equal(h.b.relocate(allyIn, 10, 4), true);
+  assert.equal(h.b.relocate(allyIn, 10, 3), true);
   assert.equal(h.b.relocate(allyOut, 10, 7), true);
   h.step();
   close(allyIn.maxHp, baseIn);
@@ -1632,7 +1650,7 @@ test('Cipher multiplayer authority handover preserves Patron damage while anothe
   const ds = new DataSource(cipherSet.data);
   const poolMax = 500000;
   const stageId = Object.keys(cipherSet.data.stages)[0];
-  const bossRoute = { motion: 'WALK', start: [3, 6], end: [3, 6], steps: [{ t: 'wait', s: 99999 }] };
+  const bossRoute = { motion: 'WALK', start: [3, 4], end: [3, 4], steps: [{ t: 'wait', s: 99999 }] };
   const specB1 = buildBattleSpec({
     kind: 'boss',
     fieldId: 'b1',

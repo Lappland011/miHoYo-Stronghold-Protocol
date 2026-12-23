@@ -13,12 +13,22 @@ import { makeMatch, DATA } from '../match/harness.js';
 import { officialModeId } from '../../shared/versions.js';
 import { installOperatorTraits } from '../../public/js/battle/operatorTraits.js';
 import { setGameData } from '../../server/sim/content/support/index.js';
+import { canPlace, positionClass } from '../../server/match/board.js';
+import { deploymentForAttack } from '../../shared/plugins/hsrCombat.js';
+import { resolveProfile } from '../../server/sim/professions.js';
 import { DataSource } from '../../server/sim/simdata.js';
 import { makeBattle } from '../helpers/battleHarness.js';
 import { resolveTestChessId, testChessOptionLabel, testChessOptions } from '../../public/js/ui/testContentIds.js';
 import { createDataStore } from '../../public/js/data.js';
 
 const roster = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/currency-roster-test/roster.json'), 'utf8'));
+
+test('HSR attack kind takes precedence over legacy deployment metadata', () => {
+  assert.equal(deploymentForAttack('ranged', 'MELEE'), 'RANGED');
+  assert.equal(deploymentForAttack('heal', 'MELEE'), 'RANGED');
+  assert.equal(deploymentForAttack('melee', 'RANGED'), 'MELEE');
+  assert.equal(deploymentForAttack('none', 'MELEE'), 'MELEE');
+});
 
 test('generated roster files match the source without rewriting them', () => {
   assert.match(
@@ -81,6 +91,38 @@ test('the design roster is the only visible shop roster in its test version', (t
   const consoleOptions = testChessOptions(data.chess);
   assert.equal(visible.length, 55);
   assert.equal(consoleOptions.length, 110);
+  const source = new DataSource(data);
+  for (const rec of Object.values(data.chess).filter((c) => c.charId?.startsWith('char_x_currency_roster_test_'))) {
+    const def = source.getChess(rec.chessId);
+    const profile = resolveProfile(def);
+    const groundOnly =
+      ['三月七·存护', '砂金', '刻律德菈'].includes(rec.name) || (def.attackKind === 'melee' && rec.name !== '翡翠');
+    const tiles = new Map([
+      ['10,4', 'melee'],
+      ['10,5', 'ranged'],
+    ]);
+    assert.equal(canPlace(tiles, positionClass(rec), 10, 4), true, rec.name);
+    assert.equal(canPlace(tiles, positionClass(rec), 10, 5), !groundOnly, rec.name);
+    assert.equal(profile.sub, null, rec.name);
+    assert.ok(
+      def.rangeGrid.some(([r, c]) => r === 0 && c === 0),
+      rec.name,
+    );
+    assert.equal(profile.canHitFly, def.attackKind === 'ranged', rec.name);
+    assert.equal(profile.priority, def.attackKind === 'ranged' ? 'fly' : null, rec.name);
+    assert.equal(profile.maxTargets, rec.name === '雪衣' ? 2 : 1, rec.name);
+    assert.equal(profile.noAttack, rec.name === '爻光', rec.name);
+    assert.equal(!!profile.noHeal, false, rec.name);
+    assert.equal(profile.hitAllBlocked, false, rec.name);
+    if (rec.name === '三月七·存护' || rec.name === '砂金' || rec.name === '刻律德菈') {
+      assert.equal(def.position, 'MELEE');
+      assert.equal(profile.attack, 'ranged');
+    }
+    if (rec.name === '翡翠') {
+      assert.equal(def.position, 'RANGED');
+      assert.equal(profile.attack, 'melee');
+    }
+  }
   assert.equal(Object.values(data.chess).filter((c) => c.chessId?.startsWith('chess_char_') && c.visible).length, 0);
   assert.equal(new Set(roster.characters.map((c) => c.id)).size, roster.characters.length);
   const operators = JSON.parse(
@@ -438,4 +480,36 @@ test('skill template grants only active bonds when the placeholder skill starts'
   );
   assert.ok(player.bonds[active].layers > 1);
   assert.deepEqual(h.b.errors, []);
+});
+
+test('roster heals use the designed base, splash ratio and ally eligibility', (t) => {
+  const data = new DataSource(composed(t).data);
+  for (const [id, ratio] of [
+    ['014', 0.5],
+    ['051', 1],
+    ['017', 0],
+  ]) {
+    const h = makeBattle({
+      data,
+      autoFinish: false,
+      units: [
+        { uid: 1, chessId: 'chess_x_currency_roster_test_' + id + '_a', row: 10, col: 4 },
+        { uid: 2, chessId: 'chess_x_currency_roster_test_002_a', row: 10, col: 5 },
+        { uid: 3, chessId: 'chess_x_currency_roster_test_007_a', row: 10, col: 6 },
+        { uid: 4, chessId: 'chess_x_currency_roster_test_012_a', row: 9, col: 5 },
+      ],
+    });
+    h.b.start();
+    const [healer, main, neighbor, immune] = [1, 2, 3, 4].map((uid) => h.unit(uid));
+    main.hp = 1;
+    neighbor.hp = neighbor.maxHp / 2;
+    immune.hp = immune.maxHp / 2;
+    h.b.addBuff(immune, { key: 'test:noheal', flags: { noHeal: true }, duration: 2 });
+    const amount = id === '017' ? healer.maxHp * 0.1 : healer.s.atk * 0.5;
+    h.step();
+    assert.ok(Math.abs(main.hp - 1 - amount) < 1e-6, id);
+    assert.ok(Math.abs(neighbor.hp - neighbor.maxHp / 2 - amount * ratio) < 1e-6, id);
+    assert.equal(immune.hp, immune.maxHp / 2);
+    assert.deepEqual(h.b.errors, []);
+  }
 });

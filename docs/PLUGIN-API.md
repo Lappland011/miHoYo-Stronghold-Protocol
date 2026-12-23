@@ -165,6 +165,8 @@ replacement. No route or frozen plugin grammar member is added; the stable surfa
 | `record.operator.powers` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
 | `record.operator.dmgType` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
 | `record.operator.attackKind` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
+| `record.operator.deploymentOverride` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
+| `record.operator.basicCombat` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
 | `record.operator.projectile` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
 | `record.operator.canHitFly` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
 | `record.operator.targetPriority` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
@@ -646,3 +648,14 @@ therefore remains unchanged. See PLUGIN-GUIDE.md for the fields, bounds, preview
 ### Battle result layer grants
 
 Use `{"layers":{"bond":"highestActivePerPair","amount":1}}` only on `battleResult` with a positive integer amount. Each pair of surviving board chess pieces grants that amount to one active bond with the most layers. Ties use ascending bond ID. No active bond or no complete pair grants nothing.
+
+## HSR combat roles
+
+For compact `hsr-*` and `currency-roster-test` operators, omit `profession`, `subProfessionId` and `subProfessionName`. Declare `attackKind`, `dmgType` and `position`. Set `canHitFly` when overriding the default.
+Valid legacy class values are ignored for these operators. Other compact operator plugins still require
+`profession` and `subProfessionId`.
+
+See [operator fields and JSON example](HSR-COMBAT.md#example-operator-fields) and
+[range at cast time](HSR-COMBAT.md#range-at-cast-time). The compact input may omit `basicCombat`.
+Expansion supplies an object even for standard attacks. Preserve it when consuming expanded records.
+Use explicit gameplay criteria for new equipment and bonds. HSR records have no legacy class to match.
