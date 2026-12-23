@@ -39,8 +39,9 @@ function fixture(t) {
         disconnect() {
           this.disconnected++;
         },
-        start(at) {
+        start(at, offset) {
           this.at = at;
+          this.offset = offset;
         },
         stop() {
           this.stopped++;
@@ -78,6 +79,69 @@ function fixture(t) {
     },
   };
 }
+
+function railFixture(t) {
+  const f = fixture(t);
+  const battle = { silverRailApproach: 'pass.ogg', silverRailImpact: 'hit.ogg' };
+  f.a.getManifest = () => ({ audio: { sfx: { battle } } });
+  f.a._buffer = async (url) => ({ duration: 5.253, url });
+  return f;
+}
+
+test('the continuous whistle starts 2.1 real seconds early at both battle speeds and pauses with the field', async (t) => {
+  const { a, sources } = railFixture(t);
+  for (const speed of [1, 2]) {
+    a.setFieldUnits([]);
+    const n = sources.length;
+    a.syncSilverRail(25 - 2.2 * speed, speed, [25]);
+    await flush();
+    assert.equal(sources.length, n);
+    const time = 25 - 2.09 * speed;
+    a.syncSilverRail(time, speed, [25, 25]);
+    await flush();
+    assert.equal(sources.length, n + 1);
+    assert.equal(sources[n].buffer.url, 'pass.ogg');
+    assert.ok(Math.abs(sources[n].offset - 0.01) < 1e-6);
+    assert.equal(sources[n].playbackRate.value, 1);
+    a.syncSilverRail(time, speed, [25]);
+    assert.equal(sources[n].playbackRate.value, 0);
+    a.syncSilverRail(25, speed, []);
+    assert.equal(sources[n].playbackRate.value, 1);
+    a.silverRailImpact();
+    a.silverRailImpact();
+    await flush();
+    assert.equal(sources.length, n + 2);
+    assert.equal(sources[n + 1].buffer.url, 'hit.ogg');
+    a.stopFieldSounds();
+    assert.ok(sources.every((s) => s.stopped === 1));
+  }
+});
+
+test('joining mid-pass permits an impact without cueing another whistle', async (t) => {
+  const { a, sources } = railFixture(t);
+  a.syncSilverRail(27, 2, []);
+  a.silverRailImpact();
+  await flush();
+  assert.deepEqual(
+    sources.map((s) => s.buffer.url),
+    ['hit.ogg'],
+  );
+});
+
+test('muted and obsolete Silver Rail cues cannot start', async (t) => {
+  const { a, sources } = railFixture(t);
+  a.volumes.muted = true;
+  a.syncSilverRail(21, 2, [25]);
+  a.silverRailImpact();
+  await flush();
+  assert.equal(sources.length, 0);
+  a.volumes.muted = false;
+  a.syncSilverRail(46, 2, [50]);
+  a.silverRailImpact();
+  a.setFieldUnits([]);
+  await flush();
+  assert.equal(sources.length, 0);
+});
 
 test('popOldest stops the oldest instance, admits the newest and releases exactly once', async (t) => {
   const f = fixture(t);
@@ -761,4 +825,55 @@ test('screen cleanup stops playing field sounds once while UI and prep bond feed
   assert.equal(f.a.voiceNode, nextVoice, 'late end callbacks leave the next line alone');
   assert.equal(f.a.voiceGate.playing?.slot, 'select');
   assert.equal(f.a.landLimiter.active, 1, 'late end callbacks leave the next landing alone');
+});
+
+test('Starskiff cues follow battle speed, pause, mute, and field teardown', (t) => {
+  const { a, sources } = fixture(t);
+  a.ctx.createBuffer = (_, length, rate) => {
+    const data = new Float32Array(length);
+    return { duration: length / rate, getChannelData: () => data };
+  };
+  a.volumes.muted = true;
+  a.skiffCue('skiffLock', 5);
+  assert.equal(sources.length, 0);
+  a.volumes.muted = false;
+  a.skiffCue('skiffLock', 5, 2);
+  a.skiffCue('skiffLock', 5, 2);
+  assert.equal(sources.length, 1);
+  assert.equal(sources[0].buffer.duration, 0.25);
+  a.syncSkiffSounds(5);
+  a.syncSkiffSounds(5);
+  assert.equal(sources[0].playbackRate.value, 0);
+  a.syncSkiffSounds(5.1);
+  assert.equal(sources[0].playbackRate.value, 1);
+  a.skiffCue('skiffLaser', 5.5, 2);
+  assert.equal(sources[0].stopped, 1);
+  assert.equal(sources[1].buffer.duration, 0.54);
+  const beam = sources[1].buffer.getChannelData(0);
+  assert.ok(
+    beam.slice(13230, 15435).some((v) => Math.abs(v) > 0.25),
+    'beam still resonates after 300 ms',
+  );
+  a.skiffCue('skiffLaunch', 6, 2);
+  assert.equal(sources[2].buffer.duration, 0.88);
+  a.syncSkiffSounds(5.5);
+  a.syncSkiffSounds(5.5);
+  assert.equal(sources[2].playbackRate.value, 1);
+  assert.notEqual(sources[2].buffer, sources[1].buffer);
+  for (const src of sources) {
+    const data = src.buffer.getChannelData(0);
+    assert.ok(data.every((v) => Number.isFinite(v) && Math.abs(v) < 1));
+    assert.ok(data.some((v) => Math.abs(v) > 0.08));
+    if (src === sources[0]) {
+      const peak = (part) => Math.max(...part.map(Math.abs));
+      assert.ok(peak(data.slice(0, 220)) < 0.01, 'soft first 5 ms');
+      assert.ok(peak(data) > 0.1 && peak(data) < 0.16);
+      assert.ok(peak(data.slice(8820)) < 0.001, 'fades before the laser');
+    }
+  }
+  a.stopFieldSounds();
+  assert.equal(sources[1].stopped, 1);
+  a.skiffCue('skiffLock', 6, 1);
+  assert.equal(sources[2].stopped, 1);
+  assert.equal(sources[3].buffer.duration, 0.5);
 });

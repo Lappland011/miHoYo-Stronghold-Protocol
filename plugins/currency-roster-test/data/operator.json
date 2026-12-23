@@ -3,8 +3,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_001",
     "name": "卡芙卡",
-    "profession": "SNIPER",
-    "subProfessionId": "fastshot",
     "position": "RANGED",
     "rarity": 6,
     "as": "chess",
@@ -131,15 +129,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_002",
     "name": "克拉拉",
-    "profession": "TANK",
-    "subProfessionId": "unyield",
     "position": "MELEE",
     "rarity": 6,
     "as": "chess",
     "chess": {
       "tier": 5,
       "bonds": [
-        "bond_x_currency_roster_test_stellar_travelers",
+        "bond_x_currency_protocol_stellar_travelers",
         "bond_x_currency_roster_test_little_giants"
       ]
     },
@@ -249,147 +245,17 @@
   },
   {
     "op": 1,
-    "charId": "char_x_currency_roster_test_003",
-    "name": "丹恒•饮月",
-    "profession": "CASTER",
-    "subProfessionId": "mystic",
-    "position": "RANGED",
-    "rarity": 6,
-    "as": "chess",
-    "chess": {
-      "tier": 5,
-      "bonds": [
-        "bond_x_currency_protocol_express_rail",
-        "bond_x_currency_roster_test_high_cloud_five"
-      ]
-    },
-    "forms": {
-      "normal": {
-        "trait": {
-          "desc": "<备战期部署时>可以选择“连击／召唤／守护”其中一个羁绊加入，并为自身的所有羁绊提供20层临时层数，在自身下场后移除。",
-          "dsl": {
-            "dsl": 1,
-            "meta": {
-              "on": []
-            }
-          }
-        },
-        "stats": {
-          "maxHp": 2850,
-          "atk": 430,
-          "def": 300,
-          "bat": 1.2,
-          "blockCnt": 0
-        },
-        "rangeGrid": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            -1,
-            0
-          ]
-        ]
-      },
-      "elite": {
-        "trait": {
-          "desc": "<备战期部署时>可以选择“连击／召唤／守护”其中一个羁绊加入，并为自身的所有羁绊提供40层临时层数，在自身下场后移除。",
-          "dsl": {
-            "dsl": 1,
-            "meta": {
-              "on": []
-            }
-          }
-        },
-        "stats": {
-          "maxHp": 4560,
-          "atk": 688,
-          "def": 480,
-          "bat": 1.2,
-          "blockCnt": 0
-        },
-        "rangeGrid": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            -1,
-            0
-          ]
-        ]
-      }
-    },
-    "skills": [
-      {
-        "skillId": "skx_currency_roster_test_003_1",
-        "name": "测试技能",
-        "desc": "自动释放测试技能。",
-        "skillType": "AUTO",
-        "spCost": 20,
-        "initSp": 0,
-        "default": true
-      }
-    ],
-    "kit": {
-      "dsl": {
-        "dsl": 1,
-        "pluginId": "currency-roster-test",
-        "skill": {
-          "kind": "instant",
-          "spCost": 20,
-          "initSp": 0,
-          "trigger": "SP_FULL",
-          "on": {
-            "start": []
-          }
-        }
-      }
-    },
-    "art": {
-      "ref": "char_140_whitew"
-    }
-  },
-  {
-    "op": 1,
     "charId": "char_x_currency_roster_test_004",
     "name": "雪衣",
-    "profession": "PIONEER",
-    "subProfessionId": "charger",
     "position": "MELEE",
     "rarity": 6,
     "as": "chess",
     "chess": {
       "tier": 5,
       "bonds": [
-        "bond_x_currency_roster_test_xianzhou_fleet",
+        "bond_x_currency_protocol_xianzhou_fleet",
         "bond_x_currency_protocol_follow_up",
-        "bond_x_currency_roster_test_break"
+        "bond_x_currency_protocol_break"
       ]
     },
     "forms": {
@@ -500,8 +366,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_005",
     "name": "翡翠",
-    "profession": "CASTER",
-    "subProfessionId": "mystic",
     "position": "RANGED",
     "rarity": 6,
     "as": "chess",
@@ -628,8 +492,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_006",
     "name": "阿格莱雅",
-    "profession": "PIONEER",
-    "subProfessionId": "charger",
     "position": "MELEE",
     "rarity": 6,
     "as": "chess",
@@ -748,8 +610,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_007",
     "name": "白厄",
-    "profession": "WARRIOR",
-    "subProfessionId": "centurion",
     "position": "MELEE",
     "rarity": 6,
     "as": "chess",
@@ -868,15 +728,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_008",
     "name": "不死途",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 6,
     "as": "chess",
     "chess": {
       "tier": 5,
       "bonds": [
-        "bond_x_currency_roster_test_phantom_moon"
+        "bond_x_currency_protocol_phantasmoon_games"
       ]
     },
     "forms": {
@@ -995,15 +853,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_009",
     "name": "星神阿哈",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 6,
     "as": "chess",
     "chess": {
       "tier": 5,
       "bonds": [
-        "bond_x_currency_roster_test_elation"
+        "bond_x_currency_protocol_elation"
       ]
     },
     "forms": {
@@ -1122,8 +978,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_010",
     "name": "帕姆王",
-    "profession": "MEDIC",
-    "subProfessionId": "wandermedic",
     "position": "RANGED",
     "rarity": 6,
     "as": "chess",
@@ -1249,8 +1103,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_011",
     "name": "希露瓦",
-    "profession": "SNIPER",
-    "subProfessionId": "fastshot",
     "position": "RANGED",
     "rarity": 5,
     "as": "chess",
@@ -1378,15 +1230,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_012",
     "name": "刃",
-    "profession": "WARRIOR",
-    "subProfessionId": "centurion",
     "position": "MELEE",
     "rarity": 5,
     "as": "chess",
     "chess": {
       "tier": 4,
       "bonds": [
-        "bond_x_currency_roster_test_high_cloud_five",
+        "bond_x_currency_protocol_high_cloud_quintet",
         "bond_x_currency_roster_test_stellaron_hunters"
       ]
     },
@@ -1498,15 +1348,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_013",
     "name": "寒鸦",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 5,
     "as": "chess",
     "chess": {
       "tier": 4,
       "bonds": [
-        "bond_x_currency_roster_test_xianzhou_fleet",
+        "bond_x_currency_protocol_xianzhou_fleet",
         "bond_x_currency_protocol_combo"
       ]
     },
@@ -1626,8 +1474,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_014",
     "name": "藿藿",
-    "profession": "MEDIC",
-    "subProfessionId": "wandermedic",
     "position": "RANGED",
     "rarity": 5,
     "as": "chess",
@@ -1635,7 +1481,7 @@
       "tier": 4,
       "bonds": [
         "bond_x_currency_roster_test_little_giants",
-        "bond_x_currency_roster_test_energy",
+        "bond_x_currency_protocol_energy",
         "bond_x_currency_protocol_healing"
       ]
     },
@@ -1755,8 +1601,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_015",
     "name": "黄泉",
-    "profession": "PIONEER",
-    "subProfessionId": "charger",
     "position": "MELEE",
     "rarity": 5,
     "as": "chess",
@@ -1875,8 +1719,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_016",
     "name": "缇宝",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 5,
     "as": "chess",
@@ -2003,8 +1845,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_017",
     "name": "风堇",
-    "profession": "MEDIC",
-    "subProfessionId": "wandermedic",
     "position": "RANGED",
     "rarity": 5,
     "as": "chess",
@@ -2132,8 +1972,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_018",
     "name": "昔涟",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 5,
     "as": "chess",
@@ -2260,15 +2098,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_019",
     "name": "千冶•刃",
-    "profession": "WARRIOR",
-    "subProfessionId": "centurion",
     "position": "MELEE",
     "rarity": 5,
     "as": "chess",
     "chess": {
       "tier": 4,
       "bonds": [
-        "bond_x_currency_roster_test_phantom_moon",
+        "bond_x_currency_protocol_phantasmoon_games",
         "bond_x_currency_roster_test_stellaron_hunters",
         "bond_x_currency_protocol_area_attack"
       ]
@@ -2381,8 +2217,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_020",
     "name": "姬子•启行",
-    "profession": "SNIPER",
-    "subProfessionId": "fastshot",
     "position": "RANGED",
     "rarity": 5,
     "as": "chess",
@@ -2390,7 +2224,7 @@
       "tier": 4,
       "bonds": [
         "bond_x_currency_protocol_express_rail",
-        "bond_x_currency_roster_test_energy"
+        "bond_x_currency_protocol_energy"
       ]
     },
     "forms": {
@@ -2509,8 +2343,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_021",
     "name": "砂金•戏浪",
-    "profession": "PIONEER",
-    "subProfessionId": "charger",
     "position": "MELEE",
     "rarity": 5,
     "as": "chess",
@@ -2518,7 +2350,7 @@
       "tier": 4,
       "bonds": [
         "bond_x_currency_roster_test_ten_thousand_stars",
-        "bond_x_currency_roster_test_elation"
+        "bond_x_currency_protocol_elation"
       ]
     },
     "forms": {
@@ -2629,15 +2461,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_022",
     "name": "砂金",
-    "profession": "TANK",
-    "subProfessionId": "unyield",
     "position": "MELEE",
     "rarity": 5,
     "as": "chess",
     "chess": {
       "tier": 4,
       "bonds": [
-        "bond_x_currency_roster_test_stellar_travelers",
+        "bond_x_currency_protocol_stellar_travelers",
         "bond_x_currency_protocol_follow_up",
         "bond_x_currency_protocol_guard"
       ]
@@ -2750,15 +2580,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_023",
     "name": "罗刹",
-    "profession": "MEDIC",
-    "subProfessionId": "wandermedic",
     "position": "RANGED",
     "rarity": 4,
     "as": "chess",
     "chess": {
       "tier": 3,
       "bonds": [
-        "bond_x_currency_roster_test_stellar_travelers",
+        "bond_x_currency_protocol_stellar_travelers",
         "bond_x_currency_protocol_healing"
       ]
     },
@@ -2878,8 +2706,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_024",
     "name": "符玄",
-    "profession": "TANK",
-    "subProfessionId": "unyield",
     "position": "MELEE",
     "rarity": 4,
     "as": "chess",
@@ -2998,15 +2824,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_025",
     "name": "镜流",
-    "profession": "WARRIOR",
-    "subProfessionId": "centurion",
     "position": "MELEE",
     "rarity": 4,
     "as": "chess",
     "chess": {
       "tier": 3,
       "bonds": [
-        "bond_x_currency_roster_test_high_cloud_five",
+        "bond_x_currency_protocol_high_cloud_quintet",
         "bond_x_currency_protocol_combo"
       ]
     },
@@ -3118,15 +2942,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_026",
     "name": "椒丘",
-    "profession": "CASTER",
-    "subProfessionId": "mystic",
     "position": "RANGED",
     "rarity": 4,
     "as": "chess",
     "chess": {
       "tier": 3,
       "bonds": [
-        "bond_x_currency_roster_test_xianzhou_fleet",
+        "bond_x_currency_protocol_xianzhou_fleet",
         "bond_x_currency_protocol_damage_over_time"
       ]
     },
@@ -3244,130 +3066,8 @@
   },
   {
     "op": 1,
-    "charId": "char_x_currency_roster_test_027",
-    "name": "飞霄",
-    "profession": "PIONEER",
-    "subProfessionId": "charger",
-    "position": "MELEE",
-    "rarity": 4,
-    "as": "chess",
-    "chess": {
-      "tier": 3,
-      "bonds": [
-        "bond_x_currency_roster_test_xianzhou_fleet",
-        "bond_x_currency_protocol_follow_up"
-      ]
-    },
-    "forms": {
-      "normal": {
-        "trait": {
-          "desc": "<战斗中>自身每携带1个装备，攻击间隔-20%。",
-          "dsl": {
-            "dsl": 1,
-            "meta": {
-              "on": []
-            }
-          }
-        },
-        "stats": {
-          "maxHp": 2350,
-          "atk": 330,
-          "def": 240,
-          "bat": 1.2,
-          "blockCnt": 2
-        },
-        "rangeGrid": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            -1,
-            0
-          ]
-        ]
-      },
-      "elite": {
-        "trait": {
-          "desc": "<战斗中>自身每携带1个装备，攻击间隔-30%。",
-          "dsl": {
-            "dsl": 1,
-            "meta": {
-              "on": []
-            }
-          }
-        },
-        "stats": {
-          "maxHp": 3760,
-          "atk": 528,
-          "def": 384,
-          "bat": 1.2,
-          "blockCnt": 2
-        },
-        "rangeGrid": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            -1,
-            0
-          ]
-        ]
-      }
-    },
-    "skills": [
-      {
-        "skillId": "skx_currency_roster_test_027_1",
-        "name": "测试技能",
-        "desc": "自动释放测试技能。",
-        "skillType": "AUTO",
-        "spCost": 20,
-        "initSp": 0,
-        "default": true
-      }
-    ],
-    "kit": {
-      "dsl": {
-        "dsl": 1,
-        "pluginId": "currency-roster-test",
-        "skill": {
-          "kind": "instant",
-          "spCost": 20,
-          "initSp": 0,
-          "trigger": "SP_FULL",
-          "on": {
-            "start": []
-          }
-        }
-      }
-    },
-    "art": {
-      "ref": "char_140_whitew"
-    }
-  },
-  {
-    "op": 1,
     "charId": "char_x_currency_roster_test_028",
     "name": "乱破",
-    "profession": "SPECIAL",
-    "subProfessionId": "executor",
     "position": "MELEE",
     "rarity": 4,
     "as": "chess",
@@ -3375,7 +3075,7 @@
       "tier": 3,
       "bonds": [
         "bond_x_currency_roster_test_girls_band",
-        "bond_x_currency_roster_test_break"
+        "bond_x_currency_protocol_break"
       ]
     },
     "forms": {
@@ -3486,8 +3186,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_029",
     "name": "大丽花",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 4,
     "as": "chess",
@@ -3495,7 +3193,7 @@
       "tier": 3,
       "bonds": [
         "bond_x_currency_protocol_dreamweave",
-        "bond_x_currency_roster_test_break"
+        "bond_x_currency_protocol_break"
       ]
     },
     "forms": {
@@ -3614,8 +3312,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_030",
     "name": "赛飞儿",
-    "profession": "CASTER",
-    "subProfessionId": "mystic",
     "position": "RANGED",
     "rarity": 4,
     "as": "chess",
@@ -3740,130 +3436,8 @@
   },
   {
     "op": 1,
-    "charId": "char_x_currency_roster_test_031",
-    "name": "遐蝶",
-    "profession": "PIONEER",
-    "subProfessionId": "charger",
-    "position": "MELEE",
-    "rarity": 4,
-    "as": "chess",
-    "chess": {
-      "tier": 3,
-      "bonds": [
-        "bond_x_currency_protocol_grand_restaurant",
-        "bond_x_currency_protocol_summon"
-      ]
-    },
-    "forms": {
-      "normal": {
-        "trait": {
-          "desc": "<获得时>使自身羁绊层数+4，使当前已激活且层数最多的羁绊层数+4。",
-          "dsl": {
-            "dsl": 1,
-            "meta": {
-              "on": []
-            }
-          }
-        },
-        "stats": {
-          "maxHp": 2350,
-          "atk": 330,
-          "def": 240,
-          "bat": 1.2,
-          "blockCnt": 2
-        },
-        "rangeGrid": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            -1,
-            0
-          ]
-        ]
-      },
-      "elite": {
-        "trait": {
-          "desc": "<获得时>使自身羁绊层数+8，使当前已激活且层数最多的羁绊层数+8。",
-          "dsl": {
-            "dsl": 1,
-            "meta": {
-              "on": []
-            }
-          }
-        },
-        "stats": {
-          "maxHp": 3760,
-          "atk": 528,
-          "def": 384,
-          "bat": 1.2,
-          "blockCnt": 2
-        },
-        "rangeGrid": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            -1,
-            0
-          ]
-        ]
-      }
-    },
-    "skills": [
-      {
-        "skillId": "skx_currency_roster_test_031_1",
-        "name": "测试技能",
-        "desc": "自动释放测试技能。",
-        "skillType": "AUTO",
-        "spCost": 20,
-        "initSp": 0,
-        "default": true
-      }
-    ],
-    "kit": {
-      "dsl": {
-        "dsl": 1,
-        "pluginId": "currency-roster-test",
-        "skill": {
-          "kind": "instant",
-          "spCost": 20,
-          "initSp": 0,
-          "trigger": "SP_FULL",
-          "on": {
-            "start": []
-          }
-        }
-      }
-    },
-    "art": {
-      "ref": "char_140_whitew"
-    }
-  },
-  {
-    "op": 1,
     "charId": "char_x_currency_roster_test_032",
     "name": "爻光",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 4,
     "as": "chess",
@@ -3871,7 +3445,7 @@
       "tier": 3,
       "bonds": [
         "bond_x_currency_roster_test_ten_thousand_stars",
-        "bond_x_currency_roster_test_elation"
+        "bond_x_currency_protocol_elation"
       ]
     },
     "forms": {
@@ -3990,17 +3564,15 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_033",
     "name": "银狼LV.999",
-    "profession": "SNIPER",
-    "subProfessionId": "fastshot",
     "position": "RANGED",
     "rarity": 4,
     "as": "chess",
     "chess": {
       "tier": 3,
       "bonds": [
-        "bond_x_currency_roster_test_phantom_moon",
+        "bond_x_currency_protocol_phantasmoon_games",
         "bond_x_currency_roster_test_stellaron_hunters",
-        "bond_x_currency_roster_test_elation"
+        "bond_x_currency_protocol_elation"
       ]
     },
     "forms": {
@@ -4117,137 +3689,15 @@
   },
   {
     "op": 1,
-    "charId": "char_x_currency_roster_test_034",
-    "name": "开拓者",
-    "profession": "WARRIOR",
-    "subProfessionId": "centurion",
-    "position": "MELEE",
-    "rarity": 4,
-    "as": "chess",
-    "chess": {
-      "tier": 3,
-      "bonds": [
-        "bond_x_currency_protocol_express_rail",
-        "bond_x_currency_roster_test_elation"
-      ]
-    },
-    "forms": {
-      "normal": {
-        "trait": {
-          "desc": "<战斗中>每次触发星穹列车撞击，或#阿哈时刻#后，使自身已激活的羁绊层数+1（每回合至多10层）。",
-          "dsl": {
-            "dsl": 1,
-            "meta": {
-              "on": []
-            }
-          }
-        },
-        "stats": {
-          "maxHp": 2350,
-          "atk": 330,
-          "def": 240,
-          "bat": 1.2,
-          "blockCnt": 2
-        },
-        "rangeGrid": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            -1,
-            0
-          ]
-        ]
-      },
-      "elite": {
-        "trait": {
-          "desc": "<战斗中>每次触发星穹列车撞击，或#阿哈时刻#后，使自身已激活的羁绊层数+2（每回合至多20层）。",
-          "dsl": {
-            "dsl": 1,
-            "meta": {
-              "on": []
-            }
-          }
-        },
-        "stats": {
-          "maxHp": 3760,
-          "atk": 528,
-          "def": 384,
-          "bat": 1.2,
-          "blockCnt": 2
-        },
-        "rangeGrid": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            -1,
-            0
-          ]
-        ]
-      }
-    },
-    "skills": [
-      {
-        "skillId": "skx_currency_roster_test_034_1",
-        "name": "测试技能",
-        "desc": "自动释放测试技能。",
-        "skillType": "AUTO",
-        "spCost": 20,
-        "initSp": 0,
-        "default": true
-      }
-    ],
-    "kit": {
-      "dsl": {
-        "dsl": 1,
-        "pluginId": "currency-roster-test",
-        "skill": {
-          "kind": "instant",
-          "spCost": 20,
-          "initSp": 0,
-          "trigger": "SP_FULL",
-          "on": {
-            "start": []
-          }
-        }
-      }
-    },
-    "art": {
-      "ref": "char_140_whitew"
-    }
-  },
-  {
-    "op": 1,
     "charId": "char_x_currency_roster_test_035",
     "name": "娜塔莎",
-    "profession": "MEDIC",
-    "subProfessionId": "wandermedic",
     "position": "RANGED",
     "rarity": 3,
     "as": "chess",
     "chess": {
       "tier": 2,
       "bonds": [
-        "bond_x_currency_roster_test_stellar_travelers",
+        "bond_x_currency_protocol_stellar_travelers",
         "bond_x_currency_protocol_damage_over_time",
         "bond_x_currency_protocol_healing"
       ]
@@ -4368,15 +3818,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_036",
     "name": "白露",
-    "profession": "MEDIC",
-    "subProfessionId": "wandermedic",
     "position": "RANGED",
     "rarity": 3,
     "as": "chess",
     "chess": {
       "tier": 2,
       "bonds": [
-        "bond_x_currency_roster_test_high_cloud_five",
+        "bond_x_currency_protocol_high_cloud_quintet",
         "bond_x_currency_protocol_combo",
         "bond_x_currency_protocol_healing"
       ]
@@ -4497,15 +3945,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_037",
     "name": "云璃",
-    "profession": "TANK",
-    "subProfessionId": "unyield",
     "position": "MELEE",
     "rarity": 3,
     "as": "chess",
     "chess": {
       "tier": 2,
       "bonds": [
-        "bond_x_currency_roster_test_xianzhou_fleet",
+        "bond_x_currency_protocol_xianzhou_fleet",
         "bond_x_currency_protocol_guard"
       ]
     },
@@ -4617,8 +4063,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_038",
     "name": "花火",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 3,
     "as": "chess",
@@ -4627,7 +4071,7 @@
       "bonds": [
         "bond_x_currency_roster_test_little_giants",
         "bond_x_currency_protocol_dreamweave",
-        "bond_x_currency_roster_test_elation"
+        "bond_x_currency_protocol_elation"
       ]
     },
     "forms": {
@@ -4746,8 +4190,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_039",
     "name": "知更鸟",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 3,
     "as": "chess",
@@ -4874,8 +4316,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_040",
     "name": "流萤",
-    "profession": "PIONEER",
-    "subProfessionId": "charger",
     "position": "MELEE",
     "rarity": 3,
     "as": "chess",
@@ -4883,7 +4323,7 @@
       "tier": 2,
       "bonds": [
         "bond_x_currency_roster_test_stellaron_hunters",
-        "bond_x_currency_roster_test_break"
+        "bond_x_currency_protocol_break"
       ]
     },
     "forms": {
@@ -4994,17 +4434,15 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_041",
     "name": "星期日",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 3,
     "as": "chess",
     "chess": {
       "tier": 2,
       "bonds": [
-        "bond_x_currency_roster_test_phantom_moon",
+        "bond_x_currency_protocol_phantasmoon_games",
         "bond_x_currency_protocol_express_rail",
-        "bond_x_currency_roster_test_energy"
+        "bond_x_currency_protocol_energy"
       ]
     },
     "forms": {
@@ -5123,15 +4561,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_042",
     "name": "大黑塔",
-    "profession": "CASTER",
-    "subProfessionId": "mystic",
     "position": "RANGED",
     "rarity": 3,
     "as": "chess",
     "chess": {
       "tier": 2,
       "bonds": [
-        "bond_x_currency_roster_test_stellar_travelers",
+        "bond_x_currency_protocol_stellar_travelers",
         "bond_x_currency_protocol_area_attack"
       ]
     },
@@ -5251,8 +4687,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_043",
     "name": "万敌",
-    "profession": "WARRIOR",
-    "subProfessionId": "centurion",
     "position": "MELEE",
     "rarity": 3,
     "as": "chess",
@@ -5372,8 +4806,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_044",
     "name": "海瑟音",
-    "profession": "WARRIOR",
-    "subProfessionId": "centurion",
     "position": "MELEE",
     "rarity": 3,
     "as": "chess",
@@ -5492,16 +4924,14 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_045",
     "name": "绯英",
-    "profession": "PIONEER",
-    "subProfessionId": "charger",
     "position": "MELEE",
     "rarity": 3,
     "as": "chess",
     "chess": {
       "tier": 2,
       "bonds": [
-        "bond_x_currency_roster_test_phantom_moon",
-        "bond_x_currency_roster_test_energy",
+        "bond_x_currency_protocol_phantasmoon_games",
+        "bond_x_currency_protocol_energy",
         "bond_x_currency_protocol_area_attack"
       ]
     },
@@ -5613,8 +5043,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_046",
     "name": "知更鸟•晴歌",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 3,
     "as": "chess",
@@ -5623,7 +5051,7 @@
       "bonds": [
         "bond_x_currency_roster_test_ten_thousand_stars",
         "bond_x_currency_protocol_summon",
-        "bond_x_currency_roster_test_energy"
+        "bond_x_currency_protocol_energy"
       ]
     },
     "forms": {
@@ -5742,8 +5170,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_047",
     "name": "瓦尔特",
-    "profession": "CASTER",
-    "subProfessionId": "mystic",
     "position": "RANGED",
     "rarity": 2,
     "as": "chess",
@@ -5870,8 +5296,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_048",
     "name": "托帕&账账",
-    "profession": "SNIPER",
-    "subProfessionId": "fastshot",
     "position": "RANGED",
     "rarity": 2,
     "as": "chess",
@@ -5998,15 +5422,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_049",
     "name": "景元",
-    "profession": "SPECIAL",
-    "subProfessionId": "executor",
     "position": "MELEE",
     "rarity": 2,
     "as": "chess",
     "chess": {
       "tier": 1,
       "bonds": [
-        "bond_x_currency_roster_test_high_cloud_five",
+        "bond_x_currency_protocol_high_cloud_quintet",
         "bond_x_currency_protocol_summon"
       ]
     },
@@ -6118,15 +5540,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_050",
     "name": "桂乃芬",
-    "profession": "SNIPER",
-    "subProfessionId": "fastshot",
     "position": "RANGED",
     "rarity": 2,
     "as": "chess",
     "chess": {
       "tier": 1,
       "bonds": [
-        "bond_x_currency_roster_test_xianzhou_fleet",
+        "bond_x_currency_protocol_xianzhou_fleet",
         "bond_x_currency_protocol_damage_over_time"
       ]
     },
@@ -6246,16 +5666,14 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_051",
     "name": "灵砂",
-    "profession": "MEDIC",
-    "subProfessionId": "wandermedic",
     "position": "RANGED",
     "rarity": 3,
     "as": "chess",
     "chess": {
       "tier": 2,
       "bonds": [
-        "bond_x_currency_roster_test_xianzhou_fleet",
-        "bond_x_currency_roster_test_break",
+        "bond_x_currency_protocol_xianzhou_fleet",
+        "bond_x_currency_protocol_break",
         "bond_x_currency_protocol_healing"
       ]
     },
@@ -6375,8 +5793,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_052",
     "name": "三月七·存护",
-    "profession": "TANK",
-    "subProfessionId": "unyield",
     "position": "MELEE",
     "rarity": 2,
     "as": "chess",
@@ -6496,16 +5912,14 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_053",
     "name": "忘归人",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 2,
     "as": "chess",
     "chess": {
       "tier": 1,
       "bonds": [
-        "bond_x_currency_roster_test_stellar_travelers",
-        "bond_x_currency_roster_test_break"
+        "bond_x_currency_protocol_stellar_travelers",
+        "bond_x_currency_protocol_break"
       ]
     },
     "forms": {
@@ -6622,146 +6036,16 @@
   },
   {
     "op": 1,
-    "charId": "char_x_currency_roster_test_054",
-    "name": "黑天鹅",
-    "profession": "CASTER",
-    "subProfessionId": "mystic",
-    "position": "RANGED",
-    "rarity": 2,
-    "as": "chess",
-    "chess": {
-      "tier": 1,
-      "bonds": [
-        "bond_x_currency_protocol_dreamweave",
-        "bond_x_currency_protocol_damage_over_time"
-      ]
-    },
-    "forms": {
-      "normal": {
-        "trait": {
-          "desc": "<获得时>使自身羁绊层数+2。",
-          "dsl": {
-            "dsl": 1,
-            "meta": {
-              "on": []
-            }
-          }
-        },
-        "stats": {
-          "maxHp": 1850,
-          "atk": 230,
-          "def": 180,
-          "bat": 1.2,
-          "blockCnt": 0
-        },
-        "rangeGrid": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            -1,
-            0
-          ]
-        ]
-      },
-      "elite": {
-        "trait": {
-          "desc": "<获得时>使自身羁绊层数+4。",
-          "dsl": {
-            "dsl": 1,
-            "meta": {
-              "on": []
-            }
-          }
-        },
-        "stats": {
-          "maxHp": 2960,
-          "atk": 368,
-          "def": 288,
-          "bat": 1.2,
-          "blockCnt": 0
-        },
-        "rangeGrid": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            -1,
-            0
-          ]
-        ]
-      }
-    },
-    "skills": [
-      {
-        "skillId": "skx_currency_roster_test_054_1",
-        "name": "测试技能",
-        "desc": "自动释放测试技能。",
-        "skillType": "AUTO",
-        "spCost": 20,
-        "initSp": 0,
-        "default": true
-      }
-    ],
-    "kit": {
-      "dsl": {
-        "dsl": 1,
-        "pluginId": "currency-roster-test",
-        "skill": {
-          "kind": "instant",
-          "spCost": 20,
-          "initSp": 0,
-          "trigger": "SP_FULL",
-          "on": {
-            "start": []
-          }
-        }
-      }
-    },
-    "art": {
-      "ref": "char_140_whitew"
-    }
-  },
-  {
-    "op": 1,
     "charId": "char_x_currency_roster_test_055",
     "name": "波提欧",
-    "profession": "SNIPER",
-    "subProfessionId": "fastshot",
     "position": "RANGED",
     "rarity": 2,
     "as": "chess",
     "chess": {
       "tier": 1,
       "bonds": [
-        "bond_x_currency_roster_test_stellar_travelers",
-        "bond_x_currency_roster_test_break"
+        "bond_x_currency_protocol_stellar_travelers",
+        "bond_x_currency_protocol_break"
       ]
     },
     "forms": {
@@ -6880,8 +6164,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_056",
     "name": "那刻夏",
-    "profession": "SNIPER",
-    "subProfessionId": "fastshot",
     "position": "RANGED",
     "rarity": 2,
     "as": "chess",
@@ -7008,8 +6290,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_057",
     "name": "刻律德菈",
-    "profession": "SUPPORT",
-    "subProfessionId": "blessing",
     "position": "RANGED",
     "rarity": 2,
     "as": "chess",
@@ -7136,8 +6416,6 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_058",
     "name": "长夜月",
-    "profession": "SPECIAL",
-    "subProfessionId": "executor",
     "position": "MELEE",
     "rarity": 2,
     "as": "chess",
@@ -7257,17 +6535,15 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_059",
     "name": "火花",
-    "profession": "PIONEER",
-    "subProfessionId": "charger",
     "position": "MELEE",
     "rarity": 2,
     "as": "chess",
     "chess": {
       "tier": 1,
       "bonds": [
-        "bond_x_currency_roster_test_phantom_moon",
+        "bond_x_currency_protocol_phantasmoon_games",
         "bond_x_currency_roster_test_girls_band",
-        "bond_x_currency_roster_test_elation"
+        "bond_x_currency_protocol_elation"
       ]
     },
     "forms": {
@@ -7378,15 +6654,13 @@
     "op": 1,
     "charId": "char_x_currency_roster_test_060",
     "name": "真珠",
-    "profession": "TANK",
-    "subProfessionId": "unyield",
     "position": "MELEE",
     "rarity": 2,
     "as": "chess",
     "chess": {
       "tier": 1,
       "bonds": [
-        "bond_x_currency_roster_test_phantom_moon",
+        "bond_x_currency_protocol_phantasmoon_games",
         "bond_x_currency_roster_test_ten_thousand_stars",
         "bond_x_currency_protocol_guard"
       ]

@@ -151,9 +151,6 @@ function installRosterTrait(b, u, S, input) {
   const id = Number(u.def.charId.slice(-3)),
     k = u.def.raw.isGolden ? 2 : 1;
   const pid = u.ownerId;
-  if (id === 3 && input?.rosterStyle) {
-    u.def = { ...u.def, bonds: [...new Set([...(u.def.bonds ?? u.def.raw.bonds), input.rosterStyle])] };
-  }
   if (id === 7 && input?.rosterFuel) S.passiveBuff(b, u, 'currency:fuel', { ...input.rosterFuel });
   const ally = (a) => a?.kind === 'op' && a.ownerId === pid && onField(a);
   const adjacent = (a, x) => Math.abs(a.tileR - x.tileR) + Math.abs(a.tileC - x.tileC) === 1;
@@ -188,7 +185,7 @@ function installRosterTrait(b, u, S, input) {
     });
   }
   const total = () => S.unitBonds(u).reduce((sum, x) => sum + S.bondLayers(b, pid, x), 0);
-  const cloud = () => Math.floor(S.bondLayers(b, pid, 'bond_x_currency_roster_test_high_cloud_five') / (4 - k));
+  const cloud = () => Math.floor(S.bondLayers(b, pid, 'bond_x_currency_protocol_high_cloud_quintet') / (4 - k));
   const mods = {
     6: () => ({ spRecoveryFlat: (total() * k) / 100 }),
     12: () => ({ atkPct: cloud() / 100 }),
@@ -278,12 +275,6 @@ function installRosterTrait(b, u, S, input) {
         if (S.inRange(u, ev.target)) grant(u, 1, 8);
       });
       break;
-    case 34:
-      for (const event of ['currencyTrainHit', 'currencyAhaEnd'])
-        on(event, (ev) => {
-          if (ev.playerId === pid) grant(u, 1, 10);
-        });
-      break;
     case 40:
       on('currencyBreak', (ev) => {
         if (ev.source === u) {
@@ -302,9 +293,8 @@ function installRosterTrait(b, u, S, input) {
 }
 
 // Test rooms use provisional combat events until the dedicated kits and the
-// toughness/rail/elation systems supply these events. No kill-as-break fallback.
+// toughness systems supply these events. No kill-as-break fallback.
 function installRosterTrial(b, u, S, id, on) {
-  const pid = u.ownerId;
   const targets = () => b.enemies.filter((e) => onField(e) && S.inRange(u, e));
   if (id === 1) {
     const dots = new Map();
@@ -328,16 +318,6 @@ function installRosterTrial(b, u, S, id, on) {
         .filter((x) => dots.has(x))
         .slice(0, 3))
         b.dealDamage({ source: u, target, type: 'arts', amount: u.s.atk * trigger.multiplier, tags: ['dot'] });
-    });
-  }
-  if (id === 34) {
-    const active = (slug) => b.getPlayer(pid)?.bonds[slug]?.active;
-    b.every(25, () => {
-      if (active('bond_x_currency_protocol_express_rail')) b.emit('currencyTrainHit', { playerId: pid });
-    });
-    b.every(30, () => {
-      if (active('bond_x_currency_roster_test_elation') && b.enemies.some(onField))
-        b.after(10, () => b.emit('currencyAhaEnd', { playerId: pid }));
     });
   }
   if (![4, 40, 55].includes(id)) return;

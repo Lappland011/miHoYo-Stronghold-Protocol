@@ -5,6 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { getData } from '../../server/data.js';
+import { attackRangeGrid } from '../../shared/loadoutRecord.js';
+import { rotateOffset } from '../../public/js/ui/facing.js';
+import { testRosterCombat } from '../../shared/plugins/testRosterCombat.js';
 import { expandRecords } from '../../shared/plugins/records.js';
 import { validateData, validateReferences } from '../../shared/plugins/validate.js';
 import { validateDsl } from '../../server/sim/content/dsl/validate.js';
@@ -15,11 +18,10 @@ import { validateSkillSpec, matchesSchema } from '../../shared/plugins/skillSpec
 import { FX_RECORDS_SCHEMA } from '../../server/plugins/fxRecords.js';
 import { TRAIT_RECORDS_SCHEMA as RECORDS_SCHEMA } from '../../server/plugins/traitSchema.js';
 import { guard } from '../helpers/contentFixtures.js';
-import { diyRecord } from '../../shared/diy.js';
 import { meleeOnHighGround } from '../../shared/highGround.js';
 const base = getData(),
   context = { pluginId: 'data-demo' };
-test('complete normal/elite pair and all DIY forms; behavior survives production DIY composition', () => {
+test('complete normal/elite pair; behavior stays on both chess records', () => {
   const r = expandRecords(base, [guard()], context);
   assert.deepEqual(r.problems, []);
   assert.deepEqual(validateData(r.data), []);
@@ -27,12 +29,7 @@ test('complete normal/elite pair and all DIY forms; behavior survives production
     const c = r.data.chess[`chess_x_data_demo_guard_${elite ? 'b' : 'a'}`];
     assert.equal(c.stats.maxHp, elite ? 3000 : 2000);
     assert.equal(c.skill.skillId, c.skills.find((s) => s.isDefault).skillId);
-    const d = diyRecord(
-      'chess_char_5_diy1_a',
-      { charId: 'char_x_data_demo_guard', skillIndex: 0 },
-      { elite, data: r.data },
-    );
-    assert.equal(d.kitRef, 'chess_char_1_02_a');
+    assert.equal(c.kitRef, 'chess_char_1_02_a');
   }
   assert.ok(!base.chess.chess_x_data_demo_guard_a);
 });
@@ -67,6 +64,8 @@ test('record expansion errors are coded and atomic', () => {
   for (const [r, want] of [
     [{ ...guard(), charId: 'char_x_another_guard' }, 'PLUGIN_RECORD_ID'],
     [{ ...guard(), as: 'unknown' }, 'PLUGIN_RECORD_TYPE'],
+    [{ ...guard(), as: 'both' }, 'PLUGIN_RECORD_TYPE'],
+    [{ ...guard(), as: 'diy' }, 'PLUGIN_RECORD_TYPE'],
     [{ ...guard(), skills: [{ ...guard().skills[0], default: false }] }, 'PLUGIN_RECORD_SKILLS'],
     [{ file: 'modes', id: 'mode_x_data_demo_bad', base: 'missing' }, 'PLUGIN_DATA_REFERENCE'],
   ]) {
@@ -316,9 +315,9 @@ test('official tables pass the systematic bound; a 1e9 blackboard or loop field 
   const hits = (op) => bound(op).filter((p) => p.code === 'PLUGIN_DATA_BOUND');
   const zuole = {
     op: 'set',
-    file: 'backups',
-    id: 'units',
-    path: ['char_4121_zuole', 'forms', '2/1/4/0', 'skills', 2, 'bb', 'times'],
+    file: 'chess',
+    id: 'chess_char_3_01_a',
+    path: ['skills', 0, 'bb', 'times'],
     value: 1e9,
   };
   const acpion = {
@@ -368,7 +367,7 @@ test('official tables pass the systematic bound; a 1e9 blackboard or loop field 
   assert.match(unknown[0].message, /上限 64/);
 });
 
-test('a MELEE compact form copies placeOnRanged onto the chess and the 自选 form', () => {
+test('a MELEE compact form copies placeOnRanged onto both chess records', () => {
   const hook = (over = {}) => ({
     op: 1,
     charId: 'char_x_data_demo_hook',
@@ -377,7 +376,7 @@ test('a MELEE compact form copies placeOnRanged onto the chess and the 自选 fo
     subProfessionId: 'hookmaster',
     position: 'MELEE',
     rarity: 6,
-    as: 'both',
+    as: 'chess',
     chess: { tier: 1, bonds: ['deputShip'] },
     trait: { desc: 'Can be deployed on Ranged Tiles' },
     forms: {
@@ -402,6 +401,10 @@ test('a MELEE compact form copies placeOnRanged onto the chess and the 自选 fo
     kit: 'generic',
     ...over,
   });
+  const unclassified = hook();
+  delete unclassified.profession;
+  delete unclassified.subProfessionId;
+  assert.ok(expandRecords(base, [unclassified], context).problems.length);
   const expanded = (record) => {
     const r = expandRecords(base, [record], context);
     assert.deepEqual(r.problems, [], JSON.stringify(r.problems));
@@ -413,18 +416,6 @@ test('a MELEE compact form copies placeOnRanged onto the chess and the 自选 fo
     assert.equal(c.placeOnRanged, true, c.chessId);
     assert.equal(meleeOnHighGround(c), true, c.chessId);
   }
-  const unit = flagged.backups.units.char_x_data_demo_hook;
-  const formKeys = Object.keys(unit.forms);
-  assert.equal(formKeys.length, 3);
-  for (const key of formKeys) assert.equal(unit.forms[key].placeOnRanged, true, key);
-  const diy = diyRecord(
-    'chess_char_5_diy1_a',
-    { charId: 'char_x_data_demo_hook', skillIndex: 0 },
-    { elite: true, data: flagged },
-  );
-  assert.equal(diy.placeOnRanged, true);
-  assert.equal(meleeOnHighGround(diy), true);
-  assert.equal(diy.position, 'MELEE');
   assert.deepEqual(validateData(flagged), []);
 
   const shopOnly = expanded(
@@ -435,7 +426,6 @@ test('a MELEE compact form copies placeOnRanged onto the chess and the 自选 fo
     }),
   );
   for (const c of pair(shopOnly, 'shop')) assert.equal(c.placeOnRanged, true, c.chessId);
-  assert.equal(shopOnly.backups.units.char_x_data_demo_shop, undefined);
 
   const line = hook({
     charId: 'char_x_data_demo_line',
@@ -475,7 +465,6 @@ test('a MELEE compact form copies placeOnRanged onto the chess and the 自选 fo
     assert.equal(c.placeOnRanged, undefined, c.chessId);
     assert.equal(meleeOnHighGround(c), false, c.chessId);
   }
-  assert.equal(far.backups.units.char_x_data_demo_far.forms['2/1/4/0'].placeOnRanged, undefined);
 
   const odd = hook({ charId: 'char_x_data_demo_odd', skills: [{ skillId: 'skx_data_demo_odd_1', default: true }] });
   odd.forms.normal.placeOnRanged = false;
@@ -492,4 +481,75 @@ test('a MELEE compact form copies placeOnRanged onto the chess and the 自选 fo
   assert.equal(meleeOnHighGround(normal), false);
   assert.equal(elite.placeOnRanged, true);
   assert.equal(meleeOnHighGround(elite), true);
+});
+
+test('standalone HSR forms take their own grid, block, deployment and basic attack values', () => {
+  // Use a character also in the test roster to catch overrides tied to character identity.
+  const record = JSON.parse(
+    fs.readFileSync(new URL('../../plugins/hsr-cipher/data/operator.json', import.meta.url), 'utf8'),
+  );
+  record.chess.bonds = [Object.keys(base.bonds)[0]];
+  const grid = [
+    [0, 0],
+    [0, 1],
+  ];
+  assert.deepEqual(testRosterCombat('char_x_currency_roster_test_030').rangeGrid, grid);
+  const initial = expandRecords(base, [record], { pluginId: 'hsr-cipher', validateDsl });
+  assert.deepEqual(initial.problems, []);
+  const legacy = expandRecords(base, [{ ...record, profession: 'CASTER', subProfessionId: 'corecaster' }], {
+    pluginId: 'hsr-cipher',
+    validateDsl,
+  });
+  assert.deepEqual(legacy.problems, []);
+  for (const suffix of ['a', 'b']) {
+    const rec = initial.data.chess['chess_x_hsr_cipher_one_' + suffix];
+    assert.deepEqual(legacy.data.chess[rec.chessId], rec);
+    assert.equal(rec.profession, null);
+    assert.equal(rec.subProfessionId, null);
+    assert.ok(rec.basicCombat);
+    assert.deepEqual(rec.rangeGrid, grid);
+    assert.deepEqual(attackRangeGrid(rec), grid);
+    for (const [dir, ahead] of Object.entries({ RIGHT: [0, 1], LEFT: [0, -1], UP: [1, 0], DOWN: [-1, 0] })) {
+      assert.deepEqual(
+        attackRangeGrid(rec).map(([r, c]) => rotateOffset(r, c, dir)),
+        [[0, 0], ahead],
+      );
+    }
+  }
+  record.attackKind = 'ranged';
+  record.forms.normal.rangeGrid = [
+    [0, 0],
+    [1, 0],
+  ];
+  record.forms.elite.rangeGrid = [
+    [0, 0],
+    [0, 3],
+  ];
+  record.forms.elite.stats.blockCnt = 4;
+  record.basicCombat = { splashRadius: 2, splashScale: 0.25 };
+  const expand = () => expandRecords(base, [record], { pluginId: 'hsr-cipher', validateDsl });
+  const { problems, data } = expand();
+  assert.deepEqual(problems, []);
+  for (const [suffix, form] of [
+    ['a', 'normal'],
+    ['b', 'elite'],
+  ]) {
+    const rec = data.chess['chess_x_hsr_cipher_one_' + suffix];
+    assert.deepEqual(rec.rangeGrid, record.forms[form].rangeGrid);
+    assert.equal(rec.stats.blockCnt, record.forms[form].stats.blockCnt);
+    assert.deepEqual(rec.basicCombat, record.basicCombat);
+    assert.equal(rec.position, 'RANGED');
+    assert.equal(rec.canHitFly, true);
+    assert.equal(rec.targetPriority, 'fly');
+  }
+  record.deploymentOverride = 'MELEE';
+  record.canHitFly = false;
+  const changed = expand().data.chess.chess_x_hsr_cipher_one_a;
+  assert.equal(changed.position, 'MELEE');
+  assert.equal(changed.targetPriority, null);
+  assert.equal(changed.attackKind, 'ranged');
+  record.basicCombat.splashScale = -1;
+  assert.ok(expand().problems.length);
+  record.basicCombat = { unknown: true };
+  assert.ok(expand().problems.length);
 });

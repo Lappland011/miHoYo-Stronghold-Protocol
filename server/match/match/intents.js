@@ -30,8 +30,6 @@ export class MatchIntents {
         return this.voteSetupReroll(ps, msg.voteId, msg.agree);
       case 'g.band':
         return this.pickBand(ps, msg.bandId);
-      case 'g.diyBring':
-        return this.confirmDiyBring(ps, msg.slots);
       case 'g.bandSkip':
         return this.skipBand(ps);
       // the strategy highlighted in the draft screen (what a timed-out turn takes, timeoutBand)
@@ -56,6 +54,8 @@ export class MatchIntents {
       // dir: the deploy wheel's facing (DESIGN §3; absent ⇒ PlayerState reads to.dir, then RIGHT)
       case 'g.move':
         return ps.move(msg.uid, msg.to, msg.dir);
+      case 'g.spaceAnchor':
+        return ps.placeSpaceAnchor(msg.row, msg.col, msg.dir);
       case 'g.equip':
         return ps.equip(msg.itemUid, msg.targetUid, msg.replaceUid ?? null);
       case 'g.art':
@@ -138,12 +138,7 @@ export class MatchIntents {
       this.markPublic();
       this.maybeEndInfo();
     } else if (this.phase === PHASE.BAND_DRAFT && this.draftTurn() === ps.playerId) this.scheduleBandBot();
-    // 选择自编: a seat that turns AI-controlled (托管, AI handover) confirms its bring at once, as at the step's start
-    else if (this.phase === PHASE.CUSTOM_CHECK && ps.diyBring == null) {
-      this._applyDiyBring(ps, this._diyChoice(ps));
-      this.markPublic();
-      this.maybeEndCustom();
-    } else if (this.phase === PHASE.SP_DRAFT && this.spTurn() === ps.playerId) this.scheduleSpBot();
+    else if (this.phase === PHASE.SP_DRAFT && this.spTurn() === ps.playerId) this.scheduleSpBot();
     else if (this.phase === PHASE.PREP && ps.alive && !ps.ready) this.scheduleBotPrep(ps, 0);
   }
 

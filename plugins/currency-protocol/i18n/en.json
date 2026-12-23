@@ -8,11 +8,12 @@
         "desc": "At 3 members, choose one free Chimera on first activation and every 40 Beast Garden layers. At 6 members, each shop slot has a 10% chance to offer a free Chimera on refresh."
       },
       "bond_x_currency_protocol_damage_over_time": {
-        "name": "Damage over Time",
-        "desc": "Members apply damage over time with their skills."
+        "name": "DoT",
+        "desc": "<2 members> After a DoT member uses a Skill, each DoT on enemies in their Attack Range or blocked by them immediately deals 100% of its original DMG once. This percentage increases with Bond stacks.\n<3 members> Each DoT increases DMG taken by 2% (increases with Bond stacks) and reduces movement speed by 4%. Each application counts separately, up to 10.\n<5 members> Extends newly inflicted DoTs by 2s. When an enemy is defeated, its remaining DoTs transfer to the nearest enemy within 1 tile."
       },
       "bond_x_currency_protocol_express_rail": {
-        "name": "Trailblaze Silver Rail"
+        "name": "Trailblaze Silver Rail",
+        "desc": "<3 members> Gain a Space Anchor. The Astral Express charges along its route after 25s. Layers shorten this timer, which starts at battle start and resets once all your trains leave.\nEach distinct deployed member adds one car, counting the engine. Each car hits each enemy once.\nThe engine deals 4000 + 10 × layers Physical DMG, stuns for 1s and knocks enemies forward 2 tiles. Carriages deal only 20% of the engine’s base DMG each.\nWhen the engine exits, Trailblaze Silver Rail members gain ATK for 10s.\n<100 layers> Gain Pam King and unlock him in the shop (pending).\n<5 members> The engine leaves a permanent Silver Rail on exit. Enemies on it take more damage and move more slowly. Both effects grow stronger with each layer."
       },
       "bond_x_currency_protocol_area_attack": {
         "name": "Area Attack",
@@ -44,11 +45,39 @@
       },
       "bond_x_currency_protocol_combo": {
         "name": "Combo",
-        "desc": "Combo bond."
+        "desc": "<2 members> When a Combo member casts a non-extra Skill, gain 20 Combo Rate stacks plus 1 per Combo Bond stack. After each Skill, each stack grants a 1% chance to cast it again without spending Energy or checking cooldown. Success removes 50% of Combo Rate stacks. Failure clears them.\n<3 members> Whenever a deployed ally casts a Skill, all Combo members and their summons gain 4% ATK, stacking up to 20 times. Lose 1 stack every 5s.\n<5 members> The Combo Rate stack reduction from <2 members> changes to 40%."
       },
       "bond_x_currency_protocol_healing": {
         "name": "Healing",
         "desc": "Healing style bond."
+      },
+      "bond_x_currency_protocol_phantasmoon_games": {
+        "name": "Phantasmoon Games",
+        "desc": "Faction bond. Counts deployed members."
+      },
+      "bond_x_currency_protocol_energy": {
+        "name": "Energy",
+        "desc": "Style bond. Members restore SP or focus on energy-driven skills."
+      },
+      "bond_x_currency_protocol_elation": {
+        "name": "Elation",
+        "desc": "With Trailblazer enabled, Aha Instant triggers every 30s after contact with enemies."
+      },
+      "bond_x_currency_protocol_high_cloud_quintet": {
+        "name": "High-Cloud Quintet",
+        "desc": "Faction bond counting deployed members."
+      },
+      "bond_x_currency_protocol_xianzhou_fleet": {
+        "name": "Xianzhou Fleet",
+        "desc": "<3 members> Deploy a Starskiff that can carry up to 3 items. At battle start, it takes off and periodically locks onto the enemy with the highest Max HP. Its laser deals Arts DMG to all enemies on the targeted tile. DMG increases with each layer.\n<Every 30 layers> Gain 1 random piece of basic equipment.\n<5 members> The Starskiff can carry 1 additional item. The Starskiff and equipped Xianzhou Fleet members gain ATK. Each item equipped on the field further increases this bonus."
+      },
+      "bond_x_currency_protocol_stellar_travelers": {
+        "name": "Stellar Travelers",
+        "desc": "Faction bond. Counts deployed members."
+      },
+      "bond_x_currency_protocol_break": {
+        "name": "Break",
+        "desc": "Style bond. Counts deployed members."
       }
     }
   }

@@ -14,9 +14,9 @@ export const DEV_BUILD = /-dev$/.test(APP_VERSION);
  * is written for (`api`); a level outside min…current keeps the plugin out. The level rises when the data shapes, the
  * DSL vocabulary or the SDK a plugin relies on change incompatibly (CHANGELOG says how to migrate). Level 2 adds the
  * declarative `offers` part (docs/PLUGINS.md): a manifest that uses it states `"api": 2`, and a build that knows only
- * level 1 refuses that plugin instead of loading it without the part. [ASSUMED]
+ * level 1 refuses that plugin instead of loading it without the part. Level 3 removes DIY records and their kit aliases. [ASSUMED]
  */
-export const PLUGIN_API = Object.freeze({ current: 2, min: 1 });
+export const PLUGIN_API = Object.freeze({ current: 3, min: 3 });
 
 export const MAX_SEATS = 4;
 /**
@@ -57,7 +57,6 @@ export const PHASE = Object.freeze({
   LOBBY: 'LOBBY',
   INFO_CHECK: 'INFO_CHECK',
   BAND_DRAFT: 'BAND_DRAFT',
-  CUSTOM_CHECK: 'CUSTOM_CHECK',
   BATTLE_CHECK: 'BATTLE_CHECK',
   ROUND_START: 'ROUND_START',
   SP_DRAFT: 'SP_DRAFT',
@@ -74,7 +73,6 @@ export const PHASE_NAMES = {
   LOBBY: N_('等待中'),
   INFO_CHECK: N_('确认本局信息'),
   BAND_DRAFT: N_('选择策略'),
-  CUSTOM_CHECK: N_('选择自编'),
   BATTLE_CHECK: N_('协议启动'),
   ROUND_START: N_('回合开始'),
   SP_DRAFT: N_('机变阶段'),

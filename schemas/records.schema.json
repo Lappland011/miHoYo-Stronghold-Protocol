@@ -10,8 +10,6 @@
             "op",
             "charId",
             "name",
-            "profession",
-            "subProfessionId",
             "position",
             "rarity",
             "as",
@@ -71,9 +69,7 @@
             },
             "as": {
               "enum": [
-                "chess",
-                "diy",
-                "both"
+                "chess"
               ]
             },
             "forms": {
@@ -394,6 +390,7 @@
                               "SP_FULL",
                               "ALWAYS",
                               "CUSTOM_RANGE",
+                              "SINGLE_ENEMY",
                               "SEARCH",
                               "MLYSS_WTRMAN",
                               "GDGLOW_SKILL_2",
@@ -414,6 +411,7 @@
                                   "SP_FULL",
                                   "ALWAYS",
                                   "CUSTOM_RANGE",
+                                  "SINGLE_ENEMY",
                                   "SEARCH",
                                   "MLYSS_WTRMAN",
                                   "GDGLOW_SKILL_2",
@@ -845,6 +843,7 @@
                               "highDef",
                               "lowestHp",
                               "highestHp",
+                              "highestMaxHp",
                               "lowestHpRatio",
                               "highestAtk",
                               "boss",
@@ -1198,6 +1197,7 @@
                                     "SP_FULL",
                                     "ALWAYS",
                                     "CUSTOM_RANGE",
+                                    "SINGLE_ENEMY",
                                     "SEARCH",
                                     "MLYSS_WTRMAN",
                                     "GDGLOW_SKILL_2",
@@ -1218,6 +1218,7 @@
                                         "SP_FULL",
                                         "ALWAYS",
                                         "CUSTOM_RANGE",
+                                        "SINGLE_ENEMY",
                                         "SEARCH",
                                         "MLYSS_WTRMAN",
                                         "GDGLOW_SKILL_2",
@@ -1649,6 +1650,7 @@
                                     "highDef",
                                     "lowestHp",
                                     "highestHp",
+                                    "highestMaxHp",
                                     "lowestHpRatio",
                                     "highestAtk",
                                     "boss",
@@ -2412,6 +2414,53 @@
               "type": "string",
               "minLength": 1
             },
+            "deploymentOverride": {
+              "enum": [
+                "MELEE",
+                "RANGED"
+              ]
+            },
+            "basicCombat": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "atkScale": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "splashRadius": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "splashScale": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "maxTargets": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "healScale": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "healMaxHpRatio": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "healRadius": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "secondaryHeal": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "noAttack": {
+                  "type": "boolean"
+                }
+              }
+            },
             "projectile": {
               "type": "string",
               "minLength": 1
@@ -2816,8 +2865,6 @@
               "op",
               "charId",
               "name",
-              "profession",
-              "subProfessionId",
               "position",
               "rarity",
               "as",
@@ -2877,9 +2924,7 @@
               },
               "as": {
                 "enum": [
-                  "chess",
-                  "diy",
-                  "both"
+                  "chess"
                 ]
               },
               "forms": {
@@ -3200,6 +3245,7 @@
                                 "SP_FULL",
                                 "ALWAYS",
                                 "CUSTOM_RANGE",
+                                "SINGLE_ENEMY",
                                 "SEARCH",
                                 "MLYSS_WTRMAN",
                                 "GDGLOW_SKILL_2",
@@ -3220,6 +3266,7 @@
                                     "SP_FULL",
                                     "ALWAYS",
                                     "CUSTOM_RANGE",
+                                    "SINGLE_ENEMY",
                                     "SEARCH",
                                     "MLYSS_WTRMAN",
                                     "GDGLOW_SKILL_2",
@@ -3651,6 +3698,7 @@
                                 "highDef",
                                 "lowestHp",
                                 "highestHp",
+                                "highestMaxHp",
                                 "lowestHpRatio",
                                 "highestAtk",
                                 "boss",
@@ -4004,6 +4052,7 @@
                                       "SP_FULL",
                                       "ALWAYS",
                                       "CUSTOM_RANGE",
+                                      "SINGLE_ENEMY",
                                       "SEARCH",
                                       "MLYSS_WTRMAN",
                                       "GDGLOW_SKILL_2",
@@ -4024,6 +4073,7 @@
                                           "SP_FULL",
                                           "ALWAYS",
                                           "CUSTOM_RANGE",
+                                          "SINGLE_ENEMY",
                                           "SEARCH",
                                           "MLYSS_WTRMAN",
                                           "GDGLOW_SKILL_2",
@@ -4455,6 +4505,7 @@
                                       "highDef",
                                       "lowestHp",
                                       "highestHp",
+                                      "highestMaxHp",
                                       "lowestHpRatio",
                                       "highestAtk",
                                       "boss",
@@ -5218,6 +5269,53 @@
                 "type": "string",
                 "minLength": 1
               },
+              "deploymentOverride": {
+                "enum": [
+                  "MELEE",
+                  "RANGED"
+                ]
+              },
+              "basicCombat": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "atkScale": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "splashRadius": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "splashScale": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "maxTargets": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "healScale": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "healMaxHpRatio": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "healRadius": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "secondaryHeal": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "noAttack": {
+                    "type": "boolean"
+                  }
+                }
+              },
               "projectile": {
                 "type": "string",
                 "minLength": 1
@@ -5636,8 +5734,6 @@
                   "op",
                   "charId",
                   "name",
-                  "profession",
-                  "subProfessionId",
                   "position",
                   "rarity",
                   "as",
@@ -5697,9 +5793,7 @@
                   },
                   "as": {
                     "enum": [
-                      "chess",
-                      "diy",
-                      "both"
+                      "chess"
                     ]
                   },
                   "forms": {
@@ -6020,6 +6114,7 @@
                                     "SP_FULL",
                                     "ALWAYS",
                                     "CUSTOM_RANGE",
+                                    "SINGLE_ENEMY",
                                     "SEARCH",
                                     "MLYSS_WTRMAN",
                                     "GDGLOW_SKILL_2",
@@ -6040,6 +6135,7 @@
                                         "SP_FULL",
                                         "ALWAYS",
                                         "CUSTOM_RANGE",
+                                        "SINGLE_ENEMY",
                                         "SEARCH",
                                         "MLYSS_WTRMAN",
                                         "GDGLOW_SKILL_2",
@@ -6471,6 +6567,7 @@
                                     "highDef",
                                     "lowestHp",
                                     "highestHp",
+                                    "highestMaxHp",
                                     "lowestHpRatio",
                                     "highestAtk",
                                     "boss",
@@ -6824,6 +6921,7 @@
                                           "SP_FULL",
                                           "ALWAYS",
                                           "CUSTOM_RANGE",
+                                          "SINGLE_ENEMY",
                                           "SEARCH",
                                           "MLYSS_WTRMAN",
                                           "GDGLOW_SKILL_2",
@@ -6844,6 +6942,7 @@
                                               "SP_FULL",
                                               "ALWAYS",
                                               "CUSTOM_RANGE",
+                                              "SINGLE_ENEMY",
                                               "SEARCH",
                                               "MLYSS_WTRMAN",
                                               "GDGLOW_SKILL_2",
@@ -7275,6 +7374,7 @@
                                           "highDef",
                                           "lowestHp",
                                           "highestHp",
+                                          "highestMaxHp",
                                           "lowestHpRatio",
                                           "highestAtk",
                                           "boss",
@@ -8037,6 +8137,53 @@
                   "attackKind": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "deploymentOverride": {
+                    "enum": [
+                      "MELEE",
+                      "RANGED"
+                    ]
+                  },
+                  "basicCombat": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "atkScale": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "splashRadius": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "splashScale": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "maxTargets": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "healScale": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "healMaxHpRatio": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "healRadius": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "secondaryHeal": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "noAttack": {
+                        "type": "boolean"
+                      }
+                    }
                   },
                   "projectile": {
                     "type": "string",

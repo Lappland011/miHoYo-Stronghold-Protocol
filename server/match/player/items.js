@@ -6,7 +6,6 @@ import { useRosterItem } from '../rosterBonds.js';
 // the player state).
 
 import { ERR, GEO } from '../../../shared/constants.js';
-import { chessIsDiy, itemForbidsDiy } from '../../../shared/itemRules.js';
 import { morphSlotPolicy, ruleOption } from '../../../shared/plugins/rules.js';
 import { tileKey, inField, parseDir, freeSlot } from '../board.js';
 import { offsetTile } from '../../sim/dir.js';
@@ -40,13 +39,38 @@ export class PlayerItems {
       return fail(ERR.BAD_TARGET);
     const rec = this.gd.item(iloc.piece.id);
     if (!rec || rec.itemType !== 'EQUIP') return fail(ERR.BAD_TARGET, 'not equipment');
+    // The dock is not a chess piece: never expose it to sell, move or morph intents.
+    const ship = this.starskiff;
+    if (ship && ship.uid === targetUid) {
+      if (rec.kind?.startsWith('consume_on_equip')) return fail(ERR.BAD_TARGET);
+      const policy = this._slotPolicy();
+      if (!policy.accepts(ship.items, rec)) return fail(ERR.BAD_TARGET);
+      const full = policy.occupies(rec) && policy.slotsUsed(ship.items) >= policy.slotCap(ship.cap);
+      const index = ship.items.findIndex((it) => it.uid === replaceUid);
+      if (full ? index < 0 || !policy.occupies(ship.items[index]) : replaceUid != null) return fail(ERR.BAD_TARGET);
+      this._detach(iloc);
+      if (full) {
+        const [old] = ship.items.splice(index, 1);
+        this.m.dispatchItem(this, old, ship, 'onDestroy', { item: old, holder: ship, reason: 'replace' });
+        this.releaseItemStock(old);
+      }
+      ship.items.push(iloc.piece);
+      this.stats.itemsEquipped++;
+      this.m.dispatchItem(this, iloc.piece, ship, 'onEquip', {
+        item: iloc.piece,
+        target: ship,
+        golden: !!rec.isGolden,
+        consumed: false,
+      });
+      this.checkItemMerges();
+      this.recompute();
+      return OK;
+    }
     const tloc = this.find(targetUid);
     if (!tloc || tloc.piece.kind !== 'chess' || tloc.area === 'equipped') return fail(ERR.BAD_TARGET);
     if (this.gd.config.version?.rules?.benchEquip === false && tloc.area !== 'board') return fail(ERR.BAD_TARGET);
     const item = iloc.piece;
     const target = tloc.piece;
-    // Before anything moves: 信标's text (and any other item whose official sentence says so) cannot go on a 自选 piece.
-    if (itemForbidsDiy(rec) && chessIsDiy(this.gd.chess(target.id))) return fail(ERR.BAD_TARGET, 'diy');
     if (replaceUid != null && !(Number.isInteger(replaceUid) && (target.items || []).some((x) => x.uid === replaceUid)))
       return fail(ERR.BAD_TARGET, 'replace: not equipped on the target');
     const handled = useRosterItem(this, iloc, target);

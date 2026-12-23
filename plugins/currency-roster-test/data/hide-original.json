@@ -2715,6 +2715,27 @@
     {
       "op": "set",
       "file": "bonds",
+      "id": "bond_x_currency_protocol_xianzhou_fleet",
+      "path": [
+        "thresholds"
+      ],
+      "value": [
+        3,
+        5
+      ]
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_xianzhou_fleet",
+      "path": [
+        "activeCount"
+      ],
+      "value": 3
+    },
+    {
+      "op": "set",
+      "file": "bonds",
       "id": "bond_x_currency_protocol_chimera_garden",
       "path": [
         "thresholds"
@@ -2736,6 +2757,48 @@
     {
       "op": "set",
       "file": "bonds",
+      "id": "bond_x_currency_protocol_phantasmoon_games",
+      "path": [
+        "thresholds"
+      ],
+      "value": [
+        2,
+        3
+      ]
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_phantasmoon_games",
+      "path": [
+        "activeCount"
+      ],
+      "value": 2
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_stellar_travelers",
+      "path": [
+        "thresholds"
+      ],
+      "value": [
+        2,
+        3
+      ]
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_stellar_travelers",
+      "path": [
+        "activeCount"
+      ],
+      "value": 2
+    },
+    {
+      "op": "set",
+      "file": "bonds",
       "id": "bond_x_currency_protocol_express_rail",
       "path": [
         "thresholds"
@@ -2753,6 +2816,28 @@
         "activeCount"
       ],
       "value": 3
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_high_cloud_quintet",
+      "path": [
+        "thresholds"
+      ],
+      "value": [
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_high_cloud_quintet",
+      "path": [
+        "activeCount"
+      ],
+      "value": 2
     },
     {
       "op": "set",
@@ -2886,6 +2971,27 @@
     {
       "op": "set",
       "file": "bonds",
+      "id": "bond_x_currency_protocol_break",
+      "path": [
+        "thresholds"
+      ],
+      "value": [
+        3,
+        5
+      ]
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_break",
+      "path": [
+        "activeCount"
+      ],
+      "value": 3
+    },
+    {
+      "op": "set",
+      "file": "bonds",
       "id": "bond_x_currency_protocol_summon",
       "path": [
         "thresholds"
@@ -2907,6 +3013,27 @@
     {
       "op": "set",
       "file": "bonds",
+      "id": "bond_x_currency_protocol_elation",
+      "path": [
+        "thresholds"
+      ],
+      "value": [
+        3,
+        5
+      ]
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_elation",
+      "path": [
+        "activeCount"
+      ],
+      "value": 3
+    },
+    {
+      "op": "set",
+      "file": "bonds",
       "id": "bond_x_currency_protocol_counter",
       "path": [
         "thresholds"
@@ -2920,6 +3047,27 @@
       "op": "set",
       "file": "bonds",
       "id": "bond_x_currency_protocol_counter",
+      "path": [
+        "activeCount"
+      ],
+      "value": 2
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_energy",
+      "path": [
+        "thresholds"
+      ],
+      "value": [
+        2,
+        3
+      ]
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_energy",
       "path": [
         "activeCount"
       ],
@@ -3073,6 +3221,42 @@
         "descRaw"
       ],
       "value": "【优等生】\n<@autochess.dgreen>被动效果</>：第1回合获得1名同费用测试干员。"
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_phantasmoon_games",
+      "path": [
+        "desc"
+      ],
+      "value": "整备区成员也计入人数。【2名】每累计10层获得1资金。【3名】进入备战期时每名成员使本羁绊+1层。"
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_phantasmoon_games",
+      "path": [
+        "countMode"
+      ],
+      "value": "BOARD_AND_DECK"
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_phantasmoon_games",
+      "path": [
+        "countsHand"
+      ],
+      "value": true
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_stellar_travelers",
+      "path": [
+        "desc"
+      ],
+      "value": "【2名】备战期结束时所有已激活羁绊各+2层。【3名】获得旅人标记，携带者额外触发一次备战期结束特质。"
     },
     {
       "op": "set",

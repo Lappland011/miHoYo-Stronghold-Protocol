@@ -21,7 +21,7 @@ test('explicit official unit and skill mapping precedes art and records; absent 
       },
       skills: {},
     };
-  const info = { id: 1, diy: { charId: 'char_102_texas', skillIndex: 0 }, spine: 'char_102_texas' };
+  const info = { id: 1, spine: 'char_102_texas', skillIndex: 0 };
   const rec = {
     charId: 'char_x_demo_unit',
     skill: { skillId: 'custom', index: 0 },
@@ -363,6 +363,34 @@ function shotFixture(phases = { projectile: 'flash', hit: 'flash' }) {
   });
   return { player, src, tgt, other, assets, bases };
 }
+
+test('skill launch preloads, waits for the muzzle, mirrors facing and survives instant skill end', () => {
+  const { player, src, assets, bases } = shotFixture({ skillStart: 'flash' });
+  Object.assign(assets.manifest.fx['fx-demo'].config.flipbooks.flash, { launchBone: 'tip', chargeTime: 0.7 });
+  src.modelFlip = () => -1;
+  let x = -0.2;
+  src.boneOffset = () => ({ x, up: 0.5 });
+  player.preloadSkill(src);
+  assert.equal(bases.length, 1);
+  assert.equal(player.live.size, 0);
+  assert.ok(player.skill(src, true));
+  assert.equal(bases.length, 1);
+  player.skill(src, false);
+  const [shot] = player.live;
+  shot.sprite.scale = { x: 1 };
+  player.update(0.5);
+  assert.equal(shot.sprite.visible, false);
+  x = -0.4;
+  player.update(0.21);
+  assert.equal(shot.sprite.visible, true);
+  assert.equal(shot.sprite.scale.x, -1);
+  x = 0;
+  player.update(0.1);
+  assert.equal(shot.pos.x, -0.4);
+  player.update(0.4);
+  assert.equal(player.live.size, 0);
+  player.destroy();
+});
 
 test('directional plugin projectile points its image along the flight', () => {
   const { player, src, tgt, assets } = shotFixture();

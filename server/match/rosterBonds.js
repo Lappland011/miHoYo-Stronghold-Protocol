@@ -4,8 +4,8 @@ import { ERR, PHASE } from '../../shared/constants.js';
 import { OK, fail } from './player/common.js';
 
 const prefix = 'bond_x_currency_roster_test_';
-export const moon = prefix + 'phantom_moon',
-  travelers = prefix + 'stellar_travelers',
+export const moon = 'bond_x_currency_protocol_phantasmoon_games',
+  travelers = 'bond_x_currency_protocol_stellar_travelers',
   commerce = prefix + 'ten_thousand_stars',
   hunters = prefix + 'stellaron_hunters',
   band = prefix + 'girls_band',
@@ -48,7 +48,14 @@ export function milestones(ps) {
   }
 }
 export function syncTravelerMark(ps) {
-  if (tier(ps, travelers) < 2 || ps.travelerMarkGranted || !ps.alive || ps.m.players?.get(ps.playerId) !== ps) return;
+  if (
+    tier(ps, travelers) < 2 ||
+    !ps.gd.bond(band) ||
+    ps.travelerMarkGranted ||
+    !ps.alive ||
+    ps.m.players?.get(ps.playerId) !== ps
+  )
+    return;
   ps.travelerMarkGranted = true;
   if (!gift(ps, mark)) ps.travelerMarkGranted = false;
 }

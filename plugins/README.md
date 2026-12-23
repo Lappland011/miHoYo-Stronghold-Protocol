@@ -22,7 +22,7 @@ folders (manifest, file types, sizes, paths, JSON).
   listeners are allowed. Native `trusted` execution needs review, a lock pin in `config.json` and each player's consent;
   public/wildcard listeners or a public reverse proxy require `trusted-force` (PLUGINS.md §13);
 - the game bundles ship this readme, AGENTS.md, the templates in `_template/`, and the first-party plugin definitions,
-  including `currency-roster-test` for the 60-character design roster.
+  including `currency-roster-test` for the 58 remaining templates in the 60-character design roster.
   Locally installed plugins stay outside Git and game bundles.
 
 Keep a plugin's runtime media in its own folder and use plugin-relative paths in its manifest. For the directory
@@ -49,7 +49,7 @@ is the operator's https download allowlist (PLUGINS.md §17); it is not a room-p
   "name": { "zh": "马拉松模式", "en": "Marathon" },
   "version": "0.1.0",
   "app": ">=0.4.0 <0.5.0",
-  "api": 1,
+  "api": 3,
   "class": "content",
   "scope": ["room"],
   "authors": ["your name"],

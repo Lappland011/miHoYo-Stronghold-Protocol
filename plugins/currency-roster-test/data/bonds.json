@@ -3,54 +3,6 @@
   "entries": [
     {
       "file": "bonds",
-      "id": "bond_x_currency_roster_test_xianzhou_fleet",
-      "value": {
-        "name": "仙舟舰队",
-        "desc": "测试盟约；效果尚在设计。",
-        "thresholds": [
-          3,
-          5
-        ],
-        "activeCount": 3,
-        "countMode": "BOARD",
-        "isCore": false,
-        "weight": 0
-      }
-    },
-    {
-      "file": "bonds",
-      "id": "bond_x_currency_roster_test_phantom_moon",
-      "value": {
-        "name": "幻月游戏",
-        "desc": "整备区成员也计入人数。【2名】每累计10层获得1资金。【3名】进入备战期时每名成员使本羁绊+1层。",
-        "thresholds": [
-          2,
-          3
-        ],
-        "activeCount": 2,
-        "countMode": "BOARD_AND_DECK",
-        "isCore": false,
-        "weight": 0
-      }
-    },
-    {
-      "file": "bonds",
-      "id": "bond_x_currency_roster_test_stellar_travelers",
-      "value": {
-        "name": "星间旅人",
-        "desc": "【2名】备战期结束时所有已激活羁绊各+2层。【3名】获得旅人标记，携带者额外触发一次备战期结束特质。",
-        "thresholds": [
-          2,
-          3
-        ],
-        "activeCount": 2,
-        "countMode": "BOARD",
-        "isCore": false,
-        "weight": 0
-      }
-    },
-    {
-      "file": "bonds",
       "id": "bond_x_currency_roster_test_ten_thousand_stars",
       "value": {
         "name": "千星商会",
@@ -61,23 +13,6 @@
         ],
         "activeCount": 2,
         "countMode": "BOARD_AND_DECK",
-        "isCore": false,
-        "weight": 0
-      }
-    },
-    {
-      "file": "bonds",
-      "id": "bond_x_currency_roster_test_high_cloud_five",
-      "value": {
-        "name": "云上五骁",
-        "desc": "测试盟约；效果尚在设计。",
-        "thresholds": [
-          2,
-          3,
-          5
-        ],
-        "activeCount": 2,
-        "countMode": "BOARD",
         "isCore": false,
         "weight": 0
       }
@@ -125,54 +60,6 @@
           4
         ],
         "activeCount": 1,
-        "countMode": "BOARD",
-        "isCore": false,
-        "weight": 0
-      }
-    },
-    {
-      "file": "bonds",
-      "id": "bond_x_currency_roster_test_break",
-      "value": {
-        "name": "击破",
-        "desc": "测试盟约；效果尚在设计。",
-        "thresholds": [
-          3,
-          5
-        ],
-        "activeCount": 3,
-        "countMode": "BOARD",
-        "isCore": false,
-        "weight": 0
-      }
-    },
-    {
-      "file": "bonds",
-      "id": "bond_x_currency_roster_test_elation",
-      "value": {
-        "name": "欢愉",
-        "desc": "测试盟约；效果尚在设计。",
-        "thresholds": [
-          3,
-          5
-        ],
-        "activeCount": 3,
-        "countMode": "BOARD",
-        "isCore": false,
-        "weight": 0
-      }
-    },
-    {
-      "file": "bonds",
-      "id": "bond_x_currency_roster_test_energy",
-      "value": {
-        "name": "能量",
-        "desc": "测试盟约；效果尚在设计。",
-        "thresholds": [
-          2,
-          3
-        ],
-        "activeCount": 2,
         "countMode": "BOARD",
         "isCore": false,
         "weight": 0

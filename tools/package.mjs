@@ -32,10 +32,10 @@
 // data/local-assets.json) when present, including the battlefield scenes under public/assets/local/scene/
 // when this machine extracted them. Missing scenes are not an error: the board keeps the metal tiles, and the
 // summary says so. Nothing else on disk ships, so art the data no longer lists (焰狐龙梓兰, left out of
-// 自选 in 0.2.0, or files of an old mapping) never ships even when this machine still has it. FULL_ZIP_JP_VOICE (below)
+// retired by 0.2.0, or files of an old mapping) never ships even when this machine still has it. FULL_ZIP_JP_VOICE (below)
 // decides whether the full zip carries the Japanese voice dub too (default: yes), FULL_ZIP_OPTIONAL_VOICE the English,
 // Korean and own-language dubs (default: yes, so the 0.3.0 full zip ships them; about +180 MB, measured after download).
-// Left out: test/ except test/helpers/battleHarness.js, the maintainer tools (build-data, golden, botbench, i18n, check-imports, this file …),
+// Left out: test/ except the author harness and its fixture, the maintainer tools (build-data, golden, botbench, i18n, check-imports, this file …),
 // scripts/make-windows-bundle.mjs, source references (ARCHITECTURE, SIM, META …), public/dev/, handoff/,
 // .github/, types/, lint / editor / Docker files (Docker builds from a git clone).
 // Also left out, by the maintainer's decision of 2026-10-23 (§35.66): the external-AI / LLM integration. The explicit
@@ -164,13 +164,13 @@ export const PLAYER_DOCS = [
 ];
 /** Player doc folders that ship whole: the theme guide's example pack, importable from the install (§37.234). */
 export const PLAYER_DOC_DIRS = ['docs/examples/ui-theme-demo/'];
-/** The author harness has no test-only dependencies; the rest of test/ stays out. */
-export const AUTHOR_TEST_FILES = ['test/helpers/battleHarness.js'];
+/** The author harness and its operator fixture data; the rest of test/ stays out. */
+export const AUTHOR_TEST_FILES = ['test/helpers/battleHarness.js', 'test/fixtures/operator-kits-data.json'];
 const MARCH7_FILES = [
   MARCH7_LOCK,
   ...['README.md', 'plugin.json', 'data/operator.json'].map((file) => `plugins/hsr-march-test/${file}`),
 ];
-const ANAXA_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'data/operator.json'].map(
+const ANAXA_FILES = ['i18n/en.json', 'README.md', 'plugin.json', 'plugin.lock.json', 'data/operator.json'].map(
   (file) => `plugins/hsr-anaxa-test/${file}`,
 );
 const EVERNIGHT_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'data/operator.json', 'data/token.json'].map(
@@ -179,20 +179,84 @@ const EVERNIGHT_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'data/o
 const WELT_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'operators/hsr_welt.json'].map(
   (file) => `plugins/hsr-welt/${file}`,
 );
-const HYSILENS_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'data/operator.json', 'i18n/en.json'].map(
-  (file) => `plugins/hsr-hysilens/${file}`,
-);
+const HYSILENS_FILES = [
+  'sim/index.js',
+  'README.md',
+  'plugin.json',
+  'plugin.lock.json',
+  'data/operator.json',
+  'i18n/en.json',
+].map((file) => `plugins/hsr-hysilens/${file}`);
+const NATASHA_FILES = [
+  'README.md',
+  'plugin.json',
+  'plugin.lock.json',
+  'data/operator.json',
+  'i18n/en.json',
+  'sim/index.js',
+].map((file) => 'plugins/hsr-natasha/' + file);
+const GUINAIFEN_FILES = [
+  'voice-catalog.json',
+  'README.md',
+  'plugin.json',
+  'plugin.lock.json',
+  'data/operator.json',
+  'i18n/en.json',
+  'sim/index.js',
+].map((file) => `plugins/hsr-guinaifen/${file}`);
 const AGLAEA_FILES = [
   'README.md',
   'plugin.json',
   'plugin.lock.json',
   'data/operator.json',
+  'data/token.json',
+  'data/trait.json',
   'sim/index.js',
   'i18n/en.json',
   'test/aglaea.test.js',
 ].map((file) => `plugins/hsr-aglaea/${file}`);
 const MYDEI_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'data/operator.json', 'i18n/en.json'].map(
   (file) => `plugins/hsr-mydei/${file}`,
+);
+const TRAILBLAZER_FILES = [
+  'README.md',
+  'plugin.json',
+  'plugin.lock.json',
+  'data/operator.json',
+  'data/trait.json',
+  'sim/index.js',
+  'i18n/en.json',
+].map((file) => `plugins/hsr-trailblazer/${file}`);
+const IMBIBITOR_LUNAE_FILES = [
+  'README.md',
+  'plugin.json',
+  'plugin.lock.json',
+  'data/operator.json',
+  'data/trait.json',
+  'data/token.json',
+  'sim/index.js',
+  'i18n/en.json',
+].map((file) => `plugins/hsr-imbibitor-lunae/${file}`);
+const SUNDAY_FILES = [
+  'README.md',
+  'plugin.json',
+  'plugin.lock.json',
+  'data/operator.json',
+  'data/trait.json',
+  'sim/index.js',
+  'i18n/en.json',
+].map((file) => `plugins/hsr-sunday/${file}`);
+const HSR_NEW_CHARACTER_FILES = ['hsr-black-swan', 'hsr-feixiao', 'hsr-castorice', 'hsr-ruan-mei'].flatMap((id) =>
+  [
+    'README.md',
+    'plugin.json',
+    'plugin.lock.json',
+    'data/operator.json',
+    'data/trait.json',
+    'sim/index.js',
+    'i18n/en.json',
+    ...(id === 'hsr-castorice' ? ['data/token.json'] : []),
+  ].map((file) => `plugins/${id}/${file}`),
 );
 const HSR_SUPPORT_FILES = ['hsr-cipher', 'hsr-hyacine'].flatMap((id) =>
   [
@@ -210,6 +274,9 @@ const CURRENCY_PROTOCOL_FILES = [
   'plugin.json',
   'plugin.lock.json',
   'i18n/en.json',
+  'i18n/ja.json',
+  'i18n/ko.json',
+  'i18n/zh-TW.json',
   'modules/bonds/beast-garden/README.md',
   'modules/bonds/beast-garden/bond.json',
   'modules/bonds/damage-over-time/bond.json',
@@ -217,16 +284,24 @@ const CURRENCY_PROTOCOL_FILES = [
   'modules/bonds/guard/bond.json',
   'modules/bonds/roster-bonds.json',
   'modules/bonds/follow-up/bond.json',
+  'modules/bonds/xianzhou-fleet/bond.json',
+  'modules/bonds/stellar-travelers/bond.json',
+  'modules/bonds/break/bond.json',
   'modules/bonds/grand-restaurant/bond.json',
   'modules/bonds/counter/bond.json',
-  'modules/bonds/express-rail/README.md',
-  'modules/bonds/express-rail/bond.json',
+  'modules/bonds/phantasmoon-games/bond.json',
+  'modules/bonds/energy/bond.json',
+  'modules/bonds/elation/bond.json',
+  'modules/bonds/high-cloud-quintet/bond.json',
+  'modules/bonds/trailblaze-silver-rail/README.md',
+  'modules/bonds/trailblaze-silver-rail/bond.json',
 ].map((file) => `plugins/currency-protocol/${file}`);
 const CURRENCY_ROSTER_TEST_FILES = [
   'README.md',
   'plugin.json',
   'plugin.lock.json',
   'roster.json',
+  'modules/bonds/xianzhou-fleet/README.md',
   'data/operator.json',
   'data/bonds.json',
   'data/hide-original.json',
@@ -240,10 +315,16 @@ export const isPluginResource = (rel) =>
   MARCH7_FILES.includes(rel) ||
   ANAXA_FILES.includes(rel) ||
   EVERNIGHT_FILES.includes(rel) ||
+  NATASHA_FILES.includes(rel) ||
+  GUINAIFEN_FILES.includes(rel) ||
   AGLAEA_FILES.includes(rel) ||
   WELT_FILES.includes(rel) ||
   HYSILENS_FILES.includes(rel) ||
   MYDEI_FILES.includes(rel) ||
+  SUNDAY_FILES.includes(rel) ||
+  TRAILBLAZER_FILES.includes(rel) ||
+  IMBIBITOR_LUNAE_FILES.includes(rel) ||
+  HSR_NEW_CHARACTER_FILES.includes(rel) ||
   HSR_SUPPORT_FILES.includes(rel) ||
   CURRENCY_PROTOCOL_FILES.includes(rel) ||
   CURRENCY_ROSTER_TEST_FILES.includes(rel);
@@ -296,10 +377,16 @@ export const PLAYER_MARKDOWN = [
   ...MARCH7_FILES,
   ...ANAXA_FILES,
   ...EVERNIGHT_FILES,
+  ...NATASHA_FILES,
+  ...GUINAIFEN_FILES,
   ...AGLAEA_FILES,
   ...WELT_FILES,
   ...HYSILENS_FILES,
   ...MYDEI_FILES,
+  ...SUNDAY_FILES,
+  ...TRAILBLAZER_FILES,
+  ...IMBIBITOR_LUNAE_FILES,
+  ...HSR_NEW_CHARACTER_FILES,
   ...HSR_SUPPORT_FILES,
   ...CURRENCY_PROTOCOL_FILES,
   ...CURRENCY_ROSTER_TEST_FILES,

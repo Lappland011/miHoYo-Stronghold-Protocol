@@ -285,8 +285,8 @@ test('first activation grants once; rewards cover every slot then reveal exact o
   assert.equal(gardenState(ps, bondId).pending, 1);
 });
 
-test('each existing Garden operator grants layers when acquired, regardless of purchase source', () => {
-  const ids = ['hsr-anaxa-test', 'hsr-evernight-test', 'hsr-hysilens', 'hsr-mydei'];
+test('each layer-granting Garden operator grants layers when acquired, regardless of purchase source', () => {
+  const ids = ['hsr-anaxa-test', 'hsr-evernight-test', 'hsr-mydei'];
   const chess = {},
     garrisons = {},
     owned = [];
@@ -302,12 +302,19 @@ test('each existing Garden operator grants layers when acquired, regardless of p
   }
   chess.unrelated = { charId: 'char_unrelated', isGolden: false };
   const ps = { alive: true, gd: { raw: { garrisons }, chess: (id) => chess[id] }, allChess: () => owned };
-  let layers = 0;
+  let layers = 0,
+    combo = 0,
+    gains = 0;
   const dispatcher = {
     _call(player, key, handler, hook) {
       handler[hook]?.(
         {
+          incCounter: () => ++gains,
           addLayers: (id, amount) => {
+            if (id === 'bond_x_currency_protocol_combo') {
+              combo += amount;
+              return;
+            }
             assert.equal(id, 'bond_x_currency_protocol_chimera_garden');
             layers += amount;
           },
@@ -318,12 +325,18 @@ test('each existing Garden operator grants layers when acquired, regardless of p
   };
   for (const piece of owned) {
     dispatchOperatorTraits(dispatcher, ps, 'onTraitGain', { piece, source: 'grant' });
-    assert.equal(layers, piece.uid * 2);
+    assert.equal(layers, piece.uid * 2 - 1);
   }
   dispatchOperatorTraits(dispatcher, ps, 'onTraitGain', { piece: { uid: 99, id: 'unrelated', kind: 'chess' } });
   dispatchOperatorTraits(dispatcher, ps, 'onTraitGain', { piece: { uid: 100, id: 'item', kind: 'item' } });
   dispatchOperatorTraits(dispatcher, ps, 'onBuy', { piece: owned[0] });
-  assert.equal(layers, 8);
+  assert.equal(layers, owned.length * 2 - 1);
+  assert.equal(combo, 1);
+  for (const total of [3, 6, 10, 14]) {
+    dispatchOperatorTraits(dispatcher, ps, 'onTraitGain', { piece: owned[0], source: 'grant' });
+    assert.equal(combo, total);
+    assert.equal(layers, total + 4);
+  }
 });
 
 test('tier-two covers are independent and inventory enters battle only while active', () => {

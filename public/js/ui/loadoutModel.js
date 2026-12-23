@@ -9,7 +9,7 @@
 // them only the default skill / module is offered. The option rules are shared with the server
 // (shared/protocol.js loadoutOptions / checkLoadout), so a sanitised loadout is always accepted.
 // 潜能 / 练度 (0.2.2, the owner's decision of 2026-10-08): `ops` = `{ [charId]: { potential?: 1–6, cultivate?: 0–3 } }` —
-// per operator, so the normal, elite and 自选 forms share them; only values that differ from the defaults (潜能 6,
+// per operator, so the normal and elite forms share them; only values that differ from the defaults (潜能 6,
 // 精英2 Lv.60) are kept; stored beside the entries (`sp.pref.loadout` = { v: 1, entries, ops }; an older stored loadout
 // has none = the defaults) and sent with `room.loadout { entries, ops }` (shared/protocol.js checkLoadoutOps).
 // By operator (DESIGN §35.23, M1): official versions reuse chess ids for other operators (第一期's chess_char_1_02_a is
@@ -22,6 +22,7 @@
 // build ignores (v === 2) and an older build on the same origin (a rollback, builds side by side) still reads, so its
 // 干员调配 does not look reset.
 
+import { combatLabel, hasCombatRole, matchesRole } from './combatLabels.js';
 import {
   loadoutOptions,
   checkLoadout,
@@ -161,7 +162,6 @@ export function charKeyMap(list) {
     (c) =>
       c &&
       !c.isGolden &&
-      !c.isDiy &&
       typeof c.chessId === 'string' &&
       typeof c.charId === 'string' &&
       c.charId &&
@@ -272,8 +272,8 @@ export function resetOps(ops, charId) {
 
 /**
  * The settings to send (`room.loadout.ops`): every stored entry the server would keep for the loaded data (an operator
- * of the 干员调配 roster or the 自选 owned pool, `isOperator` — shared/protocol.js cultivationCharIds), the rest dropped one
- * by one; defaults dropped.
+ * of the 干员调配 roster, `isOperator` — shared/protocol.js cultivationCharIds), the rest dropped one by one; defaults
+ * dropped.
  * @param {Record<string, any>} ops @param {(charId: string) => boolean} isOperator
  * @param {(charId: string) => boolean} [changesWithPotential] shared/protocol.js charPotentialChanges. A non-default
  * potential that does not change the operator is omitted; a non-default 练度 on that same entry is kept. The server
@@ -546,7 +546,7 @@ export function selectedModule(loadout, chess, getChess) {
  */
 /** Whether a chess record is a loadout slot (a visible normal chess — what the server's checkLoadout accepts). */
 export const isLoadoutSlot = (c) =>
-  !!c && !c.isGolden && c.visible !== false && !c.isHidden && !c.isDiy && (!c.baseId || c.baseId === c.chessId);
+  !!c && !c.isGolden && c.visible !== false && !c.isHidden && (!c.baseId || c.baseId === c.chessId);
 
 export function rosterOf(list) {
   return (Array.isArray(list) ? list : [])
@@ -570,7 +570,7 @@ function opsVisibleChange(ops, charId, potentialCounts) {
 /**
  * Apply the screen's filters.
  * @param {any[]} roster rosterOf(...)
- * @param {{ tier?: number|null, prof?: string|null, bond?: string|null, query?: string, changedOnly?: boolean }} f
+ * @param {{ tier?: number|null, prof?: string|null, attack?: string|null, damage?: string|null, bond?: string|null, query?: string, changedOnly?: boolean }} f
  * @param {Record<string, any>} entries stored loadout (for changedOnly)
  * @param {(id: string) => any} getChess
  * @param {(id: string) => any} [getBond] bond lookup (the search also matches bond names)
@@ -592,7 +592,7 @@ export function filterRoster(
     .toLowerCase();
   return roster.filter((c) => {
     if (f.tier && c.tier !== f.tier) return false;
-    if (f.prof && c.profession !== f.prof) return false;
+    if (!matchesRole(c, f)) return false;
     if (f.bond && !(Array.isArray(c.bonds) && c.bonds.includes(f.bond))) return false;
     if (f.changedOnly) {
       const golden = c.goldenId ? getChess(c.goldenId) : null;
@@ -603,8 +603,7 @@ export function filterRoster(
       const hay = [
         c.name,
         c.appellation,
-        c.subProfessionName,
-        t(PROF_NAME[c.profession]),
+        ...(hasCombatRole(c) ? [combatLabel(c)] : [c.subProfessionName, t(PROF_NAME[c.profession])]),
         ...(c.bonds || []).map((b) => getBond(b)?.name),
       ]
         .filter(Boolean)

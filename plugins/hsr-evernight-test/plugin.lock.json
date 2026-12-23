@@ -1,7 +1,7 @@
 {
   "lock": 1,
   "id": "hsr-evernight-test",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
@@ -65,8 +65,8 @@
       "bytes": 299
     },
     "data/operator.json": {
-      "sha256": "6e761fdbfe649a135eebf9133dc4973137b60ac4e25ba43ef9bb2643d81f82aa",
-      "bytes": 2896
+      "sha256": "7fda6c899afc491e48bed920e07665da51cdd70aa6f10561ae3e9b691e222830",
+      "bytes": 3139
     },
     "data/token.json": {
       "sha256": "87499287518add27dbe3438d8250c7e9a04a39cce6d6e24eb8064d3b9fd794bb",
@@ -81,7 +81,7 @@
       "bytes": 833
     },
     "plugin.json": {
-      "sha256": "738562d0209f87e288df02f77a667f08c0e4d09da7271ffbddfec333b7062082",
+      "sha256": "ab3e43b6c64a7a90b5e4ee2151f8e97464480a384fa679d2e4bdcc6a104eb35f",
       "bytes": 3942
     },
     "voice/cn/attack-assist.ogg": {

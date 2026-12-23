@@ -20,17 +20,10 @@ for (const file of existingManifest.data) {
 }
 
 const newSlugs = {
-  仙舟舰队: 'xianzhou_fleet',
-  幻月游戏: 'phantom_moon',
-  星间旅人: 'stellar_travelers',
   千星商会: 'ten_thousand_stars',
-  云上五骁: 'high_cloud_five',
   星核猎手: 'stellaron_hunters',
   小小巨人: 'little_giants',
   少女乐队: 'girls_band',
-  击破: 'break',
-  欢愉: 'elation',
-  能量: 'energy',
 };
 const bondIds = new Map(
   source.bonds.map(({ name }) => [name, existingBonds.get(name) ?? `bond_x_currency_roster_test_${newSlugs[name]}`]),
@@ -57,15 +50,15 @@ for (const bond of source.bonds) {
   );
 }
 
-const jobs = {
-  先锋: ['PIONEER', 'charger', 'MELEE'],
-  近卫: ['WARRIOR', 'centurion', 'MELEE'],
-  重装: ['TANK', 'unyield', 'MELEE'],
-  狙击: ['SNIPER', 'fastshot', 'RANGED'],
-  术士: ['CASTER', 'mystic', 'RANGED'],
-  医疗: ['MEDIC', 'wandermedic', 'RANGED'],
-  辅助: ['SUPPORT', 'blessing', 'RANGED'],
-  特种: ['SPECIAL', 'executor', 'MELEE'],
+const positions = {
+  先锋: 'MELEE',
+  近卫: 'MELEE',
+  重装: 'MELEE',
+  狙击: 'RANGED',
+  术士: 'RANGED',
+  医疗: 'RANGED',
+  辅助: 'RANGED',
+  特种: 'MELEE',
 };
 const check = process.argv.includes('--check');
 const write = (name, doc) => {
@@ -75,10 +68,14 @@ const write = (name, doc) => {
   else writeFileSync(file, expected);
 };
 
-const operators = source.characters.map((c) => {
+// Keep the full workbook above for membership checks. Standalone kits own both
+// forms and must never receive a second shop entry or a placeholder reward.
+const templates = source.characters.filter((c) => !c.standalonePlugin);
+assert.equal(templates.length, 55);
+const operators = templates.map((c) => {
   const id = c.id;
-  const [profession, subProfessionId, position] = jobs[c.profession.split('+')[0]] ?? [];
-  assert.ok(profession, c.name);
+  const position = positions[c.profession.split('+')[0]];
+  assert.ok(position, c.name);
   const bonds = c.bonds.map((name) => bondIds.get(name));
   const trait = (elite) => ({
     desc: c.traitDesc.replace(/\{([^}]+)\}/g, elite ? '' : '$1').replace(/\[([^\]]+)\]/g, elite ? '$1' : ''),
@@ -106,8 +103,6 @@ const operators = source.characters.map((c) => {
     op: 1,
     charId: `char_x_currency_roster_test_${id}`,
     name: c.name,
-    profession,
-    subProfessionId,
     position,
     rarity: Math.min(6, c.cost + 1),
     as: 'chess',
@@ -211,12 +206,12 @@ const rosterItems = [
 });
 const bondEntries = source.bonds
   .filter(({ name }) => !existingBonds.has(name))
-  .map(({ name, thresholds }) => ({
+  .map(({ name, thresholds, desc }) => ({
     file: 'bonds',
     id: bondIds.get(name),
     value: {
       name,
-      desc: rosterDescriptions[name] ?? '测试盟约；效果尚在设计。',
+      desc: rosterDescriptions[name] ?? desc ?? '测试盟约；效果尚在设计。',
       thresholds,
       activeCount: thresholds[0],
       countMode: ['幻月游戏', '千星商会'].includes(name) ? 'BOARD_AND_DECK' : 'BOARD',
@@ -224,7 +219,7 @@ const bondEntries = source.bonds
       weight: 0,
     },
   }));
-assert.equal(bondEntries.length, 11);
+assert.deepEqual(new Set(bondEntries.map((entry) => entry.value.name)), new Set(Object.keys(newSlugs)));
 write('bonds.json', {
   records: 1,
   entries: [
@@ -294,6 +289,12 @@ for (const [id, title] of [
     descriptionPatches.push({ op: 'set', file: 'bands', path: [id, field], value });
     descriptionPatches.push({ op: 'set', file: 'bands', path: [id, 'skills', 0, field], value });
   }
+}
+for (const name of ['幻月游戏', '星间旅人']) {
+  const fields = { desc: rosterDescriptions[name] };
+  if (name === '幻月游戏') Object.assign(fields, { countMode: 'BOARD_AND_DECK', countsHand: true });
+  for (const [key, value] of Object.entries(fields))
+    descriptionPatches.push({ op: 'set', file: 'bonds', id: bondIds.get(name), path: [key], value });
 }
 const gardenDescription = existingBondDescriptions.get('奇兽花园');
 assert.match(gardenDescription, /【6名】/);

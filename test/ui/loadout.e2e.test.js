@@ -474,7 +474,7 @@ describe(
       await page.waitForSelector('.lo-top .lo-deadline', { visible: true, timeout: 3000 });
       assert.match(await page.$eval('.lo-top .lo-deadline', (el) => el.getAttribute('aria-label')), /剩余\d+秒/);
       // review: the two new 导出 / 导入 buttons must fit next to the countdown on a narrow phone in landscape (667×375).
-      // 0.2.0: the third tab (自选编队) ran the right column into the tabs there, at 844×390, and in English at every size.
+      // 0.2.0: an earlier third tab ran the right column into the tabs there, at 844×390, and in English at every size.
       // Only the size changes (toggling isMobile / hasTouch would make puppeteer reload the page).
       const switchLang = async (lang) => {
         await page.evaluate((l) => import('/js/ui/lang.js').then((m) => m.switchLang(l)), lang);
@@ -594,7 +594,10 @@ describe(
           );
         assert.ok(await page.$('.lo-minfo__title .lo-minfo__icon'), "the selected module's info shows its icon too");
       } else {
-        for (const t of tiles) assert.equal(t.letter, t.type.slice(-1), JSON.stringify(t));
+        for (const t of tiles) {
+          if (t.src) assert.match(t.src, new RegExp(`^/assets/(?:~[0-9a-f]{16}/)?module/${t.type}\\.png$`, 'i'));
+          else assert.equal(t.letter, t.type.slice(-1), JSON.stringify(t));
+        }
       }
       await page.hover('.lo-mod[data-module]:not(.is-on):not(.lo-mod--none)');
       await page.screenshot({ path: path.join(OUT, 'module-icons.png') });

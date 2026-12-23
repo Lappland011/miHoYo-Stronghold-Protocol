@@ -13,6 +13,7 @@ const ENV = { ...process.env, SP_PACKAGE_SCAN_USER: '0' };
 const REQUIRED = [
   'tools/plugin.mjs',
   'test/helpers/battleHarness.js',
+  'test/fixtures/operator-kits-data.json',
   'schemas/plugin.schema.json',
   'schemas/overlay.schema.json',
   'schemas/records.schema.json',
@@ -36,6 +37,7 @@ const REQUIRED = [
   'plugins/hsr-anaxa-test/plugin.lock.json',
   'plugins/hsr-anaxa-test/README.md',
   'plugins/hsr-anaxa-test/data/operator.json',
+  'plugins/hsr-anaxa-test/i18n/en.json',
   'plugins/hsr-evernight-test/plugin.json',
   'plugins/hsr-evernight-test/plugin.lock.json',
   'plugins/hsr-evernight-test/README.md',
@@ -52,6 +54,7 @@ const REQUIRED = [
   'plugins/hsr-welt/README.md',
   'plugins/hsr-welt/operators/hsr_welt.json',
   'plugins/hsr-hysilens/plugin.json',
+  'plugins/hsr-hysilens/sim/index.js',
   'plugins/hsr-hysilens/plugin.lock.json',
   'plugins/hsr-hysilens/README.md',
   'plugins/hsr-hysilens/data/operator.json',
@@ -67,21 +70,78 @@ const REQUIRED = [
   'plugins/currency-roster-test/data/bonds.json',
   'plugins/currency-roster-test/data/hide-original.json',
   'plugins/currency-roster-test/i18n/en.json',
+  'plugins/hsr-natasha/README.md',
+  'plugins/hsr-natasha/plugin.json',
+  'plugins/hsr-natasha/plugin.lock.json',
+  'plugins/hsr-natasha/data/operator.json',
+  'plugins/hsr-natasha/i18n/en.json',
+  'plugins/hsr-natasha/sim/index.js',
+  'plugins/hsr-guinaifen/README.md',
+  'plugins/hsr-guinaifen/voice-catalog.json',
+  'plugins/hsr-guinaifen/plugin.json',
+  'plugins/hsr-guinaifen/plugin.lock.json',
+  'plugins/hsr-guinaifen/data/operator.json',
+  'plugins/hsr-guinaifen/i18n/en.json',
+  'plugins/hsr-guinaifen/sim/index.js',
+  'plugins/currency-roster-test/modules/bonds/xianzhou-fleet/README.md',
   'plugins/hsr-aglaea/README.md',
   'plugins/hsr-aglaea/plugin.json',
   'plugins/hsr-aglaea/plugin.lock.json',
   'plugins/hsr-aglaea/data/operator.json',
+  'plugins/hsr-aglaea/data/token.json',
+  'plugins/hsr-aglaea/data/trait.json',
   'plugins/hsr-aglaea/i18n/en.json',
   'plugins/hsr-aglaea/sim/index.js',
+  'plugins/hsr-imbibitor-lunae/README.md',
+  'plugins/hsr-imbibitor-lunae/plugin.json',
+  'plugins/hsr-imbibitor-lunae/plugin.lock.json',
+  'plugins/hsr-imbibitor-lunae/data/operator.json',
+  'plugins/hsr-imbibitor-lunae/data/token.json',
+  'plugins/hsr-imbibitor-lunae/data/trait.json',
+  'plugins/hsr-imbibitor-lunae/i18n/en.json',
+  'plugins/hsr-imbibitor-lunae/sim/index.js',
   'plugins/hsr-aglaea/test/aglaea.test.js',
   'plugins/hsr-mydei/plugin.json',
   'plugins/hsr-mydei/plugin.lock.json',
   'plugins/hsr-mydei/README.md',
   'plugins/hsr-mydei/data/operator.json',
   'plugins/hsr-mydei/i18n/en.json',
+  'plugins/hsr-sunday/plugin.json',
+  'plugins/hsr-trailblazer/plugin.json',
+  'plugins/hsr-sunday/plugin.lock.json',
+  'plugins/hsr-trailblazer/plugin.lock.json',
+  'plugins/hsr-sunday/README.md',
+  'plugins/hsr-trailblazer/README.md',
+  'plugins/hsr-sunday/data/operator.json',
+  'plugins/hsr-trailblazer/data/operator.json',
+  'plugins/hsr-sunday/data/trait.json',
+  'plugins/hsr-trailblazer/data/trait.json',
+  'plugins/hsr-sunday/sim/index.js',
+  'plugins/hsr-trailblazer/sim/index.js',
+  'plugins/hsr-sunday/i18n/en.json',
+  'plugins/hsr-trailblazer/i18n/en.json',
+  ...['hsr-black-swan', 'hsr-feixiao', 'hsr-castorice', 'hsr-ruan-mei'].flatMap((id) =>
+    [
+      'README.md',
+      'plugin.json',
+      'plugin.lock.json',
+      'data/operator.json',
+      'data/trait.json',
+      'sim/index.js',
+      'i18n/en.json',
+      ...(id === 'hsr-castorice' ? ['data/token.json'] : []),
+    ].map((file) => `plugins/${id}/${file}`),
+  ),
   'plugins/currency-protocol/modules/bonds/grand-restaurant/bond.json',
   'plugins/currency-protocol/modules/bonds/counter/bond.json',
+  'plugins/currency-protocol/modules/bonds/phantasmoon-games/bond.json',
+  'plugins/currency-protocol/modules/bonds/energy/bond.json',
+  'plugins/currency-protocol/modules/bonds/elation/bond.json',
+  'plugins/currency-protocol/modules/bonds/high-cloud-quintet/bond.json',
   'plugins/currency-protocol/i18n/en.json',
+  'plugins/currency-protocol/i18n/ja.json',
+  'plugins/currency-protocol/i18n/ko.json',
+  'plugins/currency-protocol/i18n/zh-TW.json',
   'plugins/currency-protocol/modules/bonds/beast-garden/README.md',
   'plugins/currency-protocol/modules/bonds/beast-garden/bond.json',
   'plugins/currency-protocol/modules/bonds/damage-over-time/bond.json',
@@ -89,8 +149,11 @@ const REQUIRED = [
   'plugins/currency-protocol/modules/bonds/guard/bond.json',
   'plugins/currency-protocol/modules/bonds/roster-bonds.json',
   'plugins/currency-protocol/modules/bonds/follow-up/bond.json',
-  'plugins/currency-protocol/modules/bonds/express-rail/README.md',
-  'plugins/currency-protocol/modules/bonds/express-rail/bond.json',
+  'plugins/currency-protocol/modules/bonds/trailblaze-silver-rail/README.md',
+  'plugins/currency-protocol/modules/bonds/trailblaze-silver-rail/bond.json',
+  'plugins/currency-protocol/modules/bonds/xianzhou-fleet/bond.json',
+  'plugins/currency-protocol/modules/bonds/stellar-travelers/bond.json',
+  'plugins/currency-protocol/modules/bonds/break/bond.json',
 ];
 const PRIVATE = [
   'plugins/mine/plugin.json',
@@ -123,16 +186,41 @@ const PRIVATE = [
   'plugins/hsr-hysilens/voice/local.ogg',
   'plugins/currency-protocol/assets/chimeras/shuoguaihua/walk-00.png',
   'plugins/currency-roster-test/assets/test.png',
+  'plugins/hsr-guinaifen/assets/spine/1210.skel',
+  'plugins/hsr-guinaifen/fx/burst.png',
+  'plugins/hsr-natasha/assets/art/natasha/avatar.png',
+  'plugins/hsr-natasha/assets/spine/natasha/1105.skel',
+  'plugins/hsr-natasha/fx/shell.png',
+  'plugins/hsr-guinaifen/voice/cn/attack-1.ogg',
   'plugins/hsr-aglaea/assets/art/aglaea/avatar.png',
   'plugins/hsr-aglaea/fx/garmentmaker.png',
   'plugins/hsr-aglaea/voice/en/skill1.mp3',
+  'plugins/hsr-imbibitor-lunae/assets/art/imbibitor-lunae/portrait.png',
+  'plugins/hsr-imbibitor-lunae/assets/art/terrae/avatar.png',
+  'plugins/hsr-imbibitor-lunae/assets/spine/imbibitor-lunae/1213.skel',
+  'plugins/hsr-imbibitor-lunae/fx/dragon.png',
+  'plugins/hsr-imbibitor-lunae/voice/en/skill1.mp3',
   'plugins/hsr-mydei/assets/art/mydei/avatar.png',
   'plugins/hsr-mydei/assets/spine/mydei/1404.skel',
   'plugins/hsr-mydei/voice/skill-1.mp3',
+  'plugins/hsr-sunday/assets/art/sunday/avatar.png',
+  'plugins/hsr-trailblazer/assets/art/trailblazer/avatar.png',
+  'plugins/hsr-sunday/assets/spine/sunday/sunday.skel',
+  'plugins/hsr-trailblazer/assets/spine/trailblazer/trailblazer.skel',
+  'plugins/hsr-sunday/fx/paper-doll.png',
+  'plugins/hsr-trailblazer/fx/wave.png',
+  'plugins/hsr-sunday/voice/cn/skill-01.ogg',
+  'plugins/hsr-trailblazer/voice/cn/skill-01.ogg',
+  'plugins/hsr-black-swan/assets/art/black-swan/avatar.png',
+  'plugins/hsr-black-swan/fx/arcana-circle.png',
+  'plugins/hsr-feixiao/assets/spine/feixiao/feixiao.skel',
+  'plugins/hsr-castorice/assets/spine/pollux/pollux.skel',
+  'plugins/hsr-ruan-mei/fx/plum-field.png',
   'plugins/currency-protocol/assets/bonds/golden-hotel.png',
   'plugins/currency-protocol/assets/bonds/counter.png',
   'plugins/currency-protocol/assets/bonds/beast-garden.png',
   'plugins/currency-protocol/assets/bonds/trailblaze-silver-rail.png',
+  'plugins/currency-protocol/assets/ui/space-anchor-256.png',
 ];
 
 test('full and lite include author resources, refuse even tracked private plugins and all other tests', () => {
@@ -206,6 +294,19 @@ test(
       return r.stdout;
     };
     run(['tools/vendor.mjs']);
+    run([
+      '--input-type=module',
+      '-e',
+      `
+      import assert from 'node:assert/strict';
+      import { makeBattle, operatorFixture, operatorKitData } from './test/helpers/battleHarness.js';
+      assert.ok(operatorKitData().units.char_2023_ling);
+      const operator = operatorFixture('char_2023_ling');
+      const battle = makeBattle({ units: [{ operator, row: 10, col: 5 }] });
+      battle.step(1);
+      assert.ok(battle.unit(operator.chessId));
+      `,
+    ]);
     const pkg = JSON.parse(fs.readFileSync(path.join(stage, 'package.json')));
     assert.equal(pkg.dependencies.ses, '2.3.0');
     assert.equal(pkg.dependencies.acorn, '8.18.0');
@@ -318,7 +419,12 @@ test('Docker copies real production dependencies and separate author resources w
       );
     }
   }
-  for (const file of ['tools/plugin.mjs', 'test/helpers/battleHarness.js', 'schemas'])
+  for (const file of [
+    'tools/plugin.mjs',
+    'test/helpers/battleHarness.js',
+    'test/fixtures/operator-kits-data.json',
+    'schemas',
+  ])
     assert.ok(docker.includes(`COPY --from=build /app/${file} ./${file}`), file);
   for (const rule of [
     'node_modules',
@@ -331,6 +437,9 @@ test('Docker copies real production dependencies and separate author resources w
     '!test/helpers/',
     'test/helpers/*',
     '!test/helpers/battleHarness.js',
+    '!test/fixtures/',
+    'test/fixtures/*',
+    '!test/fixtures/operator-kits-data.json',
     'handoff',
     'pv',
     '3，9，11回合情况',

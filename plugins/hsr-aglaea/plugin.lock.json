@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "hsr-aglaea",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "b1c2eee7bdef6eb6940e3ef077f3439c7f6ff247e9969c951357d3cb78e65872",
-      "bytes": 2771
+      "sha256": "4bea511bdaa2abba054aa51e0a8ddbd035eefb0e2790bb218bcb5cc8b1d8084c",
+      "bytes": 2305
     },
     "assets/art/aglaea/avatar.png": {
       "sha256": "6930f984632e211c31e944021c00e1e4a5339939387aa89067ac18645bcf316b",
@@ -57,32 +57,36 @@
       "bytes": 2891
     },
     "data/operator.json": {
-      "sha256": "63e5aa8fdf31e75837287e970192d3f091707c658ca06122711fbfd5270985db",
-      "bytes": 1991
+      "sha256": "8467431bc218743fd5cc85a5d1ebed738f3abe4257eab96ebe5e0ec4f57d0ae1",
+      "bytes": 2329
+    },
+    "data/token.json": {
+      "sha256": "a5c8bbdc89e263ff117660fd13f3c8fba0e778c916968611cc635f946daccb07",
+      "bytes": 2398
     },
     "data/trait.json": {
-      "sha256": "f50b522ef9e069238e541fd40b8c0804d117b2ca6cc6ea77a9fd8e387670f237",
-      "bytes": 644
+      "sha256": "a8c090c3daf4aeae1d340c8aa1599f754ae642b0cdbeadfbb8f6cd0ee7bef684",
+      "bytes": 1256
     },
     "fx/garmentmaker.png": {
       "sha256": "c152a865f725ba08d68573a5b5f863507d9b579c85a4fc83969ccb9178bf9074",
       "bytes": 5841
     },
     "i18n/en.json": {
-      "sha256": "5ff1b5124b53877af6635a2b95d4766ccf397d6019252a2a6070a6baf078fc92",
-      "bytes": 5880
+      "sha256": "8c72efad816c1fa18aad4b4fe2732dd84003c4b25b3717d776d0639ae946279f",
+      "bytes": 6604
     },
     "plugin.json": {
-      "sha256": "837cf6d153331e0ccc14b0b2db0fe61d378318a90532b55dc21db15106ba0864",
-      "bytes": 3543
+      "sha256": "cfdf11e238d595e67a17dbdb7d70c22efd3d8de81af483d30d44d7bcaf563545",
+      "bytes": 3734
     },
     "sim/index.js": {
-      "sha256": "624db2d5bf6bca2e5b27cb00a022c3b95169e4c5d1f6c47b7b0210b35508da87",
-      "bytes": 6675
+      "sha256": "3cd4571c86ad01eb4fa098397060ace1d010b62aa318e61850f1c4cb3b081f77",
+      "bytes": 4856
     },
     "test/aglaea.test.js": {
-      "sha256": "4c7df2b002fac6754eba8a292281c26529e1bf25accd5f79bbc83fb5b1f144c1",
-      "bytes": 11588
+      "sha256": "0236063e5d2c9c890291e656d6f0140249cd1d622b89d8a9f1bc7ec71bbfb990",
+      "bytes": 7007
     },
     "voice/cn/attack.mp3": {
       "sha256": "dc639e173cd40e9e10fb52a6b37758e6da8187ac8a242b7edc1beb9cb348ced7",
@@ -297,32 +301,7 @@
         },
         "die": "Die",
         "move": null,
-        "stun": null,
-        "skills": {
-          "0": {
-            "begin": null,
-            "loop": "Skill_1_Loop",
-            "end": null,
-            "index": 0,
-            "idle": null
-          },
-          "1": {
-            "begin": null,
-            "loop": "Attack",
-            "end": null,
-            "via": "attack",
-            "index": 1,
-            "idle": null
-          },
-          "2": {
-            "begin": null,
-            "loop": "Attack",
-            "end": null,
-            "via": "attack",
-            "index": 2,
-            "idle": null
-          }
-        }
+        "stun": null
       },
       "animations": {
         "Start": 0.6,

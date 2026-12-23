@@ -35,6 +35,12 @@ export function carrySellPrice(elite, copies, table) {
 }
 
 export class PlayerAcquire {
+  equipmentHolders() {
+    const holders = this.allChess();
+    if (this.starskiff) holders.push(this.starskiff);
+    return holders;
+  }
+
   /** Normal copies of a base chess currently owned (board/hand/temp). */
   countCopies(baseId) {
     let n = 0;
@@ -63,13 +69,10 @@ export class PlayerAcquire {
    */
   acquireChess(chessId, { source = 'grant', toTemp = false, fromPool = true, silent = false } = {}) {
     const rec = this.gd.chess(chessId);
-    // a DIY slot is only ever this player's own 自选 piece: a slot it has not filled has no body (甄选干员) to gain
-    if (!rec || (rec.isDiy && !rec.diyFor) || this.m.bondChoice?.picked === null || this.m.chessExcluded(rec))
-      return null;
+    if (!rec || this.m.bondChoice?.picked === null || this.m.chessExcluded(rec)) return null;
     const base = this.gd.baseIdOf(chessId);
     const need = rec.isGolden ? this.gd.goldenCopies : 1;
-    // the shared pool, or this player's stock of a slotted 自选 piece (player/diy.js poolOf)
-    const taken = fromPool ? this.poolOf(base).take(base, need, { overdraw: true }) : 0;
+    const taken = fromPool ? this.m.pool.take(base, need, { overdraw: true }) : 0;
     const piece = this.newPiece('chess', chessId, { poolCopies: taken });
     this.round.gainedChess++;
     let owned = piece;
@@ -130,11 +133,9 @@ export class PlayerAcquire {
     // a new piece: this round's per-piece counters start at 0, none is carried over from the copies — a newly merged
     // elite 拉普兰德 is a new 拉普兰德 and fires +8 on its own first manual refresh this round (GitHub #169; the owner's
     // decision of 2026-10-06; pieceRoundCount). Only the sale price carries over (carrySellPrice).
-    copies += this.poolOf(baseId).take(baseId, Math.max(0, this.gd.goldenCopies - copies), { overdraw: true });
+    copies += this.m.pool.take(baseId, Math.max(0, this.gd.goldenCopies - copies), { overdraw: true });
     const elite = this.newPiece('chess', goldenId, { poolCopies: copies });
     for (const { piece } of consumed) {
-      if (piece.rosterStyle && this.gd.chess(goldenId).charId === 'char_x_currency_roster_test_003')
-        elite.rosterStyle = piece.rosterStyle;
       if (piece.rosterFuel) {
         elite.rosterFuel ??= {};
         for (const [key, value] of Object.entries(piece.rosterFuel))
@@ -152,6 +153,8 @@ export class PlayerAcquire {
       .filter((l) => l.key && !this.board.has(l.key))
       .map((l) => ({ key: l.key, dir: pieceDir(l.piece) }));
     const toTile = (t) => {
+      const selected = consumed.find((l) => l.key === t.key)?.piece.deployBond;
+      if (selected) elite.deployBond = selected;
       elite.dir = parseDir(t.dir) || 'RIGHT';
       this.board.set(t.key, elite);
       return 'board';
@@ -188,7 +191,7 @@ export class PlayerAcquire {
     if (!goldenId) return false;
     const base = this.gd.baseIdOf(piece.id);
     const extra = Math.max(0, this.gd.goldenCopies - (piece.poolCopies || 0));
-    piece.poolCopies = (piece.poolCopies || 0) + this.poolOf(base).take(base, extra, { overdraw: true });
+    piece.poolCopies = (piece.poolCopies || 0) + this.m.pool.take(base, extra, { overdraw: true });
     piece.id = goldenId;
     this.recompute();
     onPromotion(this);
@@ -251,11 +254,7 @@ export class PlayerAcquire {
    * copy-weighted roll from the shared pool excluding the ones already drawn; a tier left without another chess tops
    * up from the tier below (user playtest #6 item 19: the official promotion reward never offers one operator twice —
    * the user's first-hand report; the normal shop's slots may repeat). The offer reserves no copies (the pick takes one).
-   * The player's slotted 自选 pieces of the reward tier join the draw (player/diy.js diyStockEntries: copies left, then
-   * the roll's tier — not the ordinary shop's shopLevel gate). 卫戍协议/帮助 干员晋升 names one temporary refresh one tier
-   * above the 调度中心 and no separate pool; the owner decided on 2026-10-12 that the refresh includes 自选 of the newly
-   * reached tier. 0.2.0 had [ASSUMED] the shop-level gate on this refresh too (DESIGN §25); §30.23 reverses that.
-   * An offer built from explicit `ids` does not roll.
+   * A reward refresh draws from the ordinary shared pool; the retired self-select stock is gone.
    */
   pushRewardOffer(source = 'merge', { tier = null, ids = null, label = null, picks = null } = {}) {
     const ro = this.gd.rewardOffer();
@@ -270,8 +269,7 @@ export class PlayerAcquire {
       for (let i = 0; i < ro.count; i++) {
         // loop-cap: rewardOffer().count ≤ MAX_OFFER_SLOTS
         let id = null;
-        for (let tt = t; tt >= 1 && !id; tt--)
-          id = this.m.pool.roll(this.m.rngShop, { tier: tt, filter: fresh, extra: this.diyStockEntries() });
+        for (let tt = t; tt >= 1 && !id; tt--) id = this.m.pool.roll(this.m.rngShop, { tier: tt, filter: fresh });
         if (id) list.push(id);
       }
     }
@@ -327,7 +325,7 @@ export class PlayerAcquire {
     for (let i = 0; i < this.hand.length; i++)
       if (this.hand[i] && this.hand[i].kind === 'item' && this.hand[i].id === id)
         out.push({ piece: this.hand[i], area: 'hand', idx: i });
-    for (const holder of this.allChess())
+    for (const holder of this.equipmentHolders())
       for (const it of holder.items || []) if (it.id === id) out.push({ piece: it, area: 'equipped', holder });
     return out;
   }
@@ -478,7 +476,7 @@ export class PlayerAcquire {
     };
     for (const p of this.hand) clear(p);
     for (const p of this.temp) clear(p);
-    for (const holder of this.allChess()) for (const it of holder.items || []) clear(it);
+    for (const holder of this.equipmentHolders()) for (const it of holder.items || []) clear(it);
   }
 
   /**
@@ -496,7 +494,7 @@ export class PlayerAcquire {
     };
     for (const p of this.temp) take(p);
     for (const p of this.hand) take(p);
-    for (const holder of this.allChess()) for (const it of holder.items || []) take(it);
+    for (const holder of this.equipmentHolders()) for (const it of holder.items || []) take(it);
     for (const piece of pending) {
       if (!piece.pendingFusion || piece.deferMerge) continue;
       const rec = this.gd.item(piece.id);
@@ -558,7 +556,8 @@ export class PlayerAcquire {
     if (releaseDeferred) this._clearDeferredItemMarks();
     // Bound the work by the actual inventory, including hidden overflow and equipped items.
     // A fixed twenty-merge limit left large batches of deferred prep-end rewards unmerged.
-    const limit = this.hand.length + this.temp.length + this.allChess().reduce((n, p) => n + (p.items || []).length, 0);
+    const limit =
+      this.hand.length + this.temp.length + this.equipmentHolders().reduce((n, p) => n + (p.items || []).length, 0);
     for (let guard = 0; guard < limit; guard++) {
       if (this._fusePending()) continue;
       const counts = new Map();
@@ -567,7 +566,7 @@ export class PlayerAcquire {
       };
       for (const p of this.hand) scan(p);
       for (const p of this.temp) scan(p);
-      for (const holder of this.allChess()) for (const it of holder.items || []) scan(it);
+      for (const holder of this.equipmentHolders()) for (const it of holder.items || []) scan(it);
       let did = false;
       for (const [id, n] of counts) {
         const rec = this.gd.item(id);

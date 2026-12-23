@@ -1,7 +1,6 @@
 import { rosterEvent } from './rosterTraits.js';
 // Operator-owned prep DSL; no process-wide registration and no author-supplied effect key.
 import { compileDslMeta } from './dslMeta.js';
-import { diyRecordOf } from '../../shared/diy.js';
 import { pieceBonds } from './bondsMeta.js';
 const compiled = new WeakMap(),
   tables = new WeakMap();
@@ -25,8 +24,7 @@ export function operatorTraitLayerAllowance(player, gd) {
   for (const u of player.units ?? []) {
     if (u.kind === 'token') continue;
     const base = gd.chess(u.chessId);
-    const rec =
-      u.standIn === true ? gd.standIn?.(u.chessId) : u.diy && base?.isDiy ? diyRecordOf(base, u.diy, gd.raw) : base;
+    const rec = u.standIn === true ? gd.standIn?.(u.chessId) : base;
     if (!rec) continue;
     const ownBonds = pieceBonds(
       { chess: () => rec, item: (id) => gd.item(id), bond: (id) => gd.bond(id) },
@@ -85,6 +83,29 @@ export function operatorTraitHandler(tr, hook) {
           : [action],
       ),
     }));
+  // Track acquisitions per player and character, across forms and sales.
+  const cap = Math.max(0, ...on.map((entry) => entry.gainLayerCap ?? 0));
+  if (cap) {
+    const handlers = Array.from({ length: cap }, (_, i) => {
+      const entries = on.map(({ gainLayerCap, ...entry }) =>
+        gainLayerCap
+          ? {
+              ...entry,
+              do: entry.do.map(({ layers }) => ({ layers: { ...layers, amount: Math.min(i + 1, gainLayerCap) } })),
+            }
+          : entry,
+      );
+      return compileDslMeta({ dsl: 1, meta: { on: entries } }, { pluginId: tr.pluginId }).onRoundStart;
+    });
+    const result = {
+      [hook]: (ctx, ev) => {
+        const count = ctx.incCounter('gainLayers:' + tr.pluginId + ':' + tr.charId);
+        handlers[Math.min(count, cap) - 1](ctx, ev);
+      },
+    };
+    map.set(hook, result);
+    return result;
+  }
   const result = on.length
     ? { [hook]: compileDslMeta({ dsl: 1, meta: { on } }, { pluginId: tr.pluginId }).onRoundStart }
     : {};

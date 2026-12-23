@@ -130,6 +130,20 @@ export class BattleEvents {
       // `killed` above counts every counted knock-out (runtime splits / summons too) and may exceed `total`.
       resolved: this.resolved,
     };
+    if (this.silverRailSchedule) {
+      snap.silverRailDepartures = [...new Set(this.silverRailSchedule.map(({ next }) => next).filter(Number.isFinite))];
+      // The whistle merges simultaneous departures. The HUD needs each owner's own clock, even in transit.
+      snap.silverRailClocks = this.silverRailSchedule.map(({ playerId, next }) => [
+        playerId,
+        next == null ? 0 : Math.max(1, Math.ceil(next - this.time)),
+      ]);
+    }
+    if (this.silverRailTracks?.size)
+      snap.silverRailTracks = [...this.silverRailTracks.values()].map(({ row, col, directions }) => [
+        row,
+        col,
+        directions,
+      ]);
     if (this.chimeraAgents?.length) {
       this._chimeraVisualSent ??= new Map();
       snap.chimeras = this.chimeraAgents

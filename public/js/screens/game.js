@@ -1,7 +1,6 @@
 import { AiTakeoverPanel } from '../ui/aiTakeover.js';
 // Game screen — every in-match screen, dispatched by m.public.phase (DESIGN §10):
 //   INFO_CHECK → Briefing (screens/briefing.js), BAND_DRAFT → Band draft (screens/bandDraft.js),
-//   CUSTOM_CHECK → 选择自编 (screens/diyCheck.js),
 //   RESULT / m.result → the settlement flow (screens/settle.js), everything else → MatchScreen below.
 //
 // MatchScreen = full-screen field view (render engine per DESIGN §9, DOM fallback when it can't load)
@@ -84,6 +83,7 @@ import { AiTakeoverPanel } from '../ui/aiTakeover.js';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from '../../vendor/hooks.module.js';
 import { PHASE, GEO } from '../../../shared/constants.js';
+import { deploymentBonds } from '../../../shared/pluginDeployment.js';
 import { ruleOption } from '../../../shared/plugins/rules.js';
 import {
   html,
@@ -92,11 +92,15 @@ import {
   ResultDialog,
   Icon,
   Button,
+  Modal,
   confirmDialog,
   closeAllDialogs,
   useTicker,
 } from '../ui/components.js';
-import { useGameData, GIcon } from '../ui/gameComponents.js';
+import { launchSkiff } from '../ui/starskiffFlight.js';
+import { dockSlots, dockRequest, equipDock, replacementValid } from '../ui/gameLogic/placement.js';
+import { DOCK } from '../../../shared/starskiff.js';
+import { useGameData, GIcon, UnitThumb } from '../ui/gameComponents.js';
 import { useFieldView } from '../ui/fieldHost.js';
 import { sideLayout, watchHudLayout } from '../ui/hudLayout.js';
 import { TopBar, liveLp, ownLeaks, uniteRemaining, tempInfo, tempReadyReason } from '../ui/hud.js';
@@ -138,6 +142,7 @@ import { openGuide } from '../ui/guide.js';
 import { actions, onRefreshBusy } from '../ui/gameActions.js';
 import { isHealingRange, rangeStyle } from '../ui/rangeStyle.js';
 import { FacingWheel, holdPiece, setPieceDir, syncPieceDirs, showRange, useTileScreen } from '../ui/facingWheel.js';
+import { SpaceAnchorMarker, RailClock } from '../ui/spaceAnchor.js';
 import { Underframe, underframeRect, TempRowNotice } from '../ui/underframe.js';
 import { StandInTags } from './game/standInTags.js';
 import {
@@ -213,7 +218,6 @@ import {
   readyPrompt,
   readyShopFold,
   ownerBandId,
-  ownDiyRecord,
   ownStandIn,
   roundStartReplay,
   heldDraftPub,
@@ -222,7 +226,6 @@ import { toast } from '../ui/toasts.js';
 import { LoadoutButton } from './loadout.js';
 import { BriefingScreen } from './briefing.js';
 import { BandDraftScreen } from './bandDraft.js';
-import { DiyCheckScreen } from './diyCheck.js';
 import { ResultScreen } from './settle.js';
 import { ProtocolBoot, preloadBootArt, bootArtReady, BOOT_LEAVE_MS } from '../ui/protocolBoot.js';
 import { net } from '../net.js';
@@ -317,8 +320,7 @@ export function GameScreen() {
   }, [gd.ready]);
   // 已选定策略 (PR #643, the event's draft end, video 7:36–7:44): once the draft is over the screen stays DRAFT_HOLD_MS on
   // 策略选择完成 · 正在进入模拟… with the pick, from the last draft snapshot (m.public.draft is gone after BAND_DRAFT),
-  // then 协议启动！ — both inside BATTLE_CHECK's official 3 s (see DRAFT_HOLD_MS). The hold is only into 协议启动, not
-  // into 选择自编. Decided while rendering, so the match screen mounts once; none with reduced motion or into a result.
+  // then 协议启动！ — both inside BATTLE_CHECK's official 3 s (see DRAFT_HOLD_MS). Decided while rendering, so the match screen mounts once; none with reduced motion or into a result.
   const liveMode = pub ? phaseMode(pub.phase) : null;
   const lastDraft = useRef(null);
   const hold = useRef(null); // { until, pub } while the draft screen is held
@@ -353,7 +355,6 @@ export function GameScreen() {
   let body;
   if (hasResult || mode === 'result') body = html`<${ResultScreen} />`;
   else if (mode === 'briefing') body = html`<${BriefingScreen} />`;
-  else if (mode === 'diy') body = html`<${DiyCheckScreen} />`;
   else if (mode === 'draft' || held) body = html`<${BandDraftScreen} held=${held} />`;
   else body = html`<${MatchScreen} />`;
   return html`${body}
@@ -457,6 +458,8 @@ function MatchScreen() {
   const [exitOpen, setExitOpen] = useState(false);
   const [drag, setDrag] = useState(null); // { uid, kind, id } while dragging a piece
   const [facing, setFacing] = useState(null); // direction step: { uid, piece, row, col, grid, name }
+  const [anchorFacing, setAnchorFacing] = useState(null); // free Space Anchor's direction step
+  const [anchorPreview, setAnchorPreview] = useState(null); // placement awaiting the server's private view
   const [sel, setSel] = useState(null); // tapped own piece: { uid }
   const [selBusy, setSelBusy] = useState(false);
   const pieceActionBusy = useRef(false);
@@ -539,6 +542,8 @@ function MatchScreen() {
   const hasPersonalChoice = !!personalChoice;
   const roomRules = useStore((s) => s.room?.content?.rules ?? null);
   const morphMode = ruleOption(roomRules, 'morphPairing');
+  const dockRef = useRef(null);
+  const dockGeo = useTileScreen(view, priv?.starskiff ? DOCK.row : null, DOCK.col);
   const unequipAllow = ruleOption(roomRules, 'unequip') === 'allow';
   const prepLoadoutOpen = ruleOption(roomRules, 'prepLoadout') === 'prep';
   const hasOffers = !!pub?.offers?.length;
@@ -609,12 +614,8 @@ function MatchScreen() {
   // the field the own pieces are deployed on: the own board, or the player's half of the boss field in a boss round's
   // prep (user playtest #5 item 7: legality and the legal-tile highlights read THOSE tiles, like the server)
   const deployField = deployFieldOf(pub, myId);
-  // the own pieces' records: a DIY slot the player filled is its 自选 operator (0.2.0, m.private.diy — position, range,
-  // name; gameLogic/diy.js), every other chess its data record
-  const ownChess = (id) => {
-    const c = gd.chess(id);
-    return ownDiyRecord(c, live.current.priv, { chess: data.get('chess'), backups: data.get('backups') }) || c;
-  };
+  // the own pieces' records: every chess its data record
+  const ownChess = (id) => gd.chess(id);
   // what the own pieces show (names and art of the facing wheel, the underframe, the equip-replace dialog): a chess the
   // player does not own is its stand-in (0.2.0 补位 — the owner's recall of the official mode, 2026-10-06); rules keep
   // ownChess (the composed record carries the chess's identity anyway)
@@ -632,10 +633,7 @@ function MatchScreen() {
         editable,
         field: deployField,
         config: data.get('config'),
-        getChess: (id) => {
-          const c = gd.chess(id);
-          return ownDiyRecord(c, priv, { chess: data.get('chess'), backups: data.get('backups') }) || c;
-        },
+        getChess: gd.chess,
         getToken: gd.token,
         getItem: gd.item,
         getEffect: gd.effect,
@@ -783,6 +781,13 @@ function MatchScreen() {
   // prep rendering (own board) vs battle rendering (m.field). The field object present when prep starts is stale
   // (last round's battle): combat only enters an m.field pushed after that (a new object), and every new m.field
   // push (watch switch, reconnect) re-enters the battle view.
+  const launchingSkiff = !!(combat && priv?.starskiff && dockGeo && !watchingOther && !pen);
+  useEffect(() => {
+    if (launchingSkiff)
+      return launchSkiff(dockRef.current?.querySelector('.gm-skiff-body'), () =>
+        audio.skiffCue('skiffLaunch', performance.now()),
+      );
+  }, [launchingSkiff]);
   const showPrep = (mode === 'prep' || mode === 'boot') && !watchingOther;
 
   // public issue #602: while a piece is picked up on the own prep board — a deploy / equip / reposition drag, or the
@@ -1072,7 +1077,7 @@ function MatchScreen() {
         // the speaker comes from THIS battle's own field (`mine.unitsEnd`), not from the field on screen: watching a
         // teammate used to make THEIR operator say the viewer's line (review on #73). unitsEnd names chess ids: the
         // record the own piece shows gives the operator whose voice bank speaks — a 补位 piece's stand-in (its own
-        // voice, like its 选中 line) and a filled 自选 slot's operator (ownShown), else the chess record's charId
+        // voice, like its 选中 line) and a stand-in's body (ownShown), else the chess record's charId
         const charId = resultSpeaker(
           mine,
           Math.random,
@@ -1805,6 +1810,10 @@ function MatchScreen() {
         piece,
         row: t.row,
         col: t.col,
+        offer:
+          entry.area !== 'board' && piece.kind === 'chess'
+            ? deploymentBonds(rec, (id) => data.lookup('garrisons', id), gd.bond)
+            : null,
         grid: previewGrid(lookups, piece),
         healing: isHealingRange(previewRecord(lookups, piece)),
         name: rec?.name || '',
@@ -1827,8 +1836,27 @@ function MatchScreen() {
         ptr.released = false;
         ptr.tile = null;
         // capture phase: marked before the drag controller (canvas listener) ends the drag
-        const onUp = () => {
+        ptr.ship = false;
+        const onUp = (ev) => {
           ptr.released = true;
+          const ship = live.current.priv?.starskiff;
+          const box = dockRef.current?.getBoundingClientRect();
+          const item = entry.piece;
+          const rec = item.kind === 'item' && gd.item(item.id);
+          if (
+            !box ||
+            !ship ||
+            !live.current.editable ||
+            rec?.itemType !== 'EQUIP' ||
+            ev.clientX < box.left ||
+            ev.clientX > box.right ||
+            ev.clientY < box.top ||
+            ev.clientY > box.bottom
+          )
+            return;
+          ptr.ship = true;
+          const request = dockRequest(live.current.placeCtx, item, t('星槎'));
+          void equipDock(request, openReplaceRef.current, actions);
         };
         window.addEventListener('pointerup', onUp, { passive: true, capture: true });
         moveOff = () => window.removeEventListener('pointerup', onUp, { capture: true });
@@ -1838,6 +1866,7 @@ function MatchScreen() {
       }),
       view.on('pieceDrop', async (e) => {
         endDrag();
+        if (ptr.ship) return;
         const L = live.current;
         if (!e || !L.editable) return;
         const entry = L.placeCtx?.pieces.get(e.uid);
@@ -1863,7 +1892,7 @@ function MatchScreen() {
         const tile = ptr.tile;
         endDrag();
         const L = live.current;
-        if (!e || e.dropped || !released || !L.editable) return;
+        if (ptr.ship || !e || e.dropped || !released || !L.editable) return;
         const src = L.placeCtx?.pieces.get(e.uid);
         if (!src) return;
         const onOwnSlot =
@@ -1977,15 +2006,7 @@ function MatchScreen() {
   // the dialog closes (nothing sent) when editing stops or its operator / item / equipped items changed meanwhile
   useEffect(() => {
     if (!replace) return;
-    const r = replace.request;
-    const target = placeCtx.pieces.get(r.targetUid)?.piece;
-    const items = Array.isArray(target?.items) ? target.items : [];
-    const still =
-      editable &&
-      !!target &&
-      !!placeCtx.pieces.get(r.item.uid) &&
-      r.options.every((o) => items.some((x) => x && x.uid === o.uid));
-    if (!still) closeReplace(null);
+    if (!replacementValid(placeCtx, replace.request)) closeReplace(null);
   }, [replace, placeCtx, editable]);
   useEffect(
     () => () => {
@@ -2094,9 +2115,13 @@ function MatchScreen() {
     [view],
   );
   const commitFacing = useCallback(
-    async (dir) => {
+    async (dir, deployBond) => {
       const f = live.current.facing;
       if (!f) return;
+      if (f.offer && !deployBond) {
+        setFacing({ ...f, chosenDir: dir });
+        return;
+      }
       setFacing(null);
       const intent = facingIntent(f.piece, { row: f.row, col: f.col }, dir);
       if (f.piece.kind === 'chess') {
@@ -2110,20 +2135,16 @@ function MatchScreen() {
           if (window.confirm('将这名队友转化为白厄的薪火？角色会消失，装备返还。取消则按原规则换位。'))
             intent.fields.to.fuelFor = target.uid;
         }
-        if (
-          !intent.fields.to.fuelFor &&
-          !field.some((p) => p.uid === f.uid) &&
-          data.lookup('chess', f.piece.id)?.charId === 'char_x_currency_roster_test_003'
-        ) {
-          const choice = window.prompt('饮月加入哪个羁绊？输入 1 连击、2 召唤、3 守护。取消则不加入。', '1');
-          intent.fields.to.style = { 1: 'combo', 2: 'summon', 3: 'guard' }[choice] ?? null;
-        }
       }
       heldRef.current.set(f.uid, { row: f.row, col: f.col, t: Date.now() });
       const ok =
         intent.t === 'g.art'
           ? await actions.art(intent.fields.itemUid, intent.fields.row, intent.fields.col, intent.fields.dir)
-          : await actions.move(intent.fields.uid, intent.fields.to, intent.fields.dir);
+          : await actions.move(
+              intent.fields.uid,
+              deployBond ? { ...intent.fields.to, deployBond } : intent.fields.to,
+              intent.fields.dir,
+            );
       if (!ok) {
         if (f.piece.kind !== 'item') setPieceDir(view, f.uid, pieceDir(f.piece));
         releaseHold(f.uid);
@@ -2219,11 +2240,20 @@ function MatchScreen() {
   }, [detail, field]);
   const resolved = useMemo(
     () => resolveDetail(detailTarget, placeCtx.pieces, { priv, backups: gd.backups }),
-    [detailTarget, placeCtx, gd.ready, data.locale()],
+    [detailTarget, placeCtx, priv, gd.ready, data.locale()],
   );
   useEffect(() => {
-    if (detail && !resolved && detail.kind === 'piece') setDetail(null);
+    if (detail && !resolved && (detail.kind === 'piece' || detail.kind === 'spaceAnchor')) setDetail(null);
   }, [resolved]);
+  useEffect(() => {
+    if (!editable || !priv?.spaceAnchor) setAnchorFacing(null);
+  }, [editable, priv?.spaceAnchor]);
+  useEffect(() => {
+    if (!anchorPreview) return;
+    const a = priv?.spaceAnchor;
+    if (a && a.row === anchorPreview.row && a.col === anchorPreview.col && a.dir === anchorPreview.dir)
+      setAnchorPreview(null);
+  }, [anchorPreview, priv?.spaceAnchor]);
   const snapHp = (() => {
     const id = resolved?.unitId;
     const t = id != null ? snapUnitsRef.current.get(id) : null;
@@ -2660,9 +2690,68 @@ function MatchScreen() {
       })
     : null;
 
+  const spaceAnchor = priv?.spaceAnchor || null;
+  const anchorVisible =
+    !!spaceAnchor && !watchingOther && !pen && (showPrep || (combat && field?.fieldId === ownFieldId(myId)));
+  const shownAnchor =
+    spaceAnchor && (anchorFacing || anchorPreview)
+      ? { ...spaceAnchor, ...(anchorFacing || anchorPreview) }
+      : spaceAnchor;
+
   return html`<div class=${cx('screen', 'gm', `gm--${mode}`, regView && 'gm--reg', isBossPhase(phase) && 'is-boss', drag && 'is-dragging', barCollapsed && 'is-collapsed', deployPartial && 'is-deploy-partial', (sp || hasPersonalChoice || offerBlocksPrep(pub?.offers)) && 'has-sp', sp && 'has-spdraft', pen && 'is-pen', readyWhy && 'has-readywhy')}
       data-camera=${pen ? 'pen' : camKind}>
     <div class="gm__field" ref=${hostRef} onContextMenu=${(e) => e.preventDefault()}></div>
+    ${
+      priv?.starskiff &&
+      dockGeo &&
+      !pen &&
+      !watchingOther &&
+      (showPrep || combat) &&
+      html`
+      <div class=${cx('gm-skiff', combat && 'is-launching')} ref=${dockRef}
+       style=${{ left: dockGeo.x + 'px', top: dockGeo.y + 'px', width: dockGeo.s * 1.595 + 'px' }}>
+        <div class="gm-skiff-body">
+          <svg class="gm-skiff-optics" aria-hidden="true" width="0" height="0">
+            <defs>
+              <filter id="skiff-refraction" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency=".047" numOctaves="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+            </defs>
+          </svg>
+          <span class="gm-skiff-wave" aria-hidden="true"></span>
+          <div class="gm-skiff-flight">
+            <span class="gm-skiff-air" aria-hidden="true"></span>
+            <img src=${data.get('assets')?.ui?.['starskiff-jade']} alt=${t('星槎')} draggable=${false}/>
+          </div>
+          <svg class="gm-skiff-jet" aria-hidden="true" width="1" height="1">
+            <path fill="var(--accent-glow)" opacity=".36"/>
+            <path fill="var(--accent-glow)"/>
+            <path fill="var(--action)"/>
+            <path class="gm-skiff-sparks"/>
+          </svg>
+        </div>
+        ${html`<div class="gm-skiff-slots">
+        ${Array.from({ length: dockSlots(placeCtx).length }, (_, i) => {
+          const it = priv.starskiff.items[i];
+          return html`<button type="button" key=${i} disabled=${!it || !editable || !unequipAllow}
+           title=${it ? gd.item(it.id)?.name : t('星槎')} onClick=${() => it && actions.unequip(it.uid)}>
+           ${it ? html`<${UnitThumb} kind="item" id=${it.id} size="sm" showTier=${false}/>` : '+'}
+         </button>`;
+        })}</div>`}
+      </div>`
+    }
+    ${
+      anchorVisible && view
+        ? html`<${SpaceAnchorMarker} view=${view} anchor=${shownAnchor} editable=${editable}
+      onOpen=${() => setDetail({ kind: 'spaceAnchor' })}
+      onReposition=${(tile) => {
+        setSel(null);
+        setDetail(null);
+        setAnchorFacing({ ...tile, dir: spaceAnchor.dir });
+      }} />`
+        : null
+    }
     ${viewKind === 'loading' ? html`<div class="gm__loading"><${Spinner} label="LOADING FIELD" /></div>` : null}
     <div class="gm__vignette" aria-hidden="true"></div>
     ${
@@ -2671,7 +2760,7 @@ function MatchScreen() {
       ready=${phase === PHASE.PREP && !!priv?.ready} />`
         : null
     }
-    ${showPrep && view && viewKind !== 'loading' && priv && !pen ? html`<${StandInTags} view=${view} priv=${priv} getChess=${gd.chess} backups=${gd.backups} diyData=${{ chess: data.get('chess'), backups: data.get('backups') }} />` : null}
+    ${showPrep && view && viewKind !== 'loading' && priv && !pen ? html`<${StandInTags} view=${view} priv=${priv} getChess=${gd.chess} backups=${gd.backups} />` : null}
 
     <div class=${cx('gm__hud', hudIn && `is-${hudIn}`)} ref=${hudElRef}>
       <${TopBar} pub=${pub} priv=${priv} conn=${conn} hud=${hud} total=${total} drawer=${drawer}
@@ -2682,6 +2771,9 @@ function MatchScreen() {
         live=${liveLpNow} spectator=${spectator}
         spectators=${specFacts.list} myId=${myId} isHost=${specFacts.isHost} onRemoveSpectator=${removeSpectator} room=${modRoom}
         held=${hudIn === 'wait'} />
+      <${RailClock} prep=${showPrep && !pen && spaceAnchor ? priv?.bonds : null}
+        clocks=${combat && field?.fieldId === hud?.fieldId ? hud?.railClocks : null}
+        playerId=${scoutPid ?? myId} />
 
       <div class=${cx('gm__bonds', pfBondRings && 'gm__bonds--pf')} style=${pfBondRings || null}>
         <button type="button" class="bonds-toggle" aria-expanded=${!bondsCollapsed} aria-controls="match-bond-strip"
@@ -2817,7 +2909,7 @@ function MatchScreen() {
           ? html`<${bondOpen?.from === 'info' ? MatchBondDialog : BondPopup} bondId=${bondPop.bondId} entry=${bondPop.entry} priv=${bondPop.priv} banned=${pub?.bannedChess || []} owner=${bondPop.name} ownerId=${bondPop.ownerId}
         off=${offBonds.has(bondPop.bondId)} coreAbsent=${regulationCoreAbsent(bondInfo, bondPop.bondId)} morphMode=${morphMode}
         place=${bpPlace} over=${!!resolved && bpPlace === dSide}
-        onClose=${() => setBondOpen(null)} onMember=${(id, items, standInFor, diy) => {
+        onClose=${() => setBondOpen(null)} onMember=${(id, items, standInFor) => {
           if (bondOpen?.from === 'info') {
             setBondOpen(null);
             setDrawer(null);
@@ -2828,7 +2920,6 @@ function MatchScreen() {
             owner: bondPop.ownerId,
             items: items || null,
             standInFor: standInFor || null,
-            diy: diy || null,
           });
         }} />`
           : null
@@ -2936,9 +3027,29 @@ function MatchScreen() {
     }
 
     ${
-      facing && view
-        ? html`<${FacingWheel} key=${`${facing.uid}:${facing.row},${facing.col}`} view=${view} row=${facing.row} col=${facing.col}
+      facing?.chosenDir
+        ? html`<${Modal} open=${true} title=${facing.name} onClose=${cancelFacing}>
+        ${facing.offer.choices.map((id) => html`<${Button} key=${id} onClick=${() => commitFacing(facing.chosenDir, id)}>${gd.bond(id).name}<//>`)}
+      <//>`
+        : facing && view
+          ? html`<${FacingWheel} key=${`${facing.uid}:${facing.row},${facing.col}`} view=${view} row=${facing.row} col=${facing.col}
       grid=${facing.grid} healing=${facing.healing} name=${facing.name} onPreview=${previewFacing} onCommit=${commitFacing} onCancel=${cancelFacing} />`
+          : null
+    }
+    ${
+      anchorFacing && view && spaceAnchor
+        ? html`<${FacingWheel} key=${`anchor:${anchorFacing.row},${anchorFacing.col}`}
+      view=${view} row=${anchorFacing.row} col=${anchorFacing.col} grid=${null} anchorRoute=${true} name=${t('界域定锚')}
+      onPreview=${(dir) => setAnchorFacing((f) => (f && f.dir !== (dir || spaceAnchor.dir) ? { ...f, dir: dir || spaceAnchor.dir } : f))}
+      onCommit=${async (dir) => {
+        const f = anchorFacing;
+        setAnchorFacing(null);
+        const next = { row: f.row, col: f.col, dir };
+        setAnchorPreview(next);
+        if (!(await actions.spaceAnchor(next.row, next.col, next.dir))) setAnchorPreview(null);
+        else setTimeout(() => setAnchorPreview((p) => (p === next ? null : p)), 1500);
+      }}
+      onCancel=${() => setAnchorFacing(null)} />`
         : null
     }
 

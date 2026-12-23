@@ -3,15 +3,23 @@ import { syncTravelerMark, rosterBattleInput } from '../rosterBonds.js';
 // coins, the shop, summon stacks topped up), endPrep, eliminate (every copy back to the pool), recompute (legality,
 // out-of-range summons, temp pieces into free hand slots, bonds; onActiveBonds when the set of active bonds changed),
 // the bond views — and battleInput (the player's PlayerBattleInput: board units with their loadout, their 补位 mark or
-// their 自选 pick, carried 联防 state, the reached layers).
+// carried 联防 state, the reached layers).
 // Installed on PlayerState.prototype by server/match/PlayerState.js (a method container: never instantiated; `this` is
 // the player state).
 
+import { deploymentBonds } from '../../../shared/pluginDeployment.js';
 import { boardOrder, pieceDir } from '../board.js';
 import { equippedItemProgress } from '../itemProgress.js';
 import { syncCommand, commandBattleInput, keepsFunds } from '../bandCommands.js';
 import { computeBonds, bondSnapshot, activatedLayers, bondsWithGains } from '../bondsMeta.js';
 import { gardenBattleInput, syncGardens } from '../beastGarden.js';
+import {
+  SPACE_ANCHOR_DEFAULT,
+  TRAILBLAZE_SILVER_RAIL_BOND,
+  spaceAnchorLane,
+} from '../../../shared/trailblazeSilverRail.js';
+
+import { FLEET, capacity } from '../../../shared/starskiff.js';
 
 export class PlayerRound {
   startRound(r) {
@@ -74,6 +82,8 @@ export class PlayerRound {
       if (p.kind === 'item') this.releaseItemStock(p);
       for (const it of p.items || []) this.releaseItemStock(it);
     }
+    for (const it of this.starskiff?.items ?? []) this.releaseItemStock(it);
+    this.starskiff = null;
     this.board.clear();
     this.hand.fill(null);
     this.temp.fill(null);
@@ -93,10 +103,40 @@ export class PlayerRound {
     this._liftOutOfRange();
     // a free regular hand slot pulls a temp piece in (PRTS 卫戍协议/帮助 §手牌区 "常规手牌区出现空位时自动移入")
     this._fillHandFromTemp();
-    for (const piece of [...this.hand, ...this.temp]) if (piece?.rosterStyle) delete piece.rosterStyle;
+    // Swaps, forced withdrawals and ordinary bench moves all end a deployment.
+    for (const piece of [...this.hand, ...this.temp]) if (piece?.deployBond) delete piece.deployBond;
+    // A reverse bench swap or automatic placement bypasses the facing wheel.
+    for (const p of this.board.values()) {
+      if (p.kind !== 'chess') continue;
+      const offer = deploymentBonds(
+        this.gd.chess(p.id),
+        (id) => this.gd.garrison(id),
+        (id) => this.gd.bond(id),
+      );
+      if (offer && !offer.choices.includes(p.deployBond)) p.deployBond = offer.choices[0];
+      else if (!offer && p.deployBond) delete p.deployBond;
+    }
     // the states the last recompute stored: the change since then is reported once (_reportActiveBonds)
     const before = this.bonds;
     this.bonds = computeBonds(this.gd, this);
+    const rail = this.bonds[TRAILBLAZE_SILVER_RAIL_BOND];
+    // Only distinct board members supply vehicles. A virtual count bonus cannot supply an anchor.
+    const railBonus = this.bondCountBonus[TRAILBLAZE_SILVER_RAIL_BOND] ?? 0;
+    if (rail?.active && rail.count - railBonus >= 3) this.spaceAnchor ||= { ...SPACE_ANCHOR_DEFAULT };
+    else this.spaceAnchor = null;
+    const cap = capacity(this.bonds[FLEET]);
+    if (cap && !this.starskiff) this.starskiff = this.newPiece('starskiff', FLEET, { items: [] });
+    if (this.starskiff) {
+      this.starskiff.cap = cap;
+      const policy = this._slotPolicy();
+      let used = 0;
+      this.starskiff.items = this.starskiff.items.filter((it) => {
+        if (cap && (!policy.occupies(it) || ++used <= policy.slotCap(cap))) return true;
+        this.stow(it, { allowTemp: true });
+        return false;
+      });
+      if (!cap) this.starskiff = null;
+    }
     syncGardens(this);
     syncCommand(this);
     this.dirty();
@@ -163,16 +203,11 @@ export class PlayerRound {
         };
         if (this.m.test && this.gd.chess(piece.id)?.charId?.startsWith('char_x_currency_roster_test_'))
           u.rosterTrial = true;
-        if (piece.rosterStyle) u.rosterStyle = piece.rosterStyle;
         if (piece.rosterFuel) u.rosterFuel = { ...piece.rosterFuel };
+        if (piece.deployBond) u.deployBond = piece.deployBond;
         const progress = equippedItemProgress(this, piece);
         if (progress) u.itemProgress = progress;
-        const pick = this.diyPickOf(piece.id);
-        if (pick) {
-          // 0.2.0 自选编队: a slotted DIY slot fights as its pick (sim getChess(id, { diy }): the operator's body, the pick's
-          // skill and module — no loadout fields, docs/SIM.md §12)
-          u.diy = { charId: pick.charId, skillIndex: pick.skillIndex, uniEquipId: pick.uniEquipId };
-        } else if (this.fieldsStandIn(piece.id)) {
+        if (this.fieldsStandIn(piece.id)) {
           // 0.2.0 补位: a chess this player does not own fights as its stand-in (sim getChess(id, { standIn: true }): the
           // backup skill / module — no loadout fields, docs/SIM.md §12)
           u.standIn = true;
@@ -182,17 +217,16 @@ export class PlayerRound {
           u.skillIndex = lo.skillIndex;
           u.moduleId = lo.moduleId;
         }
-        // 0.2.2: the potential / 练度 of an operator the player owns (the chess as itself, an owned 自选 pick — the player's
-        // 干员调配 settings, 潜能 6 / 精英2 Lv.60 by default and for bots; never a stand-in's nor a prototype pick's)
+        // 0.2.2: the potential / 练度 of an operator the player owns (the chess as itself — the player's 干员调配 settings,
+        // 潜能 6 / 精英2 Lv.60 by default and for bots; never a stand-in's)
         const cv = u.standIn ? null : this.cultivationFor(this.gd.chess(piece.id));
         if (cv) {
           u.potential = cv.potential;
           u.cultivate = cv.cultivate;
         }
         // 皮肤 (docs/SKINS.md): the appearance this player wears for the operator the piece fields, carried into the sim
-        // so it reaches Unit.skin and the snapshot every client draws from. A 自选 slot's own record has no charId (its
-        // appearance is the PICK's operator), so the pick's operator decides the key first.
-        const skinId = this.skinFor(this.gd.chess(piece.id), pick ? pick.charId : null);
+        // so it reaches Unit.skin and the snapshot every client draws from.
+        const skinId = this.skinFor(this.gd.chess(piece.id));
         if (skinId) u.skin = skinId;
         if (carry && carry.has(piece.uid)) u.carryState = carry.get(piece.uid);
         units.push(u);
@@ -218,6 +252,10 @@ export class PlayerRound {
       side,
       colOffset,
       units,
+      ...(spaceAnchorLane(this.spaceAnchor) && this.bonds[TRAILBLAZE_SILVER_RAIL_BOND]?.active
+        ? { spaceAnchors: [{ ...this.spaceAnchor }] }
+        : {}),
+      ...(this.starskiff ? { starskiff: { items: this.starskiff.items.map((it) => it.id) } } : {}),
       ...commandBattleInput(this, units),
       bonds: bondSnapshot(reached ? this.bondsView() : this.bonds),
       ...(chimeras.length ? { chimeras } : {}),
@@ -281,10 +319,7 @@ function regulationBench(ps) {
     };
     const progress = equippedItemProgress(ps, piece);
     if (progress) u.itemProgress = progress;
-    const pick = ps.diyPickOf(piece.id);
-    if (pick) {
-      u.diy = { charId: pick.charId, skillIndex: pick.skillIndex, uniEquipId: pick.uniEquipId };
-    } else if (ps.fieldsStandIn(piece.id)) {
+    if (ps.fieldsStandIn(piece.id)) {
       u.standIn = true;
     } else {
       const lo = ps.loadoutFor(rec);
@@ -296,7 +331,7 @@ function regulationBench(ps) {
       u.potential = cv.potential;
       u.cultivate = cv.cultivate;
     }
-    const skinId = ps.skinFor(rec, pick ? pick.charId : null);
+    const skinId = ps.skinFor(rec);
     if (skinId) u.skin = skinId;
     bench.push(u);
   }

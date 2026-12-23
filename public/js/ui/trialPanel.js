@@ -8,7 +8,7 @@ const metrics = [
   ['refreshes', '刷新', '#80baff'],
   ['income', '收入', '#eac36a'],
 ];
-const special = { 29: '范围内击破', 34: '列车撞击与阿哈时刻结束合计', 40: '自身击破', 55: '对峙目标击破或倒下' };
+const special = { 29: '范围内击破', 34: '列车发车与阿哈时刻触发合计', 40: '自身击破', 55: '对峙目标击破或倒下' };
 const fmt = (n) => Number(n.toFixed(1));
 const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
 function ratio(n, d) {

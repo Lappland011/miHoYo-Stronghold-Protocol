@@ -20,10 +20,24 @@ import {
 } from '../board.js';
 import { attackRangeGrid, loadoutRecord, resolveRecordLoadout } from '../../../shared/loadoutRecord.js';
 import { summonPlacementGrid } from '../../../shared/summonPlacement.js';
-import { duplicatePluginDeployment } from '../../../shared/pluginDeployment.js';
+import { deploymentBonds, duplicatePluginDeployment } from '../../../shared/pluginDeployment.js';
 import { OK, fail, TEMP_SIZE } from './common.js';
+import { spaceAnchorLane, TRAILBLAZE_SILVER_RAIL_BOND } from '../../../shared/trailblazeSilverRail.js';
 
 export class PlayerPlacement {
+  /** Reposition the free marker during preparation. It overlaps pieces and uses no deployment slot. */
+  placeSpaceAnchor(row, col, dir) {
+    const g = this._gate();
+    if (g) return g;
+    const anchor = { row, col, dir };
+    if (!spaceAnchorLane(anchor)) return fail(ERR.BAD_TILE);
+    const rail = this.bonds[TRAILBLAZE_SILVER_RAIL_BOND];
+    if (!rail?.active || rail.count < 3 || !this.spaceAnchor) return fail(ERR.BAD_TARGET);
+    this.spaceAnchor = anchor;
+    this.dirty();
+    return OK;
+  }
+
   /**
    * g.move {uid, to, dir?}. Pieces: chess / token between board, hand and temp; items only within the hand. `dir`
    * (UP|RIGHT|DOWN|LEFT, absent ⇒ RIGHT; `to.dir` is read when the top-level one is absent) is the facing of a piece
@@ -38,6 +52,7 @@ export class PlayerPlacement {
     const piece = loc.piece;
     if (to.area === 'board') {
       if (piece.kind === 'item') return fail(ERR.BAD_TARGET, 'items are equipped, not placed');
+      if (to.deployBond !== undefined && (loc.area === 'board' || piece.kind !== 'chess')) return fail(ERR.BAD_TARGET);
       const d = parseDir(dir !== undefined ? dir : to.dir);
       if (!d) return fail(ERR.BAD_TARGET, 'bad dir');
       if (piece.kind === 'chess' && to.fuelFor != null) {
@@ -66,21 +81,9 @@ export class PlayerPlacement {
         this.recompute();
         return OK;
       }
-      if (
-        piece.kind === 'chess' &&
-        loc.area !== 'board' &&
-        this.gd.chess(piece.id)?.charId === 'char_x_currency_roster_test_003'
-      ) {
-        piece.rosterStyle = ['combo', 'summon', 'guard'].includes(to.style)
-          ? 'bond_x_currency_protocol_' + to.style
-          : null;
-        const result = this._moveChessToBoard(loc, to.row, to.col, d);
-        if (!result.ok) delete piece.rosterStyle;
-        return result;
-      }
       return piece.kind === 'token'
         ? this._moveTokenToBoard(loc, to.row, to.col, d)
-        : this._moveChessToBoard(loc, to.row, to.col, d);
+        : this._moveChessToBoard(loc, to.row, to.col, d, to.deployBond);
     }
     if (to.area === 'hand') {
       if (this.equipHand && piece.kind === 'item') return fail(ERR.BAD_TILE);
@@ -116,7 +119,7 @@ export class PlayerPlacement {
    * Where piece may stand on (r, c): the deploy map of its position class (board.js canPlace) and, for a summon whose
    * text reads "只能部署在召唤者攻击范围内" (tokens.json `ownerRange`: 伺夜's 狼群, 缪尔赛思's 流形, Mon3tr's 重构体), a tile of
    * its owner's attack range (summonRange); for one marked `ownerRangeOutside` (凯尔希·思衡托's 战术锚点), a tile outside it
-   * (summonExcluded). Jessica's shield instead uses the fixed four-adjacent-tile grid (shared/summonPlacement.js).
+   * (summonExcluded). Jessica's shield and Garmentmaker use fixed grids (shared/summonPlacement.js).
    * `owner` = the owner's position after the move being checked ({ key, piece, dir }: a summon swapped
    * with its own owner).
    */
@@ -202,8 +205,8 @@ export class PlayerPlacement {
       gone = [],
       backOut = [],
       goneOut = [],
-      backAdjacent = [],
-      goneAdjacent = [];
+      fixed = new Map();
+    let total = 0;
     for (const [k, p] of [...this.board]) {
       if (p.kind !== 'token') continue;
       const range = this.summonRange(p);
@@ -212,18 +215,15 @@ export class PlayerPlacement {
       if (!inside && (!range || range.has(k))) continue;
       this.board.delete(k);
       const ok = this._returnToken(p, null, { allowTemp: true });
-      const returned = inside
-        ? ok
-          ? backOut
-          : goneOut
-        : summonPlacementGrid(p.id)
-          ? ok
-            ? backAdjacent
-            : goneAdjacent
-          : ok
-            ? back
-            : gone;
-      returned.push(this.gd.token(p.id)?.name || p.id);
+      const name = this.gd.token(p.id)?.name || p.id;
+      const grid = summonPlacementGrid(p.id);
+      if (inside) (ok ? backOut : goneOut).push(name);
+      else if (grid) {
+        if (!fixed.has(grid.length)) fixed.set(grid.length, { returned: [], lost: [] });
+        const { returned, lost } = fixed.get(grid.length);
+        (ok ? returned : lost).push(name);
+      } else (ok ? back : gone).push(name);
+      total++;
     }
     if (back.length)
       this.m.toast(this, 'warn', msg('{names}只能部署在召唤者攻击范围内，已退回整备区', { names: back.map(dn) }));
@@ -242,15 +242,27 @@ export class PlayerPlacement {
         'warn',
         msg('{names}只能部署在召唤者攻击范围外，整备区已满，下回合返还', { names: goneOut.map(dn) }),
       );
-    if (backAdjacent.length)
-      this.m.toast(this, 'warn', msg('{names}只能部署在召唤者相邻四格，已退回整备区', { names: backAdjacent.map(dn) }));
-    if (goneAdjacent.length)
-      this.m.toast(
-        this,
-        'warn',
-        msg('{names}只能部署在召唤者相邻四格，整备区已满，下回合返还', { names: goneAdjacent.map(dn) }),
-      );
-    return back.length + gone.length + backOut.length + goneOut.length + backAdjacent.length + goneAdjacent.length;
+    for (const [count, { returned, lost }] of fixed) {
+      if (returned.length)
+        this.m.toast(
+          this,
+          'warn',
+          msg('{names}只能部署在召唤者周围的指定{count}格，已退回整备区', {
+            names: returned.map(dn),
+            count,
+          }),
+        );
+      if (lost.length)
+        this.m.toast(
+          this,
+          'warn',
+          msg('{names}只能部署在召唤者周围的指定{count}格，整备区已满，下回合返还', {
+            names: lost.map(dn),
+            count,
+          }),
+        );
+    }
+    return total;
   }
 
   /**
@@ -271,7 +283,7 @@ export class PlayerPlacement {
     return needSlot.size <= (this.equipHand ? this.hand : [...this.hand, ...this.temp]).filter((p) => p == null).length;
   }
 
-  _moveChessToBoard(loc, r, c, dir = 'RIGHT') {
+  _moveChessToBoard(loc, r, c, dir = 'RIGHT', selected = undefined) {
     const piece = loc.piece;
     if (!inField(r, c) || !this._legal(piece, r, c)) return fail(ERR.BAD_TILE);
     const key = tileKey(r, c);
@@ -296,6 +308,12 @@ export class PlayerPlacement {
       this.recompute();
       return OK;
     }
+    const offer = deploymentBonds(
+      this.gd.chess(piece.id),
+      (id) => this.gd.garrison(id),
+      (id) => this.gd.bond(id),
+    );
+    if (selected !== undefined && !offer?.choices.includes(selected)) return fail(ERR.BAD_TARGET);
     // hand/temp → board: a chess swap reuses the source slot, even with a full bench (round53).
     if (duplicatePluginDeployment(this.m.rules, piece, this.board.values(), (id) => this.gd.chess(id), occ?.uid))
       return fail(ERR.DUPLICATE_DEPLOYMENT);
@@ -314,6 +332,7 @@ export class PlayerPlacement {
     }
     piece.dir = dir;
     this.board.set(key, piece);
+    if (offer) piece.deployBond = selected ?? offer.choices[0];
     this.grantTokensFor(piece);
     this.recompute();
     if (hasTraitFor(this.gd, this.gd.chess(piece.id)?.charId)) this.m.dispatch(this, 'onTraitDeploy', { piece });

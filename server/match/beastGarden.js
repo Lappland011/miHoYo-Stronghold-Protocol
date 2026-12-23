@@ -95,7 +95,7 @@ export function claimGarden(ps, bondId, slot) {
     !state.giftSlots?.[slot] &&
     state.pending === 0 &&
     ps.bonds[bondId]?.tier >= 2 &&
-    ps.gd.bond?.('bond_x_currency_roster_test_phantom_moon');
+    ps.gd.bond?.('bond_x_currency_roster_test_girls_band');
   state.inventory[id] = (state.inventory[id] ?? 0) + 1;
   if (state.pending > 0) {
     state.pending--;

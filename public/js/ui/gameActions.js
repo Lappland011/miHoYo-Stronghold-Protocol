@@ -19,7 +19,6 @@ const SUCCESS_SFX = {
   'g.reward': 'pick',
   'g.choice': 'pick',
   'g.band': 'confirm',
-  'g.diyBring': 'confirm',
   'g.bandSkip': 'back',
   'g.infoReady': 'ready',
   'g.emote': 'emote',
@@ -111,7 +110,6 @@ export const actions = {
   rerollVote: (voteId, agree) => act('g.rerollVote', { voteId, agree }, { sfx: agree ? 'confirm' : 'back' }),
   cancelReroll: (voteId) => act('room.cancelReroll', { voteId }, { sfx: 'back' }),
   band: (bandId) => act('g.band', { bandId }),
-  diyBring: (slots) => act('g.diyBring', { slots }),
   bandSkip: () => act('g.bandSkip'),
   command: (effectId, target) => act('g.command', { effectId, target }, { sfx: 'confirm' }),
   commandChoice: (choiceId, idx) => act('g.commandChoice', { choiceId, idx }, { sfx: 'pick' }),
@@ -133,6 +131,7 @@ export const actions = {
   // `dir` (UP|RIGHT|DOWN|LEFT): the direction chosen with the deploy wheel (research 09 §6.1 — g.move / g.art carry it;
   // the server defaults to RIGHT when absent)
   move: (uid, to, dir) => act('g.move', dir ? { uid, to, dir } : { uid, to }),
+  spaceAnchor: (row, col, dir) => act('g.spaceAnchor', { row, col, dir }),
   // `replaceUid`: the equipped item the replace dialog picked (ui/equipReplace.js) — it is destroyed; absent ⇒ none needed
   equip: (itemUid, targetUid, replaceUid) =>
     act('g.equip', Number.isInteger(replaceUid) ? { itemUid, targetUid, replaceUid } : { itemUid, targetUid }),

@@ -2,7 +2,10 @@
 import { layerGainRoom } from './constants.js';
 
 export const blankTrial = (uid) => ({ uid, kills: 0, skills: 0, special: 0, alive: true });
-export const trialNumber = (charId) => Number(charId?.match(/^char_x_currency_roster_test_(\d{3})$/)?.[1] ?? 0);
+export const trialNumber = (charId) =>
+  charId === 'char_x_hsr_trailblazer_one'
+    ? 34
+    : Number(charId?.match(/^char_x_currency_roster_test_(\d{3})$/)?.[1] ?? 0);
 const vec = { RIGHT: [0, 1], LEFT: [0, -1], UP: [1, 0], DOWN: [-1, 0] };
 function adjacent(a, b) {
   return Math.abs(a.row - b.row) + Math.abs(a.col - b.col) === 1;
@@ -45,7 +48,8 @@ function triggers(board) {
         add(p, 'special', 1, 8);
         break;
       case 34:
-        add(p, 'special', 1, 10);
+        // The standalone Trailblazer has a fixed 1 per event, 10 per battle for both forms.
+        out.push({ target: p, field: 'special', amount: 1, cap: 10, actors: [p] });
         break;
       case 40:
         add(p, 'special', 1, 4);

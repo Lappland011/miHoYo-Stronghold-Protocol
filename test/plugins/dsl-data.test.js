@@ -35,7 +35,7 @@ function operator(id, dsl) {
     subProfessionId: 'corecaster',
     position: 'RANGED',
     rarity: 3,
-    as: 'both',
+    as: 'chess',
     chess: { tier: 1, bonds: ['deputShip'] },
     forms: {
       normal: {
@@ -114,7 +114,7 @@ test('Mydei pays HP once to strike his surrounding tiles in either form', (t) =>
     const chessId = `chess_x_hsr_mydei_one_${suffix}`;
     const row = set.data.chess[chessId];
     assert.equal(row.tier, 2);
-    assert.equal(row.stats.blockCnt, 1);
+    assert.equal(row.stats.blockCnt, 2);
     assert.deepEqual(
       row.bonds.map((id) => set.data.bonds[id].name),
       ['奇兽花园', '黄金大饭店', '反击'],
@@ -162,7 +162,7 @@ function characterContent(t, id) {
   const currency = read('../currency-protocol/plugin.json');
   delete currency.assets;
   currency.permissions = ['data.add'];
-  const files = [...currency.data, currency.i18n.en];
+  const files = [...currency.data, ...Object.values(currency.i18n)];
   f.put(
     'currency-protocol',
     currency,
@@ -182,7 +182,6 @@ function characterContent(t, id) {
 for (const [id, stem] of [
   ['hsr-anaxa-test', 'anaxa_test_anaxa'],
   ['hsr-evernight-test', 'evernight_test_evernight'],
-  ['hsr-hysilens', 'hysilens_one'],
   ['hsr-mydei', 'mydei_one'],
 ])
   test(`${id} separates Garden layer trait from the info line`, (t) => {
@@ -193,7 +192,12 @@ for (const [id, stem] of [
       const chess = set.data.chess[chessId];
       const garrison = chess.garrisonIds.map((key) => set.data.garrisons[key]).find((g) => g?.operatorTrait);
       assert.ok(garrison);
-      assert.equal(garrison.desc, '<获得时>【奇兽花园】层数+2');
+      assert.equal(
+        garrison.desc,
+        id === 'hsr-anaxa-test'
+          ? '<获得时>自身所属羁绊各+1层，每次获得时增加的层数再+1，最多每次各+4层。'
+          : '<获得时>【奇兽花园】层数+2',
+      );
       assert.equal(garrison.eventTypeDesc, '单次叠加');
       assert.equal(garrison.eventTypeIcon, 'icon_bond');
       assert.doesNotMatch(garrison.desc, /攻击|水母|定位|战技/);
@@ -204,7 +208,7 @@ for (const [id, stem] of [
     }
   });
 
-test('both March forms block two and hit a single enemy four tiles straight ahead', (t) => {
+test('both March forms block two and hit a single enemy two tiles straight ahead', (t) => {
   const set = characterContent(t, 'hsr-march-test');
   for (const form of ['a', 'b']) {
     const chessId = 'chess_x_hsr_march_test_one_' + form;
@@ -220,8 +224,6 @@ test('both March forms block two and hit a single enemy four tiles straight ahea
       [0, 0],
       [0, 1],
       [0, 2],
-      [0, 3],
-      [0, 4],
     ]);
     const h = makeBattle({
       data: new DataSource(set.data),
@@ -233,8 +235,8 @@ test('both March forms block two and hit a single enemy four tiles straight ahea
     const dummy = enemyRec({ key: 'dummy', hp: 10000, def: 0, speed: 0 });
     const spawn = (row, col) => h.b.spawnEnemy(dummy.key, { routeIndex: 0, pos: [row, col], def: dummy });
     const side = spawn(11, 6);
-    const beyond = spawn(10, 10);
-    const pair = [spawn(10, 9), spawn(10, 9)];
+    const beyond = spawn(10, 8);
+    const pair = [spawn(10, 7), spawn(10, 7)];
     const hits = [];
     h.b.on('damaged', ({ source, target, dmg }) => {
       if (source === march && dmg.isAttack) hits.push(target);
@@ -244,77 +246,6 @@ test('both March forms block two and hit a single enemy four tiles straight ahea
     assert.ok(pair.includes(hits[0]));
     assert.ok(hits.every((target) => target === hits[0]));
     assert.ok(!hits.includes(side) && !hits.includes(beyond));
-    assert.deepEqual(h.b.errors, []);
-  }
-});
-
-test('Hysilens has both bonds and reapplies Tide Strings at the end of her performance', (t) => {
-  const set = characterContent(t, 'hsr-hysilens');
-  for (const [form, atk] of [
-    ['a', 530],
-    ['b', 680],
-  ]) {
-    const chessId = `chess_x_hsr_hysilens_one_${form}`;
-    const rec = set.data.chess[chessId];
-    assert.equal(rec.position, 'RANGED');
-    assert.equal(rec.profession, 'CASTER');
-    assert.equal(rec.tier, 2);
-    assert.equal(rec.stats.blockCnt, 1);
-    assert.deepEqual(rec.bonds, [
-      'bond_x_currency_protocol_chimera_garden',
-      'bond_x_currency_protocol_damage_over_time',
-    ]);
-    const h = makeBattle({
-      data: new DataSource(set.data),
-      units: [{ chessId, row: 10, col: 5 }],
-      autoFinish: false,
-    });
-    h.step();
-    const unit = h.unit(chessId);
-    const def = enemyRec({ key: 'dummy', hp: 50000, def: 100, speed: 0 });
-    const spawn = (r, c) => h.b.spawnEnemy(def.key, { routeIndex: 0, pos: [r, c], def });
-    const affected = [spawn(10, 5), spawn(10, 6)];
-    const unaffected = spawn(10, 9);
-    const attacks = [];
-    const pulses = [];
-    let castTime = null;
-    let endTime = null;
-    h.b.on('skillEnd', () => {
-      endTime = h.b.time;
-    });
-    h.b.on('skillStart', () => {
-      castTime = h.b.time;
-    });
-    h.b.on('damaged', ({ source, target, dmg, amount }) => {
-      if (source !== unit) return;
-      assert.equal(dmg.type, dmg.tags.includes('dot') ? 'phys' : 'arts');
-      if (dmg.tags.includes('dot')) pulses.push({ id: target.id, time: h.b.time, amount });
-      else if (dmg.isAttack) attacks.push({ time: h.b.time, amount });
-    });
-
-    h.step(2);
-    assert.equal(attacks[0]?.amount, atk);
-    assert.equal(castTime, null);
-    unit.skill.gainSp(12, 'talent');
-    h.runUntil(() => castTime !== null, 1);
-    assert.notEqual(castTime, null);
-    assert.equal(pulses.length, 0);
-    const late = spawn(10, 7);
-    h.run(6);
-    assert.ok(endTime > castTime);
-    assert.equal(pulses.length, 14);
-    for (const enemy of affected) {
-      const hits = pulses.filter(({ id }) => id === enemy.id);
-      assert.equal(hits.length, 5);
-      for (const [i, hit] of hits.entries()) {
-        close(hit.time, i === 0 ? castTime + 1 : endTime + i);
-        close(hit.amount, atk * 0.6 - 100);
-      }
-    }
-    assert.equal(pulses.filter(({ id }) => id === late.id).length, 4);
-    assert.ok(!pulses.some(({ id }) => id === unaffected.id));
-    assert.ok(attacks.length > 1, 'basic attacks resume after playing the violin');
-    assert.ok(attacks.every(({ time }) => time < castTime || time >= castTime + 1.6 - 1e-7));
     assert.deepEqual(h.b.errors, []);
   }
 });
@@ -334,7 +265,7 @@ test('a data-plugin DSL operator fights the same battle on the server and in the
   assert.equal(rec.pluginId, 'data-demo');
   assert.equal(rec.dsl.pluginId, undefined, 'the author spec is not rewritten');
   assert.equal(rec.dsl.skill.mods.atkPct, 0.5);
-  assert.equal(set.data.backups.units.char_x_data_demo_caster.pluginId, 'data-demo');
+  assert.equal(set.data.backups.units.char_x_data_demo_caster, undefined);
   const chessBytes = contentSetFiles(set).get('data/chess.json').body.toString('utf8');
   assert.match(chessBytes, /"pluginId":"data-demo"/);
   assert.match(chessBytes, /"atkPct":0\.5/);
@@ -398,15 +329,15 @@ test('Welt deals ranged splash damage and creates a ten-second slow zone with a 
     assert.deepEqual(rec.bonds, ['bond_x_currency_protocol_express_rail', 'bond_x_currency_protocol_area_attack']);
     assert.deepEqual(rec.rangeGrid, [
       [0, 0],
+      [-1, 1],
+      [-1, 2],
+      [-1, 3],
       [0, 1],
       [0, 2],
       [0, 3],
-      [-1, 0],
-      [-1, 1],
-      [-1, 2],
-      [1, 0],
       [1, 1],
       [1, 2],
+      [1, 3],
     ]);
     assert.deepEqual(rec.talents, []);
     const foe = flying ? 'enemy_1005_yokai' : enemy;
@@ -782,7 +713,7 @@ test('potDown cannot attach dsl or pluginId, and a form DSL write needs the owne
   f.put('alpha', { permissions: ['data.add'], operators: ['op.json'] }, { 'op.json': body });
   const alone = buildContentSet({ registry: f.registry, ids: ['alpha'] });
   assert.deepEqual(alone.problems, [], JSON.stringify(alone.problems));
-  const forms = alone.data.backups.units.char_x_alpha_caster.forms;
+  const forms = alone.data.backups.units.char_608_acpion.forms;
   const status = Object.keys(forms)[0];
   assert.equal(forms[status].dsl, undefined);
   f.put(
@@ -795,7 +726,7 @@ test('potDown cannot attach dsl or pluginId, and a form DSL write needs the owne
           {
             op: 'merge',
             file: 'backups',
-            path: ['units', 'char_x_alpha_caster', 'forms', status],
+            path: ['units', 'char_608_acpion', 'forms', status],
             value: { dsl: { dsl: 1, skill: { kind: 'passive', mods: { atkFlat: 50 } } }, pluginId: 'alpha' },
           },
         ],
@@ -895,8 +826,8 @@ test('DSL literals above the official cap are refused; an in-range product is cl
   const cases = [
     [{ dsl: 1, skill: { kind: 'passive', mods: { atkPct: 1e9 } } }, /黑板 atk/, /300/],
     [{ dsl: 1, skill: { kind: 'passive', ammo: 1e9 } }, /黑板 ammo/, /64/],
-    [{ dsl: 1, skill: { kind: 'passive', spCost: 1e9 } }, /字段 skill\.spCost/, /1200/],
-    [{ dsl: 1, skill: { kind: 'passive', initSp: 1e9 } }, /字段 skill\.initSp/, /1100/],
+    [{ dsl: 1, skill: { kind: 'passive', spCost: 1e9 } }, /字段 skill\.spCost/, /1100/],
+    [{ dsl: 1, skill: { kind: 'passive', initSp: 1e9 } }, /字段 skill\.initSp/, /950/],
     [{ dsl: 1, skill: { kind: 'passive', attack: { atkScale: 1e9 } } }, /黑板 atk_scale/, /80/],
   ];
   for (const [dsl, key, cap] of cases) {
@@ -939,7 +870,7 @@ test('DSL literals above the official cap are refused; an in-range product is cl
   }
 });
 
-test('a one-skill DSL kit binds the default skill for shop, DIY and a stand-in', (t) => {
+test('a one-skill DSL kit binds the default skill for shop and a stand-in', (t) => {
   const f = fixture(t);
   f.put(
     'data-demo',
@@ -953,22 +884,12 @@ test('a one-skill DSL kit binds the default skill for shop, DIY and a stand-in',
     units: [
       { chessId: 'chess_x_data_demo_caster_a', row: 10, col: 4 },
       { chessId: 'chess_x_data_demo_caster_b', row: 10, col: 5 },
-      { diy: { slot: 5, charId: 'char_x_data_demo_caster', skillIndex: 0 }, row: 10, col: 6 },
-      { diy: { slot: 5, charId: 'char_x_data_demo_caster', skillIndex: 0 }, elite: true, row: 10, col: 7 },
     ],
   });
   h.step();
   close(h.unit('chess_x_data_demo_caster_a').s.atk, 300);
   close(h.unit('chess_x_data_demo_caster_b').s.atk, 450);
   assert.equal(h.unit('chess_x_data_demo_caster_a').kit.skillSource, undefined);
-  const diy = h.battle.allyUnits.filter((u) => u.def?.diyFor && u.def?.charId === 'char_x_data_demo_caster');
-  assert.equal(diy.length, 2);
-  const diyNormal = diy.find((u) => !String(u.defId).endsWith('_b'));
-  const diyElite = diy.find((u) => String(u.defId).endsWith('_b'));
-  assert.equal(diyNormal.kit.skillSource, 'skills');
-  assert.equal(diyElite.kit.skillSource, 'skills');
-  close(diyNormal.s.atk, 300);
-  close(diyElite.s.atk, 450);
 
   const raw = { dsl: passive, pluginId: 'data-demo', skills: [{ skillId: 'skx_data_demo_caster_1' }] };
   const def = {
@@ -1067,6 +988,26 @@ test('a DSL literal that reaches kit setup is a content fault, not a fight', () 
   );
   assert.equal(bad.result().reason, 'forced');
   assert.ok(bad.result().errors > 0);
+});
+
+test('Cipher casts at the permanent extended edge of the Patron grid', (t) => {
+  const set = characterContent(t, 'hsr-cipher');
+  const id = 'chess_x_hsr_cipher_one_b';
+  const h = makeBattle({
+    data: new DataSource(set.data),
+    autoFinish: false,
+    units: [{ chessId: id, row: 10, col: 5, dir: 'RIGHT' }],
+  });
+  h.b.start();
+  const unit = h.unit(id);
+  unit.atkCd = 20;
+  h.spawn('dummy', { pos: [10, 9], routeIndex: 0, def: enemyRec({ key: 'dummy', hp: 50000, speed: 0 }) });
+  unit.skill.gainSp(18, 'talent');
+  h.step();
+  assert.equal(unit.skill.activations, 0);
+  h.b.addBuff(unit, { key: 'module', mods: { rangeExtend: 1 }, persist: true });
+  h.step();
+  assert.equal(unit.skill.activations, 1);
 });
 
 test('Cipher banks actual allied HP damage and divides one payout among the Patron and neighbors', (t) => {
@@ -1438,7 +1379,7 @@ test('Little Ica resists lethal ignoreSelect and HP-loss effects, Hyacine redepl
   close(allyOut.maxHp, baseOut);
   h.b.retreat(ica, { permanent: true, reason: 'expired' });
   assert.equal(ica.alive, false);
-  assert.equal(h.b.relocate(allyIn, 10, 4), true);
+  assert.equal(h.b.relocate(allyIn, 10, 3), true);
   assert.equal(h.b.relocate(allyOut, 10, 7), true);
   h.step();
   close(allyIn.maxHp, baseIn);
@@ -1714,7 +1655,7 @@ test('Cipher multiplayer authority handover preserves Patron damage while anothe
   const ds = new DataSource(cipherSet.data);
   const poolMax = 500000;
   const stageId = Object.keys(cipherSet.data.stages)[0];
-  const bossRoute = { motion: 'WALK', start: [3, 6], end: [3, 6], steps: [{ t: 'wait', s: 99999 }] };
+  const bossRoute = { motion: 'WALK', start: [3, 4], end: [3, 4], steps: [{ t: 'wait', s: 99999 }] };
   const specB1 = buildBattleSpec({
     kind: 'boss',
     fieldId: 'b1',
@@ -1815,4 +1756,29 @@ test('Cipher multiplayer authority handover preserves Patron damage while anothe
   close(serverPool.hp, basePool.hp);
   assert.deepEqual(takeoverB1.errors, []);
   assert.deepEqual(liveB2.errors, []);
+});
+test('Anaxa content binds both forms to the four-hit physical skill', (t) => {
+  const set = characterContent(t, 'hsr-anaxa-test');
+  for (const [form, atk] of [
+    ['a', 400],
+    ['b', 504],
+  ]) {
+    const h = makeBattle({
+      data: new DataSource(set.data),
+      units: [{ uid: 'a', chessId: 'chess_x_hsr_anaxa_test_anaxa_' + form, row: 10, col: 5, dir: 'RIGHT' }],
+      defs: { enemies: { dummy: enemyRec({ key: 'dummy', hp: 99999, def: 0, atk: 0, speed: 0 }) } },
+      enemies: [{ key: 'dummy', pos: [10, 7] }],
+    });
+    h.step();
+    const a = h.unit('a');
+    assert.equal(a.s.atk, atk);
+    assert.equal(a.skill.spCost, 6);
+    assert.equal(a.skill.spType, 'attack');
+    let hits = 0;
+    h.b.on('damageApplied', (c) => {
+      if (c.source === a && c.dmg.isSkill) hits++;
+    });
+    assert.ok(a.skill.activate('manual', { free: true }));
+    assert.equal(hits, 4);
+  }
 });

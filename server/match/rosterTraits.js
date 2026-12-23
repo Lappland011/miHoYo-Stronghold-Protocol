@@ -6,8 +6,15 @@ import { gardenEntries, gardenState } from './beastGarden.js';
 
 const garden = 'bond_x_currency_protocol_chimera_garden';
 const gainIds = new Set([9, 17, 31, 37, 38, 43, 44, 54, 56, 58, 60]);
-const number = (ps, p) =>
-  p?.kind === 'chess' ? Number(ps.gd.chess(p.id)?.charId?.match(/^char_x_currency_roster_test_(\d+)$/)?.[1] ?? 0) : 0;
+const standaloneGain = new Map([
+  ['char_x_hsr_castorice_one', 31],
+  ['char_x_hsr_black_swan_one', 54],
+]);
+const number = (ps, p) => {
+  if (p?.kind !== 'chess') return 0;
+  const id = ps.gd.chess(p.id)?.charId;
+  return standaloneGain.get(id) ?? Number(id?.match(/^char_x_currency_roster_test_(\d+)$/)?.[1] ?? 0);
+};
 const factor = (ps, p) => (ps.gd.isGolden(p.id) ? 2 : 1);
 const board = (ps) => boardOrder(ps.board).filter((x) => x.piece.kind === 'chess');
 function own(ps, p, n, requireActive = true) {
@@ -59,14 +66,14 @@ function chimera(ps, n) {
   });
   ps.dirty();
 }
-function gain(ps, p) {
+function gain(ps, p, initial = 1) {
   const id = number(ps, p);
   if (!gainIds.has(id)) return;
-  const k = factor(ps, p);
+  const k = id === 31 || id === 54 ? 1 : factor(ps, p);
   const bonus = id !== 43 ? (ps.round.repeatGain ?? 0) : 0;
   if (bonus) ps.round.repeatGain = 0;
   // Extra triggers add to the original action. They never recursively redispatch gain.
-  const times = 1 + bonus + Number(active(ps, hotel));
+  const times = initial + bonus + Number(active(ps, hotel));
   for (let i = 0; i < times; i++) {
     switch (id) {
       case 9:
@@ -112,6 +119,9 @@ function gain(ps, p) {
 export function rosterEvent(ps, hook, ev) {
   rosterBondEvent(ps, hook, ev);
   if (hook === 'onPrepStart' && ps.bonds[band]?.tier === 1) highest(ps, 2);
+  // The standalone garrisons already grant the initial layers. Only add roster repeats here.
+  if (hook === 'onGain' && ev.piece?.kind === 'chess' && standaloneGain.has(ps.gd.chess(ev.piece.id)?.charId))
+    return gain(ps, ev.piece, 0);
   if (hook === 'onTraitGain') return gain(ps, ev.piece);
   if (hook === 'onSold') {
     const id = number(ps, ev.piece);
@@ -208,7 +218,7 @@ export function rosterEvent(ps, hook, ev) {
     for (let i = 0; i < times; i++) {
       switch (id) {
         case 21:
-          ps.addLayers('bond_x_currency_roster_test_elation', ps.round.refreshes * k, {
+          ps.addLayers('bond_x_currency_protocol_elation', ps.round.refreshes * k, {
             requireActive: true,
             reason: 'roster',
           });

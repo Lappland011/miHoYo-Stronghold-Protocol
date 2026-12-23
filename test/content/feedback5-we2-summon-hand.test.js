@@ -1,31 +1,41 @@
-// test/content/feedback5-we2-summon-hand.test.js — 0.2.0 WE2 #21: the hand count of every 自选 summoner's placeable summon
-// is its deploy limit (PRTS 卫戍协议/帮助 §战斗部署 "根据召唤物部署数量上限（非初始持有量），发送等量召唤物至手牌区"), and the
-// data's deploy limit / holding carry the tokens' own talent additions (tools/build-data.mjs tokenTalentDeckBonus: the
-// hidden "TOKEN数" talent max_deploy_count / max_deck_stack_cnt on top of the attribute frame). Official counts: the owners'
-// talents (麦哲伦 / 令 / 电弧 "最多同时部署3个", SUM-Y stage 2+ "最多同时部署4个", 白铁 / 娜斯提 "最多可部署2个", 望 "可以使用6枚
-// 棋子" — 7 at full potential (望's 潜能 3 「第一天赋效果增强」, the owner's decision of 2026-10-07) —, TRP-X +1), PRTS 幻影 备注 "最大可部署数量为3" (夜莺).
-// #24: a summon no owner shows (displayTokenDict: the variants' `display` source) is its skill's own object, never a hand
-// card — 予愿安洁莉娜 S3's “一会儿见！” (PRTS 予愿安洁莉娜 S3 备注: the skill deploys it at her initial tile).
-// Run: node --test test/content/feedback5-we2-summon-hand.test.js
-
+// Shared summon data regressions retained after removal of DIY selection.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getData } from '../../server/data.js';
 import { GameData } from '../../server/match/gamedata.js';
-import { diyGameData } from '../../server/match/player/diy.js';
-import { diyRecord, diySlot } from '../../shared/diy.js';
+import { operatorFixture, operatorKitData } from '../helpers/battleHarness.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
-const CHESS = load('chess');
-const BACKUPS = load('backups');
-const DATA = { chess: CHESS, backups: BACKUPS };
-const SLOT = { 5: 'chess_char_5_diy1_a', 6: 'chess_char_6_diy1_a' };
-const STAGE = { 5: 1, 6: 3 };
-const statusOf = (tier, elite) => (elite ? `2/60/7/${STAGE[tier]}` : '2/1/4/0');
+const BACKUPS = operatorKitData();
+
+// PRTS 卫戍协议/帮助 §战斗部署: grant the deploy limit, not the initial stock.
+// A single ID applies to every skill. Lists are indexed by skill, with null for no hand card.
+const operatorSummons = {
+  char_003_kalts: 'token_10002_kalts_mon3tr',
+  char_179_cgbird: 'token_10003_cgbird_bird',
+  char_248_mgllan: ['token_10005_mgllan_drone1', 'token_10005_mgllan_drone2', 'token_10005_mgllan_drone3'],
+  char_250_phatom: 'token_10007_phatom_twin',
+  char_400_weedy: 'token_10009_weedy_cannon',
+  char_2023_ling: ['token_10020_ling_soul1', 'token_10020_ling_soul2', 'token_10020_ling_soul3'],
+  char_4048_doroth: 'token_10025_doroth_recttp',
+  char_4055_bgsnow: 'token_10026_bgsnow_subbow',
+  char_4072_ironmn: ['token_10027_ironmn_pile1', 'token_10027_ironmn_pile2', 'token_10027_ironmn_pile3'],
+  char_1031_slent2: [null, 'token_10029_slent2_protrb', null],
+  char_1034_jesca2: 'token_10032_jesca2_jckshd',
+  char_4117_ray: 'token_10034_ray_sndbst',
+  char_4179_monstr: 'token_10050_monstr_prosts',
+  char_4195_radian: ['token_10051_radian_tower1', 'token_10052_radian_tower2', 'token_10053_radian_tower3'],
+  char_1042_phatm2: [null, 'token_10054_phatm2_encdool', null],
+  char_4212_nasti: ['token_10059_nasti_nstdef', 'token_10060_nasti_nstchr', 'token_10061_nasti_nstbld'],
+  char_2027_wang: 'token_10064_wang_stone1',
+  char_4228_closur: 'token_10066_closur_ourbase',
+  char_1052_kalts2: [null, null, 'token_10068_kalts2_mtship'],
+  char_4230_mcnist: 'token_10069_mcnist_mcgraf',
+  char_4229_aphris: 'token_10070_aphris_pc',
+};
 
 /** The official hand count of `charId`'s summon under a module at its stage (null module = none). */
-function official(charId, mod, stage) {
+function expectedCount(charId, mod, stage) {
   switch (charId) {
     case 'char_248_mgllan':
       return mod === 'uniequip_003_mgllan' && stage >= 2 ? 4 : 3; // SUM-Y stage 2+: 最多同时部署4个
@@ -48,56 +58,67 @@ function official(charId, mod, stage) {
   }
 }
 
-const gd = new GameData(getData({ log: { warn() {}, error() {}, info() {} } }), 'mode_multi_hard');
-
-test('every 自选 summoner: the hand count of each placeable summon in every form, skill and module is the official one', () => {
-  const owners = new Map(); // charId → placeable token ids it makes
-  for (const [tid, t] of Object.entries(BACKUPS.tokens)) {
-    if (t.kind !== 'summon' || t.placeable !== true) continue;
-    for (const key of Object.keys(t.variants)) {
-      const cid = key.split('@')[0];
-      if (!owners.has(cid)) owners.set(cid, new Set());
-      owners.get(cid).add(tid);
-    }
+function* loadouts(record) {
+  for (const moduleId of [null, ...(record.modules ?? []).map((m) => m.uniEquipId)]) {
+    for (const { index: skillIndex } of record.skills) yield { skillIndex, moduleId };
   }
-  assert.ok(
-    [
-      'char_248_mgllan',
-      'char_2023_ling',
-      'char_4195_radian',
-      'char_4072_ironmn',
-      'char_179_cgbird',
-      'char_2027_wang',
-    ].every((c) => owners.has(c)),
+}
+
+function checkHand(gd, id, loadout, tokens, count) {
+  const tokenId = Array.isArray(tokens) ? tokens[loadout.skillIndex] : tokens;
+  const expected = tokenId === null ? [] : [{ tokenId, count }];
+  assert.deepEqual(
+    gd.placeableTokens(id, loadout),
+    expected,
+    `${id} S${loadout.skillIndex + 1} ${loadout.moduleId ?? 'none'}`,
   );
-  let checked = 0;
-  for (const [charId] of owners) {
-    if (!BACKUPS.diy.ownedPool.includes(charId)) continue;
+}
+
+test('operator summons grant the expected hand cards across tiers, forms, skills and modules', () => {
+  const angelina = 'char_1015_aglna2'; // S3 places its own marker (#24).
+  const checked = new Set();
+  const markers = new Set();
+  assert.equal(Object.keys(operatorSummons).length, 21);
+  for (const [charId, tokens] of Object.entries({ ...operatorSummons, [angelina]: null })) {
     for (const tier of [5, 6]) {
       for (const elite of [false, true]) {
-        const form = BACKUPS.units[charId].forms[statusOf(tier, elite)];
-        for (const mod of elite ? [null, ...(form.modules ?? []).map((m) => m.uniEquipId)] : [null]) {
-          for (const s of form.skills) {
-            const pick = { charId, skillIndex: s.index, uniEquipId: mod };
-            const slot = diySlot(SLOT[tier], DATA);
-            const id = elite ? slot.goldenId : slot.baseId;
-            const rec = diyRecord(SLOT[tier], pick, { elite, data: DATA });
-            assert.ok(rec, `${charId} T${tier} ${elite ? 'elite' : 'normal'} ${mod} S${s.index + 1}`);
-            const view = diyGameData(gd, new Map([[id, rec]]));
-            for (const { tokenId, count } of view.placeableTokens(id, { skillIndex: s.index, moduleId: mod })) {
-              assert.equal(
-                count,
-                official(charId, mod, elite ? STAGE[tier] : 0),
-                `${charId} T${tier} ${elite ? 'elite' : 'normal'} ${mod ?? 'none'} S${s.index + 1}: ${tokenId}`,
-              );
-              checked++;
-            }
-          }
+        const { record } = operatorFixture(charId, { tier, elite });
+        const stage = elite ? (tier === 5 ? 1 : 3) : 0;
+        for (const loadout of loadouts(record)) {
+          const { chessId, defs } = operatorFixture(charId, { tier, elite, ...loadout });
+          const gd = new GameData(defs, 'mode_multi_hard');
+          checkHand(gd, chessId, loadout, tokens, expectedCount(charId, loadout.moduleId, stage));
+          (charId === angelina ? markers : checked).add(chessId);
         }
       }
     }
   }
-  assert.ok(checked > 200, `${checked} hand counts checked`);
+  assert.equal(checked.size, 456);
+  assert.equal(markers.size, 12);
+});
+
+test('ordinary summons grant the expected hand cards for both forms and every loadout', () => {
+  const gd = new GameData({ chess: load('chess'), tokens: load('tokens') }, 'mode_multi_hard');
+  // Use record IDs directly so hidden Shamare is covered even outside the shop pool.
+  const summons = {
+    chess_char_2_02: [null, 'token_10000_silent_healrb'],
+    chess_char_3_15: [null, 'token_10006_vodfox_doll'],
+    chess_char_3_19: 'token_10028_vigil_wolf',
+    chess_char_4_11: 'token_10041_cathy_catsld',
+    chess_char_6_04: 'token_10017_skadi2_dedant',
+    chess_char_6_11: 'token_10030_mlyss_wtrman',
+  };
+  assert.equal(Object.keys(summons).length, 6);
+  const checked = new Set();
+  for (const [base, tokens] of Object.entries(summons)) {
+    for (const id of [`${base}_a`, `${base}_b`]) {
+      for (const loadout of loadouts(gd.chess(id))) {
+        checkHand(gd, id, loadout, tokens, base === 'chess_char_4_11' ? 2 : 1);
+        checked.add(JSON.stringify([id, loadout]));
+      }
+    }
+  }
+  assert.equal(checked.size, 57);
 });
 
 test("the data: deploy limit / holding = the attribute frame + the token talents' max_deploy_count / max_deck_stack_cnt (a module token part of the same talent replaces it)", () => {
@@ -142,7 +163,6 @@ test("the data: deploy limit / holding = the attribute frame + the token talents
 
 test("#24 a summon no owner shows is never a hand card: 予愿安洁莉娜 S3's “一会儿见！” is not placeable, every placeable summon is displayed", () => {
   const MARKER = 'token_10071_aglna2_agairp';
-  const AGLNA2 = 'char_1015_aglna2';
   assert.equal(BACKUPS.tokens[MARKER].placeable, false);
   const shows = (v) =>
     (v.sources ?? []).includes('display') ||
@@ -156,20 +176,5 @@ test("#24 a summon no owner shows is never a hand card: 予愿安洁莉娜 S3's 
         t.displayType === 'HIDDEN' || t.tokenId === MARKER,
         `${t.tokenId} ${t.name}: undisplayed ⇒ HIDDEN (or the marker)`,
       );
-  }
-  for (const tier of [5, 6]) {
-    for (const elite of [false, true]) {
-      const slot = diySlot(SLOT[tier], DATA);
-      const id = elite ? slot.goldenId : slot.baseId;
-      for (const skillIndex of [0, 1, 2]) {
-        const rec = diyRecord(SLOT[tier], { charId: AGLNA2, skillIndex, uniEquipId: null }, { elite, data: DATA });
-        const view = diyGameData(gd, new Map([[id, rec]]));
-        assert.deepEqual(
-          view.placeableTokens(id, { skillIndex, moduleId: null }),
-          [],
-          `T${tier} ${elite ? 'elite' : 'normal'} S${skillIndex + 1}: no hand piece`,
-        );
-      }
-    }
   }
 });
