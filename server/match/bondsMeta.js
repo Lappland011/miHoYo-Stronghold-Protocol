@@ -39,6 +39,8 @@ export const DEPUTY_BOND = 'deputShip';
 export function pieceBonds(gd, piece, rules = null) {
   const c = gd.chess(piece.id);
   const out = c && Array.isArray(c.bonds) ? c.bonds.slice() : [];
+  if (piece.rosterStyle && c?.charId === 'char_x_currency_roster_test_003' && !out.includes(piece.rosterStyle))
+    out.push(piece.rosterStyle);
   const items = Array.isArray(piece.items) ? piece.items : [];
   const mode = ruleOption(rules, 'morphPairing');
   for (const b of grantedBondsByMorph(items, (id) => gd.item(id), { mode, bondOk: (id) => !!gd.bond(id) })) {
@@ -111,7 +113,12 @@ export function computeBonds(gd, ps) {
 
   /** @type {Record<string, { count: number, active: boolean, tier: number, layers: number, harmony?: number }>} */
   const out = {};
-  const layersOf = (id) => layersIn(ps, id);
+  const temporary = new Map();
+  for (const piece of ps.board.values()) {
+    if (piece?.kind !== 'chess' || gd.chess(piece.id)?.charId !== 'char_x_currency_roster_test_003') continue;
+    for (const id of pieceBonds(gd, piece, ps.m?.rules)) temporary.set(id, gd.isGolden(piece.id) ? 40 : 20);
+  }
+  const layersOf = (id) => layersIn(ps, id) + layerGainRoom(layersIn(ps, id), temporary.get(id) ?? 0);
   const bonus = ps.bondCountBonus || {};
   const bonusOf = (id) => (Number.isInteger(bonus[id]) ? bonus[id] : 0);
 
@@ -176,6 +183,7 @@ export function thresholdsOf(bond) {
 /** Tier for a member count (downward bonds: 1 while 1 ≤ count ≤ maxCount). */
 export function tierFor(bond, count) {
   const th = thresholdsOf(bond);
+  if (bond.bondId === 'bond_x_currency_roster_test_girls_band') return th.indexOf(count) + 1;
   if (bond.thresholdTemplate === 'count_threshold_downward') {
     const max = Number.isFinite(bond.maxCount) ? bond.maxCount : th[0];
     return count >= th[0] && count <= max ? 1 : 0;

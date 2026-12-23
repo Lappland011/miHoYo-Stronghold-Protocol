@@ -2847,6 +2847,7 @@
         "thresholds"
       ],
       "value": [
+        2,
         3,
         5
       ]
@@ -2858,7 +2859,7 @@
       "path": [
         "activeCount"
       ],
-      "value": 3
+      "value": 2
     },
     {
       "op": "set",
@@ -2965,6 +2966,33 @@
         "activeCount"
       ],
       "value": 2
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_grand_restaurant",
+      "path": [
+        "countMode"
+      ],
+      "value": "BOARD_AND_DECK"
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_grand_restaurant",
+      "path": [
+        "countsHand"
+      ],
+      "value": true
+    },
+    {
+      "op": "set",
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_grand_restaurant",
+      "path": [
+        "desc"
+      ],
+      "value": "整备区成员也计入人数。【3名】获得时特质额外触发一次，每50层获得一张羁绊聘请书。"
     },
     {
       "op": "set",
@@ -3053,7 +3081,7 @@
       "path": [
         "desc"
       ],
-      "value": "【3名】首次激活和奇兽花园每累计40层时，在普通商店免费选择1只奇美拉。【5名】普通商店刷新时每个卡位有10%概率出现免费奇美拉。"
+      "value": "【3名】首次激活和奇兽花园每累计40层时，在普通商店免费选择1只奇美拉。【5名】普通商店刷新时每个卡位有10%概率出现免费奇美拉。激活后购买队员+2层。5人时领取商店随机刷出的奇美拉也+2层。"
     }
   ]
 }

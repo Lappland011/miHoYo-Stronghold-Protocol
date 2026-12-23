@@ -1,3 +1,4 @@
+import { syncTravelerMark, rosterBattleInput } from '../rosterBonds.js';
 // server/match/player/round.js — PlayerState methods: the round lifecycle the match calls — startRound (income, pending
 // coins, the shop, summon stacks topped up), endPrep, eliminate (every copy back to the pool), recompute (legality,
 // out-of-range summons, temp pieces into free hand slots, bonds; onActiveBonds when the set of active bonds changed),
@@ -14,6 +15,11 @@ import { gardenBattleInput, syncGardens } from '../beastGarden.js';
 
 export class PlayerRound {
   startRound(r) {
+    if (this.m.test) {
+      const history = (this.trialHistory ??= []);
+      history.push({ round: r, layers: 0, combat: 0, refreshes: 0, income: 0 });
+      if (history.length > 100) history.shift();
+    }
     this.round = { refreshes: 0, buys: 0, sells: 0, spent: 0, gainedChess: 0, arts: 0 };
     this.pendingLayerGains = null; // settled (or lapsed) at the last SETTLE
     if (r > 1) this.shop.upgradePrice = Math.max(0, this.shop.upgradePrice - 1);
@@ -87,6 +93,7 @@ export class PlayerRound {
     this._liftOutOfRange();
     // a free regular hand slot pulls a temp piece in (PRTS 卫戍协议/帮助 §手牌区 "常规手牌区出现空位时自动移入")
     this._fillHandFromTemp();
+    for (const piece of [...this.hand, ...this.temp]) if (piece?.rosterStyle) delete piece.rosterStyle;
     // the states the last recompute stored: the change since then is reported once (_reportActiveBonds)
     const before = this.bonds;
     this.bonds = computeBonds(this.gd, this);
@@ -94,6 +101,7 @@ export class PlayerRound {
     syncCommand(this);
     this.dirty();
     this._reportActiveBonds(before, this.bonds);
+    syncTravelerMark(this);
   }
 
   /**
@@ -153,6 +161,10 @@ export class PlayerRound {
           dir: pieceDir(piece),
           items: (piece.items || []).map((i) => i.id),
         };
+        if (this.m.test && this.gd.chess(piece.id)?.charId?.startsWith('char_x_currency_roster_test_'))
+          u.rosterTrial = true;
+        if (piece.rosterStyle) u.rosterStyle = piece.rosterStyle;
+        if (piece.rosterFuel) u.rosterFuel = { ...piece.rosterFuel };
         const progress = equippedItemProgress(this, piece);
         if (progress) u.itemProgress = progress;
         const pick = this.diyPickOf(piece.id);
@@ -226,6 +238,7 @@ export class PlayerRound {
     // 规程 bench summons. Default tables have neither effect key, so the field is absent and the input stays as before.
     const bench = regulationBench(this);
     if (bench) input.bench = bench;
+    rosterBattleInput(this, input);
     return input;
   }
 }

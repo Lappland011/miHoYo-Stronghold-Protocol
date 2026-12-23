@@ -2099,6 +2099,26 @@ function MatchScreen() {
       if (!f) return;
       setFacing(null);
       const intent = facingIntent(f.piece, { row: f.row, col: f.col }, dir);
+      if (f.piece.kind === 'chess') {
+        const field = live.current.priv?.board ?? [];
+        const target = field.find((p) => p.row === f.row && p.col === f.col);
+        if (
+          target?.kind === 'chess' &&
+          target.uid !== f.uid &&
+          data.lookup('chess', target.id)?.charId === 'char_x_currency_roster_test_007'
+        ) {
+          if (window.confirm('将这名队友转化为白厄的薪火？角色会消失，装备返还。取消则按原规则换位。'))
+            intent.fields.to.fuelFor = target.uid;
+        }
+        if (
+          !intent.fields.to.fuelFor &&
+          !field.some((p) => p.uid === f.uid) &&
+          data.lookup('chess', f.piece.id)?.charId === 'char_x_currency_roster_test_003'
+        ) {
+          const choice = window.prompt('饮月加入哪个羁绊？输入 1 连击、2 召唤、3 守护。取消则不加入。', '1');
+          intent.fields.to.style = { 1: 'combo', 2: 'summon', 3: 'guard' }[choice] ?? null;
+        }
+      }
       heldRef.current.set(f.uid, { row: f.row, col: f.col, t: Date.now() });
       const ok =
         intent.t === 'g.art'
