@@ -510,6 +510,7 @@ export async function createFieldView(host, options = {}) {
       cam: () => cam,
       heightAt,
       animRate: () => (mode === 'battle' ? interp.rate : 1),
+      fieldClock: () => clock,
       timeScale: () => (opts.playbackTime ? 1 : mode === 'battle' ? interp.rate : 1),
       // (a chess fighting as its 补位 stand-in — `standInFor` — reads the stand-in's record: its attack interval)
       lookupDef: (info) => {
@@ -2542,6 +2543,11 @@ export async function createFieldView(host, options = {}) {
           break;
         }
         case 'fx': {
+          if (e[1] === 'summonEntry') {
+            const view = battleView(e[4]?.id);
+            if (view && !reduceMotion?.matches) view.startSummonEntry?.(now);
+            break;
+          }
           if (e[1] === 'plugin' && typeof e[4]?.aimRange === 'boolean') {
             views.get(e[4].id)?.setRangeAim?.(e[4].aimRange, now);
             break;
