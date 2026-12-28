@@ -285,6 +285,8 @@ const CURRENCY_PROTOCOL_FILES = [
   'modules/bonds/stellaron-hunters/README.md',
   'modules/bonds/area-attack/bond.json',
   'modules/bonds/area-attack/README.md',
+  'modules/bonds/girls-band/README.md',
+  'modules/bonds/girls-band/bond.json',
   'modules/bonds/little-giants/README.md',
   'modules/bonds/little-giants/bond.json',
   'modules/bonds/dreamweave/README.md',

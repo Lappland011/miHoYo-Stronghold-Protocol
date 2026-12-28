@@ -150,6 +150,8 @@ const REQUIRED = [
   'plugins/currency-protocol/modules/bonds/stellaron-hunters/README.md',
   'plugins/currency-protocol/modules/bonds/area-attack/bond.json',
   'plugins/currency-protocol/modules/bonds/area-attack/README.md',
+  'plugins/currency-protocol/modules/bonds/girls-band/README.md',
+  'plugins/currency-protocol/modules/bonds/girls-band/bond.json',
   'plugins/currency-protocol/modules/bonds/little-giants/README.md',
   'plugins/currency-protocol/modules/bonds/little-giants/bond.json',
   'plugins/currency-protocol/modules/bonds/dreamweave/README.md',

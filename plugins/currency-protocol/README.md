@@ -23,6 +23,7 @@ Do not move character records or art into this plugin yet. After the roster and 
 - `modules/bonds/elation/`: Elation (欢愉), a 3/5-member style bond. The shared battle clock starts on first contact. Each ordinary shop refresh has a 25% chance to offer one Miracle above a character card.
 - `modules/bonds/trailblaze-silver-rail/`: Trailblaze Silver Rail (开拓银轨) 3/5-member bond and Space Anchor placement, referenced by March 7th's character plugin. Train combat effects remain in development.
 - [Follow-Up (追击)](modules/bonds/follow-up/README.md) grants adjacent ATK SPD at 2 members, accumulates KO at 3 and adds damage-based KO at 5.
+- [Girls Band (少女乐队)](modules/bonds/girls-band/README.md) performs a solo with exactly one member or a full ensemble with four.
 - [Little Giants (小小巨人)](modules/bonds/little-giants/README.md) grants nearby allies DMG and Shelter. Three members extend coverage to diagonals.
 - [Dreamweave (梦境交织)](modules/bonds/dreamweave/README.md) links living members to share ATK and slow and damage enemies on contact. At five members they also share ATK SPD.
 - [Defender (守护)](modules/bonds/guard/README.md) grants allied DEF at 2 members and protects each squad character on their first knock-out at 3.
