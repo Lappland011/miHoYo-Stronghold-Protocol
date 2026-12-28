@@ -5,8 +5,8 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "9f03479b738dc0226e7602836df4ec6610dac78a86592509cca6960fbe2f554b",
-      "bytes": 9565
+      "sha256": "c9b0b6913ee6ebd48054dd625b2a0493bb5b9ccfb92aec7596d4fef266a7d021",
+      "bytes": 9609
     },
     "assets/audio/silver-rail-approach.ogg": {
       "sha256": "c9275a7692afd5244c26a47d19e38ad62b700f31cb162ad09b0db8e039359ce7",
@@ -145,20 +145,20 @@
       "bytes": 59983
     },
     "i18n/en.json": {
-      "sha256": "12230b325926144195ac5981f34b0db79b49d626d05789881abca05d8e145d00",
-      "bytes": 18481
+      "sha256": "46102c7a589789af30ae9118b4b2ffe41629bc0d869ce14f691f92da8c12a5a0",
+      "bytes": 18597
     },
     "i18n/ja.json": {
-      "sha256": "a6e3bb6f85c26eb1f4824c2f99d16e6939e15f96651a61b2d13a9e398dee373c",
-      "bytes": 18638
+      "sha256": "6530c79e1ad234c75239f678712e358819c72879436371e5083a2bcfd95fe1ed",
+      "bytes": 18922
     },
     "i18n/ko.json": {
-      "sha256": "0f6144a9ec6d5955a918b6ac94f65ceef23f2179e809bcc8057eb284817f798b",
-      "bytes": 18681
+      "sha256": "6c0b7acad28ac7d740c8877b0700fe46ce69614dbe93d0d41103f86f85792f37",
+      "bytes": 18993
     },
     "i18n/zh-TW.json": {
-      "sha256": "8ae6056ff4ef6fe1a356447ee6fb8562e54acd0c6c00f3629acd5f805a8aca98",
-      "bytes": 15528
+      "sha256": "0f70d0d1c9bfc941fe1c5fdd06d5c0f4f5467af1d6a255e49d054598733384fa",
+      "bytes": 15794
     },
     "modules/bonds/area-attack/README.md": {
       "sha256": "3b406157bfac795c93531f7c665ddc09d7e7101b8a0a4c22821d4ec85ce98f09",
@@ -260,9 +260,13 @@
       "sha256": "3f589aa0ea931c51304f4f988e7f8c7641fc173434d8304e1101968111175ccb",
       "bytes": 847
     },
+    "modules/bonds/stellar-travelers/README.md": {
+      "sha256": "37782aafb6dec4c6c84d067d80c23e4fd6aa7a635f98d064849786280d340d10",
+      "bytes": 855
+    },
     "modules/bonds/stellar-travelers/bond.json": {
-      "sha256": "5adf9c457bd7d94256540ed5325d9b41b6d2fe43859f2ed02673a1041c1f22a6",
-      "bytes": 358
+      "sha256": "9485c5488093eef4c1dc78b9d2c117698c04cc94b6be94c01f342c2ac79a5abf",
+      "bytes": 491
     },
     "modules/bonds/stellaron-hunters/README.md": {
       "sha256": "0b25ced8098884fb1fa7e83b1fe3d7560c5b49f12de58dba0f52f78a875bfcd4",

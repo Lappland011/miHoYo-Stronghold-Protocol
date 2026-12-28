@@ -528,6 +528,97 @@ describe('render engine in headless Chrome', { skip }, () => {
     assert.deepEqual(problems, []);
   });
 
+  test('Galactic Voyager twin stars stay on both boss halves when the real view enters battle', async () => {
+    const { page, problems } = await open('scene=prep&panel=0', 1280, 720);
+    const result = await page.evaluate(async () => {
+      const { createFieldView } = await import('/js/render/app.js');
+      const { listenVoyager, voyagerActorScreen } = await import('/js/ui/voyagerStage.js');
+      const output = [];
+      for (const side of ['L', 'R']) {
+        const host = document.createElement('div');
+        host.style.cssText = 'position:fixed;inset:0';
+        document.body.appendChild(host);
+        const view = await createFieldView(host);
+        const p = { uid: 91, area: 'board', row: 10, col: 3 };
+        let callback,
+          mode = 'prep';
+        const seen = [];
+        const proxy = {
+          tileScreen(row, col) {
+            seen.push([row, col]);
+            return view.tileScreen(row, col);
+          },
+        };
+        const live = {
+          current: {
+            view: proxy,
+            myId: 'me',
+            watchingOther: false,
+            renderMode: () => mode,
+            showPrep: true,
+            pub: {
+              round: 15,
+              bossRound: 15,
+              players: [{ playerId: 'me' }, { playerId: 'mate' }],
+              bossPairs: [side === 'R' ? ['mate', 'me'] : ['me', 'mate']],
+            },
+            placeCtx: { pieces: new Map([[p.uid, p]]) },
+          },
+        };
+        const off = listenVoyager(
+          {
+            on(_event, cb) {
+              callback = cb;
+              return () => {};
+            },
+          },
+          live,
+        );
+        const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+        try {
+          view.setCamera('bossPrep', { side, instant: true });
+          view.setPrep({ board: [], hand: [], temp: [] });
+          callback({ playerId: 'me', uids: [p.uid], gains: [] });
+          await nextFrame();
+          await nextFrame();
+          const prep = seen.at(-1);
+          seen.length = 0;
+          const col = side === 'R' ? 17 : 3;
+          view.enterBattle({
+            fieldId: 'voyager-' + side,
+            kind: 'boss',
+            rect: { r0: 0, r1: 5, c0: 0, c1: 20 },
+            units: [{ id: 1, uid: p.uid, kind: 'op', side: 'ally', x: col, y: 3, facing: 1, maxHp: 100 }],
+          });
+          mode = 'battle';
+          // The rendered view can enter battle before the UI phase flag catches up.
+          await nextFrame();
+          await nextFrame();
+          const battle = seen.at(-1);
+          const target = view.tileScreen(3, col);
+          const actor = voyagerActorScreen(view, p, 'boss' + side, mode);
+          output.push({
+            side,
+            prep,
+            battle,
+            aligned: !!target && !!actor && actor.x === target.x && actor.y === target.y - target.s * 1.05,
+          });
+        } finally {
+          off();
+          view.destroy();
+          host.remove();
+        }
+      }
+      return output;
+    });
+    await page.close();
+    assert.deepEqual(result, [
+      { side: 'L', prep: [10, 3], battle: [3, 3], aligned: true },
+      { side: 'R', prep: [10, 3], battle: [3, 17], aligned: true },
+    ]);
+    assert.deepEqual(problems, []);
+  });
+
   test('API survives junk input, calls in any order, and double destroy', async () => {
     const { page, problems } = await open('scene=prep&panel=0', 1280, 720);
     await wait(1000);

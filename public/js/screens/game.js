@@ -104,6 +104,7 @@ import { useGameData, GIcon, UnitThumb } from '../ui/gameComponents.js';
 import { useFieldView } from '../ui/fieldHost.js';
 import { sideLayout, watchHudLayout } from '../ui/hudLayout.js';
 import { TopBar, liveLp, ownLeaks, uniteRemaining, tempInfo, tempReadyReason } from '../ui/hud.js';
+import { listenVoyager } from '../ui/voyagerStage.js';
 import { useBandStage } from '../ui/useBandStage.js';
 import { BondStrip, BondPopup } from '../ui/bondStrip.js';
 import { TeamPanel } from '../ui/teamPanel.js';
@@ -2173,6 +2174,8 @@ function MatchScreen() {
   // the selected piece: gone / not editable → deselect (its range tiles: the detail card's, cardRange below)
   const selEntry = sel ? placeCtx.pieces.get(sel.uid) || null : null;
   live.current.showPrep = showPrep;
+  live.current.renderMode = () => viewModeRef.current;
+  useEffect(() => listenVoyager(net, live), []);
   useEffect(() => {
     if (sel && (!selEntry || !editable || !showPrep)) setSel(null);
   }, [sel, selEntry, editable, showPrep]);
