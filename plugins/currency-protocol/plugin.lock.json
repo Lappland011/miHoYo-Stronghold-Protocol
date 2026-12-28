@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "currency-protocol",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "7766277487153d1d311f4f72bf837c2d7488deb85f613135e59c3cb787bdbf7a",
-      "bytes": 8892
+      "sha256": "3caabbf699bb50f51aaad450bd97e57096770756b22e291f94c739f8ed96f7c6",
+      "bytes": 9138
     },
     "assets/audio/silver-rail-approach.ogg": {
       "sha256": "c9275a7692afd5244c26a47d19e38ad62b700f31cb162ad09b0db8e039359ce7",
@@ -35,6 +35,10 @@
     "assets/bonds/damage-over-time.png": {
       "sha256": "4b72dab5639157e3477613ec5e799ae2039a05fc87e6b4bd83ed6434adcd7fad",
       "bytes": 10225
+    },
+    "assets/bonds/elation.png": {
+      "sha256": "716693204cf8b06014728e8224f6c62dbddfbc21479bd96b0b40cdb61241fa5b",
+      "bytes": 4587
     },
     "assets/bonds/energy.png": {
       "sha256": "6eb2f5b8f18f43c61ac5f92407e69b791396d8647acad9b963d62138c6723535",
@@ -67,6 +71,14 @@
     "assets/chimeras/shuoguaihua/walk-03.png": {
       "sha256": "9e72a3378e1b1de930f88eeea2842a058a7b6769d5743124ea096818ead2b6ee",
       "bytes": 761060
+    },
+    "assets/ui/elation-coin.png": {
+      "sha256": "614e043ec0bdd1d3ec5a3532d554eaee7df6fa37944c4ce7074a633783a38e8e",
+      "bytes": 12429
+    },
+    "assets/ui/elation-miracle.png": {
+      "sha256": "e46cd29c7b5eee72dacb1ee6e49b391d5275773e52c3547408508bb591ffad4f",
+      "bytes": 176177
     },
     "assets/ui/silver-rail-car-one.png": {
       "sha256": "3f7f53f2fc69700b3bd6511c62683b58624194bb0588a381661351a87fc26a45",
@@ -133,20 +145,20 @@
       "bytes": 59983
     },
     "i18n/en.json": {
-      "sha256": "6782a40fb2eea8ae120ce2b386a8e2943ab35abd9548c0f7ce7f6c1124e4df76",
-      "bytes": 13115
+      "sha256": "22209a9a56a77c1781182f6a102527598806b6c823e205c27113b035fe027a1b",
+      "bytes": 13698
     },
     "i18n/ja.json": {
-      "sha256": "e779f34c8a28a4ad66f8a90527d75bf989a724da37ff30e094bcee6594ec4d23",
-      "bytes": 12410
+      "sha256": "d50593f88db7bffa28e0d05ab1daf36888446e3ab12e291c4023c12caeee0319",
+      "bytes": 13381
     },
     "i18n/ko.json": {
-      "sha256": "1c5dc5e3d1dbeb884f76d7ca092333a7602ea3182989c4f2887acc5a12abcdb2",
-      "bytes": 12236
+      "sha256": "97ed9ea132fc5de97ec81d9352215cc71c0439529504b859ae819abe10b78c35",
+      "bytes": 13180
     },
     "i18n/zh-TW.json": {
-      "sha256": "093f34755b599a3c91f1d29b445eea5eaf6e40189aec8f4be79670283b24931a",
-      "bytes": 10241
+      "sha256": "84270c7fbd047323f69cee81dc32479b49017996e1de8d2855bc6d52890a85b2",
+      "bytes": 11030
     },
     "modules/bonds/area-attack/README.md": {
       "sha256": "3b406157bfac795c93531f7c665ddc09d7e7101b8a0a4c22821d4ec85ce98f09",
@@ -185,8 +197,8 @@
       "bytes": 1881
     },
     "modules/bonds/elation/bond.json": {
-      "sha256": "70a82a80338187a00159be2d940a2885312bbb439100a3989ce99dffe55beb27",
-      "bytes": 378
+      "sha256": "5a9f2578305057a5490d71a07c00bb606996659c705d63daf7645e3d8ae6d8b6",
+      "bytes": 1015
     },
     "modules/bonds/energy/bond.json": {
       "sha256": "5ae085c6107b23f9d1735720f022b2ed8a675ad96b2ca32dc6db25e2f758043c",
@@ -257,8 +269,8 @@
       "bytes": 781
     },
     "plugin.json": {
-      "sha256": "bbaa1344f268a34515c23fa4c944c0751c92b0a843bfc88630698c8f92f2afeb",
-      "bytes": 3999
+      "sha256": "4b63c005e3b4db206bd24ebb2f4e1889f1069886b2ee2f69700c2c7b447a64b6",
+      "bytes": 4179
     }
   },
   "spine": {}
