@@ -70,7 +70,7 @@ function chimera(ps, n) {
 function gain(ps, p, initial = 1) {
   const id = number(ps, p);
   if (!gainIds.has(id)) return;
-  const k = id === 31 || id === 54 ? 1 : factor(ps, p);
+  const k = id === 54 ? 1 : factor(ps, p);
   const bonus = id !== 43 ? (ps.round.repeatGain ?? 0) : 0;
   if (bonus) ps.round.repeatGain = 0;
   // Extra triggers add to the original action. They never recursively redispatch gain.
@@ -85,8 +85,8 @@ function gain(ps, p, initial = 1) {
         chimera(ps, k);
         break;
       case 31:
-        own(ps, p, 4 * k, false);
-        highest(ps, 4 * k);
+        own(ps, p, 3 * k, false);
+        highest(ps, 3 * k);
         break;
       case 37:
         for (let j = 0; j < k; j++) {
@@ -200,7 +200,7 @@ export function rosterEvent(ps, hook, ev) {
           }
           break;
         case 26:
-          own(ps, p, 2 * k * Math.min(4, field.filter((x) => x.piece.items?.length).length));
+          own(ps, p, 2 * k * Math.min(3, field.filter((x) => x.piece.items?.length).length));
           break;
         case 30:
           coins(ps, k);
@@ -233,9 +233,6 @@ export function rosterEvent(ps, hook, ev) {
         case 24:
           own(ps, p, 3 * k);
           own(ps, at(-1), 3 * k);
-          break;
-        case 35:
-          highest(ps, Math.floor(field.length / 2) * k);
           break;
         case 39:
           highest(ps, 2 * k);

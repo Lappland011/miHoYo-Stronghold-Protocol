@@ -2585,7 +2585,7 @@
         "bbStr",
         "chess"
       ],
-      "value": "chess_x_currency_roster_test_023_a"
+      "value": "chess_x_currency_roster_test_019_a"
     },
     {
       "op": "set",
@@ -2595,7 +2595,7 @@
         "params",
         "chess"
       ],
-      "value": "chess_x_currency_roster_test_023_a"
+      "value": "chess_x_currency_roster_test_019_a"
     },
     {
       "op": "set",
@@ -2609,7 +2609,7 @@
         "bbStr",
         "chess"
       ],
-      "value": "chess_x_currency_roster_test_023_a"
+      "value": "chess_x_currency_roster_test_019_a"
     },
     {
       "op": "set",
@@ -2620,7 +2620,7 @@
         "items",
         0
       ],
-      "value": "chess_x_currency_roster_test_024_a"
+      "value": "chess_x_currency_roster_test_023_a"
     },
     {
       "op": "set",
@@ -2642,7 +2642,7 @@
         "items",
         2
       ],
-      "value": "chess_x_currency_roster_test_025_a"
+      "value": "chess_x_currency_roster_test_024_a"
     },
     {
       "op": "set",
@@ -2678,7 +2678,7 @@
         "bbStr",
         "chess"
       ],
-      "value": "chess_x_currency_roster_test_023_a"
+      "value": "chess_x_currency_roster_test_019_a"
     },
     {
       "op": "set",
@@ -2688,7 +2688,7 @@
         "params",
         "chess"
       ],
-      "value": "chess_x_currency_roster_test_023_a"
+      "value": "chess_x_currency_roster_test_019_a"
     },
     {
       "op": "set",
@@ -3030,27 +3030,6 @@
         "activeCount"
       ],
       "value": 3
-    },
-    {
-      "op": "set",
-      "file": "bonds",
-      "id": "bond_x_currency_protocol_counter",
-      "path": [
-        "thresholds"
-      ],
-      "value": [
-        2,
-        3
-      ]
-    },
-    {
-      "op": "set",
-      "file": "bonds",
-      "id": "bond_x_currency_protocol_counter",
-      "path": [
-        "activeCount"
-      ],
-      "value": 2
     },
     {
       "op": "set",

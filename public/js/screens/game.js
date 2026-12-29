@@ -2132,8 +2132,16 @@ function MatchScreen() {
           target.uid !== f.uid &&
           data.lookup('chess', target.id)?.charId === 'char_x_currency_roster_test_007'
         ) {
-          if (window.confirm(t('将这名队友转化为白厄的薪火？角色会消失，装备返还。取消则按原规则换位。')))
+          if (window.confirm(t('将这名队友转化为白厄的薪火？角色会消失，装备返还。取消则按原规则换位。'))) {
+            const priv = live.current.priv;
+            if (priv?.stashCount != null && (f.piece.items?.length ?? 0) > (priv.temp ?? []).filter((x) => !x).length) {
+              window.alert(t('装备区空位不足，无法返还全部装备。请先腾出空位。'));
+              setPieceDir(view, f.uid, pieceDir(f.piece));
+              releaseHold(f.uid);
+              return;
+            }
             intent.fields.to.fuelFor = target.uid;
+          }
         }
       }
       heldRef.current.set(f.uid, { row: f.row, col: f.col, t: Date.now() });

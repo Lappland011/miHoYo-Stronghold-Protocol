@@ -1488,7 +1488,7 @@
     "forms": {
       "normal": {
         "trait": {
-          "desc": "<战斗结束时>每有一名存活的我方角色，使其已激活的羁绊层数+2。",
+          "desc": "<战斗结束时>每有1名存活的友方角色，使其已激活的羁绊层数+1。",
           "dsl": {
             "dsl": 1,
             "meta": {
@@ -1528,7 +1528,7 @@
       },
       "elite": {
         "trait": {
-          "desc": "<战斗结束时>每有一名存活的我方角色，使其已激活的羁绊层数+4。",
+          "desc": "<战斗结束时>每有1名存活的友方角色，使其已激活的羁绊层数+2。",
           "dsl": {
             "dsl": 1,
             "meta": {
@@ -2099,10 +2099,10 @@
     "charId": "char_x_currency_roster_test_019",
     "name": "千冶•刃",
     "position": "MELEE",
-    "rarity": 5,
+    "rarity": 4,
     "as": "chess",
     "chess": {
-      "tier": 4,
+      "tier": 3,
       "bonds": [
         "bond_x_currency_protocol_phantasmoon_games",
         "bond_x_currency_roster_test_stellaron_hunters",
@@ -2121,9 +2121,9 @@
           }
         },
         "stats": {
-          "maxHp": 2600,
-          "atk": 380,
-          "def": 270,
+          "maxHp": 2350,
+          "atk": 330,
+          "def": 240,
           "bat": 1.2,
           "blockCnt": 2
         },
@@ -2157,9 +2157,9 @@
           }
         },
         "stats": {
-          "maxHp": 4160,
-          "atk": 608,
-          "def": 432,
+          "maxHp": 3760,
+          "atk": 528,
+          "def": 384,
           "bat": 1.2,
           "blockCnt": 2
         },
@@ -2230,7 +2230,7 @@
     "forms": {
       "normal": {
         "trait": {
-          "desc": "<战斗中>自身羁绊每叠加2层，攻击速度+1。",
+          "desc": "<战斗中>自身羁绊每叠加4层，攻击速度+1。",
           "dsl": {
             "dsl": 1,
             "meta": {
@@ -2270,7 +2270,7 @@
       },
       "elite": {
         "trait": {
-          "desc": "<战斗中>自身羁绊每叠加1层，攻击速度+1。",
+          "desc": "<战斗中>自身羁绊每叠加2层，攻击速度+1。",
           "dsl": {
             "dsl": 1,
             "meta": {
@@ -2949,13 +2949,14 @@
       "tier": 3,
       "bonds": [
         "bond_x_currency_protocol_xianzhou_fleet",
-        "bond_x_currency_protocol_damage_over_time"
+        "bond_x_currency_protocol_damage_over_time",
+        "bond_x_currency_protocol_area_attack"
       ]
     },
     "forms": {
       "normal": {
         "trait": {
-          "desc": "<进入备战期时>场上每有1名携带装备的角色，使自身已激活的羁绊层数+2（每回合至多叠加8层）。",
+          "desc": "<进入备战期时>场上每有1名携带装备的角色，使自身已激活的羁绊层数+2（每回合至多叠加6层）。",
           "dsl": {
             "dsl": 1,
             "meta": {
@@ -2995,7 +2996,7 @@
       },
       "elite": {
         "trait": {
-          "desc": "<进入备战期时>场上每有1名携带装备的角色，使自身已激活的羁绊层数+4（每回合至多叠加16层）。",
+          "desc": "<进入备战期时>场上每有1名携带装备的角色，使自身已激活的羁绊层数+4（每回合至多叠加12层）。",
           "dsl": {
             "dsl": 1,
             "meta": {
@@ -3705,7 +3706,7 @@
     "forms": {
       "normal": {
         "trait": {
-          "desc": "<备战期结束时>每有2名角色存活，使当前已激活且层数最多的羁绊层数+1。",
+          "desc": "<战斗结束时>每有2名角色存活，使当前已激活且层数最多的羁绊层数+1。",
           "dsl": {
             "dsl": 1,
             "meta": {
@@ -3745,7 +3746,7 @@
       },
       "elite": {
         "trait": {
-          "desc": "<备战期结束时>每有2名角色存活，使当前已激活且层数最多的羁绊层数+2。",
+          "desc": "<战斗结束时>每有2名角色存活，使当前已激活且层数最多的羁绊层数+2。",
           "dsl": {
             "dsl": 1,
             "meta": {
@@ -4931,8 +4932,7 @@
       "tier": 2,
       "bonds": [
         "bond_x_currency_protocol_phantasmoon_games",
-        "bond_x_currency_protocol_energy",
-        "bond_x_currency_protocol_area_attack"
+        "bond_x_currency_protocol_energy"
       ]
     },
     "forms": {

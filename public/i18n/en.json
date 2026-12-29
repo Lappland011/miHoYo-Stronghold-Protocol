@@ -1,4 +1,5 @@
 {
+  "装备区空位不足，无法返还全部装备。请先腾出空位。": "Make room in equipment storage to return all items before converting.",
   "将这名队友转化为白厄的薪火？角色会消失，装备返还。取消则按原规则换位。": "Convert this ally to Phainon’s Coreflame? Removes the ally and returns gear. Cancel to swap.",
   "回合,状态,新增永久层,战斗层,运营层,主动刷新,到账收入": "Round,Status,Permanent stacks gained,Combat stacks,Economy stacks,Manual refreshes,Income",
   "已结算": "Settled",

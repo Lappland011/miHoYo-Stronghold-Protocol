@@ -6,6 +6,24 @@
       "bond_x_currency_protocol_chimera_garden": {
         "desc": "At 3 members, choose one free Chimera on first activation and every 40 Beast Garden layers. At 5 members, each shop slot has a 10% chance to offer a free Chimera on refresh."
       }
+    },
+    "garrisons": {
+      "garrison_x_currency_roster_test_castorice_normal_self": {
+        "desc": "<On acquisition> Own bonds gain +3 layers.",
+        "descRaw": "<On acquisition> Own bonds gain +3 layers."
+      },
+      "garrison_x_currency_roster_test_castorice_normal_top": {
+        "desc": "<On acquisition> Your highest-layer active bond gains +3 layers.",
+        "descRaw": "<On acquisition> Your highest-layer active bond gains +3 layers."
+      },
+      "garrison_x_currency_roster_test_castorice_elite_self": {
+        "desc": "<On acquisition> Own bonds gain +6 layers.",
+        "descRaw": "<On acquisition> Own bonds gain +6 layers."
+      },
+      "garrison_x_currency_roster_test_castorice_elite_top": {
+        "desc": "<On acquisition> Your highest-layer active bond gains +6 layers.",
+        "descRaw": "<On acquisition> Your highest-layer active bond gains +6 layers."
+      }
     }
   }
 }

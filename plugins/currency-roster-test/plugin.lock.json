@@ -5,24 +5,24 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "f9ffc7592441358b91c29f40a883b410e5ec603b253837b65b084b4d8f0b3842",
-      "bytes": 9597
+      "sha256": "e35adf293a22140d45edaf7fa46aac33c2248d1c85121cc7f442941e55b572e8",
+      "bytes": 13984
     },
     "data/bonds.json": {
-      "sha256": "37a4b4dd8dd0b15f38121f6aa189d6123e0f9dfcd66384f997180e4b9aa5abf4",
-      "bytes": 7547
+      "sha256": "b09e4ae0c52aa4b598d6c2d5aea93eca102e45c42af48794442921322a6f94e3",
+      "bytes": 9843
     },
     "data/hide-original.json": {
-      "sha256": "d77b98308f62e8370052040ade78bcacc0566f1566b378481afda21f79a7d18c",
-      "bytes": 57118
+      "sha256": "74132fa63230a5a53d86b91d4c0ec4208cac975d81962442e8855fbfbc5ae6fe",
+      "bytes": 56756
     },
     "data/operator.json": {
-      "sha256": "d65ee0128fa82b3d8a73a04c8eaf6a6839f454f86089b4e72819c9409c48f7f6",
-      "bytes": 130674
+      "sha256": "e5dcf32e5bc9750b30cac9bb94c7e5c5ed0fab4fa151d573bcffee9efe42c4f0",
+      "bytes": 130664
     },
     "i18n/en.json": {
-      "sha256": "e66e2f8b0f095f3ab34be10cebe28fccb30c9aaa64a448c1c94f410b4850c38c",
-      "bytes": 325
+      "sha256": "736918be6f9dc657c432ab6c1bdf0494d80aa0054df68f6cbb6994f8b7660bd0",
+      "bytes": 1234
     },
     "modules/bonds/xianzhou-fleet/README.md": {
       "sha256": "3c5648a5e9c74aeba278d3a1b98388d2713fa5b796b4ce07501e0d4880437643",
@@ -33,8 +33,8 @@
       "bytes": 588
     },
     "roster.json": {
-      "sha256": "f06db0404d6e9df3bfe5c4b259bc29ef91abf1b11c2c4946d7fb3c7f7c1efab0",
-      "bytes": 24988
+      "sha256": "ee0f018d1f7fc6e9efc4172bad94a625ea783f4561eaad7b3ba40f50ecb2a8d1",
+      "bytes": 24881
     }
   },
   "spine": {}

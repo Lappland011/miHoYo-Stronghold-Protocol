@@ -1,4 +1,5 @@
 // Test room only. Both the editor and the server derive the same triggers from board positions.
+import { frontOf } from './boardDirections.js';
 import { layerGainRoom } from './constants.js';
 
 export const blankTrial = (uid) => ({ uid, kills: 0, skills: 0, special: 0, alive: true });
@@ -6,13 +7,13 @@ export const trialNumber = (charId) =>
   charId === 'char_x_hsr_trailblazer_one'
     ? 34
     : Number(charId?.match(/^char_x_currency_roster_test_(\d{3})$/)?.[1] ?? 0);
-const vec = { RIGHT: [0, 1], LEFT: [0, -1], UP: [1, 0], DOWN: [-1, 0] };
+
 function adjacent(a, b) {
   return Math.abs(a.row - b.row) + Math.abs(a.col - b.col) === 1;
 }
 function front(board, p) {
-  const [dr, dc] = vec[p.dir] ?? vec.RIGHT;
-  return board.find((a) => a.row === p.row + dr && a.col === p.col + dc);
+  const [row, col] = frontOf(p.row, p.col, p.dir);
+  return board.find((a) => a.row === row && a.col === col);
 }
 // One cap per granting trait, independent for every active recipient bond.
 function triggers(board) {
@@ -98,6 +99,14 @@ export function trialGains(board, rows, bonds) {
     grant(t.target, used, events, board);
   }
   const survivors = board.filter((p) => byId.get(p.uid)?.alive ?? true);
-  for (const p of survivors) if (p.num === 14) for (const target of survivors) grant(target, 2 * p.rank, 1, survivors);
+  for (const p of survivors) if (p.num === 14) for (const target of survivors) grant(target, p.rank, 1, survivors);
+  for (const p of survivors) {
+    if (p.num !== 35) continue;
+    const layers = (id) => (bonds[id].layers ?? 0) + (gains[id] ?? 0);
+    const best = Object.keys(bonds)
+      .filter((id) => bonds[id].active)
+      .sort((a, b) => layers(b) - layers(a))[0];
+    if (best) grant({ ...p, bonds: [best] }, Math.floor(survivors.length / 2) * p.rank, 1, survivors);
+  }
   return gains;
 }

@@ -422,6 +422,23 @@ function composeContentSet({ registry, ids = [], checkDataOnly = false, version 
     data.dsl = table;
   }
   if (plugins.length) {
+    // Only the composed trial room redirects Castorice's two gain effects.
+    // Keep the standalone records intact for other rooms and for translation lookup.
+    if (plugins.some((p) => p.id === 'currency-roster-test') && plugins.some((p) => p.id === 'hsr-castorice')) {
+      const chess = { ...data.chess };
+      for (const [id, c] of Object.entries(chess)) {
+        if (c.charId !== 'char_x_hsr_castorice_one' || !c.garrisonIds) continue;
+        const garrisonIds = c.garrisonIds.map((gid) => {
+          const target = /^garrison_x_hsr_castorice_gain_(self|top)$/.exec(gid)?.[1];
+          if (!target) return gid;
+          const alternate =
+            'garrison_x_currency_roster_test_castorice_' + (c.isGolden ? 'elite' : 'normal') + '_' + target;
+          return data.garrisons?.[alternate] ? alternate : gid;
+        });
+        chess[id] = { ...c, garrisonIds };
+      }
+      data = { ...data, chess };
+    }
     data = reconcilePluginBonds(data);
     for (const p of plugins)
       if (p.offers?.length)

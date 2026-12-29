@@ -29,14 +29,18 @@ const bondIds = new Map(
   source.bonds.map(({ name }) => [name, existingBonds.get(name) ?? `bond_x_currency_roster_test_${newSlugs[name]}`]),
 );
 assert.equal(source.characters.length, 60);
-assert.equal(source.bonds.length, 23);
+assert.equal(source.bonds.length, 22);
 assert.equal(new Set(source.characters.map((c) => c.name)).size, 60);
 assert.equal(new Set(source.characters.map((c) => c.id)).size, 60);
 for (const c of source.characters) assert.match(c.id, /^\d{3}$/, `${c.name} needs a stable roster ID`);
-assert.equal(new Set(bondIds.values()).size, 23);
+assert.equal(new Set(bondIds.values()).size, 22);
 assert.deepEqual(
   [1, 2, 3, 4, 5].map((cost) => source.characters.filter((c) => c.cost === cost).length),
-  [13, 13, 12, 12, 10],
+  [13, 13, 13, 11, 10],
+);
+assert.ok(
+  source.characters.every((c) => c.bonds.every((b) => bondIds.has(b))),
+  'unknown roster bond',
 );
 for (const bond of source.bonds) {
   assert.ok(bondIds.get(bond.name));
@@ -220,10 +224,35 @@ const bondEntries = source.bonds
     },
   }));
 assert.deepEqual(new Set(bondEntries.map((entry) => entry.value.name)), new Set(Object.keys(newSlugs)));
+// The trial plugin owns its alternate records. The standalone kit is optional.
+const castorice = source.characters.find((c) => c.id === '031');
+const castoriceGains = ['normal', 'elite'].flatMap((form, i) => {
+  const count = i === 0 ? 3 : 6;
+  const self = '<获得时>使自身羁绊层数+' + count + '。';
+  const top = '<获得时>使当前已激活且层数最多的羁绊层数+' + count + '。';
+  return [
+    ['self', 'SERVER_ADD_BOND', self, { bond: castorice.bonds.map((b) => bondIds.get(b)).join(',') }],
+    ['top', 'SERVER_ADD_BOND_ACTIVATED_MOST_LAYER', top, {}],
+  ].map(([target, effectKey, desc, bbStr]) => ({
+    file: 'garrisons',
+    id: 'garrison_x_currency_roster_test_castorice_' + form + '_' + target,
+    value: {
+      effectKey,
+      eventType: 'SERVER_GAIN',
+      eventTypeDesc: '单次叠加',
+      eventTypeIcon: 'icon_bond',
+      desc,
+      descRaw: desc.replace('+' + count, '<@ba.vup>+' + count + '</>'),
+      bb: { count },
+      bbStr,
+    },
+  }));
+});
 write('bonds.json', {
   records: 1,
   entries: [
     ...bondEntries,
+    ...castoriceGains,
     ...rosterItems.map(({ value: v }) => ({
       file: 'effects',
       id: v.effectId,

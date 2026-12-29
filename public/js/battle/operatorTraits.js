@@ -189,7 +189,7 @@ function installRosterTrait(b, u, S, input) {
   const mods = {
     6: () => ({ spRecoveryFlat: (total() * k) / 100 }),
     12: () => ({ atkPct: cloud() / 100 }),
-    20: () => ({ aspd: Math.floor(total() / (3 - k)) }),
+    20: () => ({ aspd: Math.floor(total() / (4 / k)) }),
     25: () => ({ hpPct: cloud() / 100 }),
     27: () => ({ batPct: -(k + 1) * 0.1 * S.itemsOf(u).length }),
     36: () => ({ hpPct: cloud() / 100 }),
@@ -226,9 +226,19 @@ function installRosterTrait(b, u, S, input) {
         if (ally(unit) && adjacent(u, unit)) grant(u, S.itemsOf(unit).length ? 2 : 1, 16);
       });
       break;
+    case 35:
+      on('battleEnd', () => {
+        const bonds = b.getPlayer(pid)?.bonds ?? {};
+        const best = Object.keys(bonds)
+          .filter((id) => bonds[id].active)
+          .sort((a, c) => bonds[c].layers - bonds[a].layers)[0];
+        const n = Math.floor(b.allyUnits.filter(ally).length / 2) * k;
+        if (best && n) S.gainLayers(b, { playerId: pid, bonds: [best], n, source: u, reason: 'garrison' });
+      });
+      break;
     case 14:
       on('battleEnd', () => {
-        for (const a of b.allyUnits) if (ally(a)) grant(a, 2);
+        for (const a of b.allyUnits) if (ally(a)) grant(a, 1);
       });
       break;
     case 15:

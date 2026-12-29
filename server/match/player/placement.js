@@ -65,6 +65,13 @@ export class PlayerPlacement {
           this.gd.chess(target.id)?.charId !== 'char_x_currency_roster_test_007'
         )
           return fail(ERR.BAD_TARGET);
+        // Overflow expires at the prep deadline. Reserve permanent slots before consuming anything.
+        const slots = this.equipHand ? this.temp.slice(0, TEMP_SIZE) : this.hand;
+        const free =
+          (this.equipHand ? TEMP_SIZE : slots.length) -
+          slots.filter(Boolean).length +
+          Number(!this.equipHand && loc.area === 'hand');
+        if ((piece.items?.length ?? 0) > free) return fail(ERR.HAND_FULL);
         const st = this.gd.chess(piece.id).stats;
         const rate = this.gd.isGolden(target.id) ? 0.2 : 0.1;
         const buffs = (target.rosterFuel ??= { atkFlat: 0, hpFlat: 0, defFlat: 0, blockCnt: 0 });

@@ -53,9 +53,9 @@ test('generated roster files match the source without rewriting them', () => {
   );
 });
 
-function composed(t, extraIds = [], withOverlay = false) {
+function composed(t, extraIds = [], withOverlay = false, withRoster = true) {
   const f = fixture(t);
-  const ids = ['currency-protocol', 'currency-roster-test', ...extraIds];
+  const ids = ['currency-protocol', ...(withRoster ? ['currency-roster-test'] : []), ...extraIds];
   let hasScript = false;
   for (const id of ids) {
     const dir = path.join(ROOT, 'plugins', id);
@@ -195,7 +195,7 @@ test('the design roster is the only visible shop roster in its test version', (t
   assert.ok(visible.every((c) => c.charId.startsWith('char_x_currency_roster_test_')));
   assert.deepEqual(
     [1, 2, 3, 4, 5].map((cost) => visible.filter((c) => c.tier === cost).length),
-    [12, 13, 9, 12, 9],
+    [12, 13, 10, 11, 9],
   );
   assert.equal(visible.find((c) => c.name === '灵砂').tier, 2);
   for (const c of visible) {
@@ -387,7 +387,7 @@ test('the five standalone plugins restore 60 shop operators with only the standa
   assert.equal(options.length, 120);
   assert.deepEqual(
     [1, 2, 3, 4, 5].map((cost) => shop.filter((c) => c.tier === cost).length),
-    [13, 13, 12, 12, 10],
+    [13, 13, 13, 11, 10],
   );
   for (const [name, base] of [
     ['飞霄', 'chess_x_hsr_feixiao_one'],
@@ -690,8 +690,33 @@ test('max and manual trials respect adjacency, special events, separate caps and
     [55, 1],
   ])
     assert.equal(calc([unit(num, 10, 4, 2)]).a, 2 * n);
+  for (const [dir, dr, dc] of [
+    ['UP', 1, 0],
+    ['DOWN', -1, 0],
+    ['LEFT', 0, -1],
+    ['RIGHT', 0, 1],
+  ]) {
+    const source = { ...unit(8, 10, 4), dir };
+    const ahead = unit(50, 10 + dr, 4 + dc);
+    const behind = unit(52, 10 - dr, 4 - dc);
+    const actors = [source, ahead, behind];
+    assert.deepEqual(
+      calc(actors, [
+        { ...blankTrial(50), kills: 1 },
+        { ...blankTrial(52), kills: 3 },
+      ]),
+      { a: 2, b: 2 },
+    );
+    assert.deepEqual(calc([source, behind]), {});
+  }
+  const front = unit(50, 10, 4);
+  const natasha = unit(35, 10, 3);
+  assert.deepEqual(calc([natasha, front]), { b: 1 });
+  assert.deepEqual(calc([natasha, front], [{ ...blankTrial(50), alive: false }]), {});
   const healer = [unit(14, 10, 3), unit(47, 10, 4)];
-  assert.equal(calc(healer, [blankTrial(14), { ...blankTrial(47), alive: false }]).a, 2);
+  assert.equal(calc(healer, [blankTrial(14), { ...blankTrial(47), alive: false }]).a, 1);
+  assert.equal(calc(healer).a, 3);
+  assert.equal(calc([{ ...healer[0], rank: 2 }, healer[1]]).a, 5);
   assert.deepEqual(calc(healer, [{ ...blankTrial(14), alive: false }, blankTrial(47)]), {});
 });
 test('simulated win settles once and records actual income and permanent gains in both runners', (t) => {
@@ -816,6 +841,70 @@ test('roster economy bonds in the composed test room', async (t) => {
         assert.ok(Math.abs(actual[stat] - base[stat] * ratio) < 1, JSON.stringify({ base, actual, ratio, stat }));
     }
   });
+  await t.test('Jiaoqiu caps each active bond at six or twelve layers and replaces Feiying in AoE', (t) => {
+    for (const elite of [false, true]) {
+      const { ps, get, setBond, event } = setup(t);
+      const caster = get('026', elite);
+      const ids = rec('026', elite).bonds;
+      assert.deepEqual(
+        ids.map((id) => ps.gd.bond(id).name),
+        ['仙舟舰队', '持续伤害', '群攻'],
+      );
+      assert.deepEqual(
+        rec('045', elite).bonds.map((id) => ps.gd.bond(id).name),
+        ['幻月游戏', '能量'],
+      );
+      for (const id of ids) setBond(id, 5, 0);
+      ps._detach(ps.find(caster.uid));
+      ps.board.set('10,5', caster);
+      for (let col = 0; col < 5; col++) {
+        const mate = ps.newPiece('chess', rec('052').chessId);
+        mate.items.push(ps.newPiece('item', invite));
+        ps.board.set('10,' + col, mate);
+      }
+      event('onPrepStart');
+      for (const id of ids) assert.equal(ps.layers[id], elite ? 12 : 6, id);
+    }
+  });
+  await t.test('Phainon reserves all permanent equipment slots before granting fuel', (t) => {
+    for (const [count, free] of [
+      [0, 0],
+      [1, 1],
+      [2, 2],
+      [2, 1],
+      [1, 0],
+      [2, 0],
+    ]) {
+      const { ps, deploy, get } = setup(t);
+      const host = deploy(get('007')),
+        donor = get('052');
+      const tile = ps.privateView().board.find((x) => x.uid === host.uid);
+      assert.ok(ps.equipHand);
+      const item = () => ps.newPiece('item', invite);
+      const equipment = Array.from({ length: count }, item);
+      donor.items = equipment.slice();
+      ps.temp = Array.from({ length: 5 }, (_, i) => (i < free ? null : item()));
+      if (!free) ps.temp.push(item());
+      const before = ps.temp.slice();
+      const convert = () =>
+        ps.move(donor.uid, { area: 'board', row: tile.row, col: tile.col, fuelFor: host.uid }, 'RIGHT');
+      if (count > free) {
+        assert.equal(convert().error, 'HAND_FULL');
+        assert.equal(ps.find(donor.uid).piece, donor);
+        assert.deepEqual(donor.items, equipment);
+        assert.deepEqual(ps.temp, before);
+        assert.equal(host.rosterFuel, undefined);
+      } else {
+        assert.ok(convert().ok);
+        assert.ok(!ps.find(donor.uid));
+        const fuel = { ...host.rosterFuel };
+        assert.ok(fuel.atkFlat > 0);
+        assert.ok(!convert().ok);
+        assert.deepEqual(host.rosterFuel, fuel);
+        for (const it of equipment) assert.equal(ps.temp.slice(0, 5).filter((x) => x?.uid === it.uid).length, 1);
+      }
+    }
+  });
   await t.test('Clara recruits from eligible stock up to shop level and triggers gain', (t) => {
     const { ps, h, get, deploy, event, setBond } = setup(t);
     deploy(get('002', true));
@@ -893,6 +982,40 @@ test('roster economy bonds in the composed test room', async (t) => {
           ps.gd.chess(s.id).bonds.some((b) => rec('060').bonds.includes(b)),
       ),
     );
+  });
+  await t.test('Castorice replaces both gain effects only in trial rooms and repeats the correct rank', (t) => {
+    const standalone = composed(t, ['hsr-castorice'], false, false);
+    for (const elite of [false, true]) {
+      const form = rec('031', elite);
+      const count = elite ? 6 : 3;
+      const original = standalone.data.chess[form.chessId];
+      assert.deepEqual(
+        original.garrisonIds.map((id) => standalone.data.garrisons[id].bb.count),
+        [4, 4],
+      );
+      assert.deepEqual(
+        form.garrisonIds.map((id) => set.data.garrisons[id].bb.count),
+        [count, count],
+      );
+      for (const id of form.garrisonIds) assert.ok(set.data.garrisons[id].desc.includes('+' + count));
+      for (const [useHotel, useMydei, times] of [
+        [false, false, 1],
+        [true, false, 2],
+        [false, true, 2],
+        [true, true, 4],
+      ]) {
+        const { ps, get, setBond } = setup(t);
+        setBond(garden, 3, 50);
+        // The hotel repeats Mydei's own gain, producing two charges for Castorice.
+        if (useHotel) setBond(hotel, 3);
+        if (useMydei) get('043');
+        const before = form.bonds.map((id) => ps.layers[id] ?? 0);
+        get('031', elite);
+        const delta = count * times;
+        for (const [i, id] of form.bonds.entries()) assert.equal(ps.layers[id] - before[i], delta, id);
+        assert.equal(ps.layers[garden], 50 + delta);
+      }
+    }
   });
   await t.test('hotel and Mydei repeat standalone Black Swan gain without double-counting her own garrison', (t) => {
     const { ps, get, setBond } = setup(t);
@@ -1018,4 +1141,105 @@ test('roster heals use the designed base, splash ratio and ally eligibility', (t
     assert.equal(immune.hp, immune.maxHp / 2);
     assert.deepEqual(h.b.errors, []);
   }
+});
+
+test('trial kill credit matches the live combat listener in all four directions', async (t) => {
+  const set = composed(t);
+  await installOperatorTraits(set.data);
+  setGameData(set.data);
+  t.after(async () => {
+    await installOperatorTraits(DATA);
+    setGameData(null);
+  });
+  const rec = (id) =>
+    Object.values(set.data.chess).find((c) => c.charId === 'char_x_currency_roster_test_' + id && !c.isGolden);
+  const source = rec('008'),
+    target = rec('052'),
+    bond = target.bonds[0];
+  for (const [dir, dr, dc] of [
+    ['UP', 1, 0],
+    ['DOWN', -1, 0],
+    ['LEFT', 0, -1],
+    ['RIGHT', 0, 1],
+  ]) {
+    const field = [
+      { uid: 1, num: 8, dir, row: 10, col: 5, chessId: source.chessId, bonds: source.bonds, rank: 1 },
+      { uid: 2, num: 52, dir, row: 10 + dr, col: 5 + dc, chessId: target.chessId, bonds: target.bonds, rank: 1 },
+      { uid: 3, num: 52, dir, row: 10 - dr, col: 5 - dc, chessId: target.chessId, bonds: target.bonds, rank: 1 },
+    ];
+    const trial = trialGains(
+      field,
+      [
+        { ...blankTrial(2), kills: 1 },
+        { ...blankTrial(3), kills: 2 },
+      ],
+      { [bond]: { active: true, layers: 0 } },
+    );
+    const h = makeBattle({
+      data: new DataSource(set.data),
+      units: field.map(({ uid, dir, row, col, chessId }) => ({ uid, dir, row, col, chessId })),
+    });
+    h.step();
+    const player = h.b.getPlayer(h.b.allyUnits[0].ownerId);
+    player.bonds[bond] = { active: true, layers: 0 };
+    h.spawn('enemy_1422_lrsldr', { pos: [10, 8], mods: { hpMul: 100, speedMul: 0, atkMul: 0 } });
+    for (const uid of [2, 3, 3])
+      h.b.emit('kill', { killer: h.b.allyUnits.find((a) => a.uid === uid), victim: h.b.enemies[0] });
+    assert.deepEqual(h.b.errors, []);
+    assert.equal(trial[bond], 2, dir);
+    assert.equal(player.bonds[bond].layers, trial[bond], dir);
+  }
+});
+
+test('Huohuo and Natasha match trial gains in normal and elite battles', async (t) => {
+  const set = composed(t);
+  await installOperatorTraits(set.data);
+  setGameData(set.data);
+  t.after(async () => {
+    await installOperatorTraits(DATA);
+    setGameData(null);
+  });
+  const rec = (num, rank) =>
+    Object.values(set.data.chess).find(
+      (c) => c.charId === 'char_x_currency_roster_test_' + String(num).padStart(3, '0') && c.isGolden === (rank === 2),
+    );
+  for (const rank of [1, 2])
+    for (const num of [14, 35]) {
+      const field = [num, 52, 50].map((id, i) => {
+        const c = rec(id, i === 0 ? rank : 1);
+        return {
+          uid: i + 1,
+          kind: 'chess',
+          row: i === 2 ? 11 : 10,
+          col: i === 1 ? 6 : 5,
+          dir: 'RIGHT',
+          chessId: c.chessId,
+          items: [],
+          num: id,
+          rank: i === 0 ? rank : 1,
+          bonds: c.bonds,
+          equipped: false,
+        };
+      });
+      const bond = field[0].bonds[0];
+      const h = makeBattle({ data: new DataSource(set.data), units: field });
+      h.step();
+      const first = h.b.allyUnits.find((x) => x.uid === 1);
+      const player = h.b.getPlayer(first.ownerId);
+      player.bonds = { [bond]: { active: true, layers: 3 } };
+      const expected = trialGains(
+        field,
+        field.map((x) => ({ ...blankTrial(x.uid), skills: x.uid === 2 ? 2 : 10 })),
+        player.bonds,
+      );
+      for (const [uid, n] of [
+        [3, 10],
+        [2, 2],
+      ])
+        for (let i = 0; i < n; i++) h.b.emit('skillStart', { unit: h.b.allyUnits.find((u) => u.uid === uid) });
+      h.b.emit('battleEnd', { result: {} });
+      assert.deepEqual(h.b.errors, []);
+      assert.equal(expected[bond], rank, first.def.charId);
+      assert.equal(player.bonds[bond].layers, 3 + expected[bond], first.def.charId);
+    }
 });
