@@ -1,3 +1,5 @@
+import { rosterText, specialBountyName } from '../../shared/rosterText.js';
+import { N_ } from '../../shared/i18n.js';
 // Currency roster only. The base plugin also defines the hotel and the garden.
 import { pieceBonds } from './bondsMeta.js';
 import { ERR, PHASE } from '../../shared/constants.js';
@@ -113,8 +115,8 @@ export function useRosterItem(ps, loc, target) {
       if (!pick) break;
       ids.push(pick);
     }
-    if (!ids.length) return fail(ERR.BAD_TARGET, '当前本数没有可聘请的同羁绊角色');
-    const offer = ps.pushRewardOffer('rosterInvite', { ids, label: '羁绊聘请书', tier: ps.shop.level });
+    if (!ids.length) return fail(ERR.BAD_TARGET, N_('当前本数没有可聘请的同羁绊角色'));
+    const offer = ps.pushRewardOffer('rosterInvite', { ids, label: rosterText.invite, tier: ps.shop.level });
     if (!offer) return fail(ERR.BAD_TARGET);
     for (const slot of offer.slots) slot.price = 0;
   } else {
@@ -131,17 +133,17 @@ export function useRosterItem(ps, loc, target) {
     if (id === special) {
       // offerBountyChoice has already drawn the enemies. Only change this player's copies.
       const rewards = [
-        ['equipment', '随机一阶装备'],
-        ['atk', '全队本局攻击力 +5%'],
-        ['hp', '全队本局生命值 +5%'],
+        ['equipment', rosterText.equipment],
+        ['atk', rosterText.atk],
+        ['hp', rosterText.hp],
       ];
       ps.personalChoice.cards = ps.personalChoice.cards.map((c, i) => {
-        const [rosterReward, label] = rewards[i];
+        const [rosterReward, desc] = rewards[i];
         return {
           ...c,
           effectId: 'rosterSpecial_' + c.enemyKey,
-          name: '特殊悬赏 · ' + c.name,
-          desc: '下场追加1名小首领，完美作战获得' + label + '。',
+          name: specialBountyName(c.name),
+          desc,
           coin: 0,
           payout: 'perfect',
           rosterReward,

@@ -1,3 +1,5 @@
+import { rosterText } from '../../../shared/rosterText.js';
+import { msg, renderMessage } from '../../../shared/i18n.js';
 // server/match/player/views.js — PlayerState methods: the views — pieceView, effectsView (the effects column: 策略 / 机变 /
 // 悬赏 …) and m.private (privateView).
 // Installed on PlayerState.prototype by server/match/PlayerState.js (a method container: never instantiated; `this` is
@@ -73,27 +75,31 @@ export class PlayerViews {
   effectsView() {
     const out = [];
     const band = this.bandId ? this.gd.band(this.bandId) : null;
-    if (this.rosterBountyBonus)
+    if (this.rosterBountyBonus) {
+      const { atk, hp } = this.rosterBountyBonus;
+      const bonus = msg('本局全队攻击力 +{atk}%，生命值 +{hp}%。', { atk, hp });
       out.push({
         id: 'rosterBountyBonus',
-        name: '特殊悬赏',
-        desc: '本局全队攻击力 +' + this.rosterBountyBonus.atk + '%，生命值 +' + this.rosterBountyBonus.hp + '%。',
+        name: rosterText.special,
+        desc: renderMessage(bonus),
+        descRef: { kind: 'message', ...bonus },
         iconKind: 'choice',
       });
+    }
     if (this.trainComponents)
       out.push({
         id: 'rosterTrain',
-        name: '列车改装组件',
+        name: rosterText.train,
         counter: this.trainComponents,
-        desc: '已累计，等待列车改装系统接入。',
+        desc: rosterText.trainNote,
         iconKind: 'choice',
       });
     if (this.rosterMiracles?.length)
       out.push({
         id: 'rosterMiracle',
-        name: '欢愉神迹特殊刷新',
+        name: rosterText.miracle,
         counter: this.rosterMiracles.length,
-        desc: '已累计，等待神迹商品池接入。',
+        desc: rosterText.miracleNote,
         iconKind: 'choice',
       });
     const legacyBand = () => ({

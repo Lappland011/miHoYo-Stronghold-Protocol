@@ -50,7 +50,7 @@ export const requiresTraitLayerAuthority = (spec, gd) =>
   (spec?.players ?? []).some(
     (p) =>
       operatorTraitLayerAllowance(p, gd).size > 0 ||
-      p.units?.some((u) => gd.chess(u.chessId)?.charId?.startsWith('char_x_currency_roster_test_')),
+      p.units?.some((u) => gd?.chess?.(u.chessId)?.charId?.startsWith('char_x_currency_roster_test_')),
   );
 
 const EVENTS = {

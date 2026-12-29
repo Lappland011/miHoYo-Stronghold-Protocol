@@ -116,13 +116,14 @@ export function normalizePersonalChoice(pub, priv, myId) {
   return {
     ...normalizeSp({
       family: 'bounty',
-      name: choice.title || t('教鞭 · 战术特训'),
+      name: t(choice.title) || t('教鞭 · 战术特训'),
       desc: choice.description || t('请选择一项战术特训'),
       cards: choice.cards,
       turn: myId,
       order: [myId],
       picks: {},
     }),
+    ...(choice.title ? { personalTitle: t(choice.title) } : {}),
     id: choice.id,
   };
 }

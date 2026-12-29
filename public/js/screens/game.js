@@ -2132,7 +2132,7 @@ function MatchScreen() {
           target.uid !== f.uid &&
           data.lookup('chess', target.id)?.charId === 'char_x_currency_roster_test_007'
         ) {
-          if (window.confirm('将这名队友转化为白厄的薪火？角色会消失，装备返还。取消则按原规则换位。'))
+          if (window.confirm(t('将这名队友转化为白厄的薪火？角色会消失，装备返还。取消则按原规则换位。')))
             intent.fields.to.fuelFor = target.uid;
         }
       }

@@ -1,3 +1,4 @@
+import { rosterName, rosterDescription } from '../../../shared/rosterText.js';
 // Active effects list (m.private.effects: band / 机变 / team / item / garrison effects with counters):
 // compact icon column at the right edge, rich-text tooltip per effect. `counterText` (a 悬赏's "还剩 N 场作战", user
 // playtest #6 item 4) replaces the bare counter in the tooltip's kind line.
@@ -6,7 +7,7 @@ import { html, Tooltip, MicroLabel } from './components.js';
 import { Img, RichText, GIcon } from './gameComponents.js';
 import { effectIconUrl } from './assetUrls.js';
 import { data } from '../data.js';
-import { t, tName, N_ } from '../../../shared/i18n.js';
+import { t, N_ } from '../../../shared/i18n.js';
 import { sentText } from './lang.js';
 import { StrategyProgress, strategyProgressModel } from './strategyProgress.js';
 import { commandDisplayText } from '../../../shared/commandDisplay.js';
@@ -34,6 +35,7 @@ const SOURCES = ['effects', 'bands', 'items', 'garrisons'];
 export function effectDesc(e) {
   const desc = e.desc || '';
   const ref = e.descRef;
+  if (ref?.kind === 'message') return t(ref.msgid, ref.params);
   if (ref?.kind === 'bandSkill') {
     const band = typeof ref.bandId === 'string' ? data.lookup('bands', ref.bandId) : null;
     const skill = band?.skills?.find((s) => s?.effectId === ref.effectId) || null;
@@ -60,7 +62,7 @@ export function effectDesc(e) {
       }
     }
   }
-  return desc;
+  return rosterDescription(desc);
 }
 
 /** @param {{ effects: any[] }} props */
@@ -78,7 +80,7 @@ export function EffectsList({ effects, command = null }) {
       const commandControl =
         e.iconKind === 'band' && e.command !== false && (!commandId || commandId === e.id) ? command : null;
       return html`<div class="effects__row" key=${key}>${commandControl}<${Tooltip} key=${key} placement="bottom" text=${html`<div class="efftip">
-        <b>${tName(e.name) || t('效果')}</b><span class="efftip__kind">${t(KIND[e.iconKind] || '')}${e.counterText ? ` · ${bountyCounterText(e)}` : e.counter != null ? ` · ${e.counter}` : ''}</span>
+        <b>${rosterName(e.name) || t('效果')}</b><span class="efftip__kind">${t(KIND[e.iconKind] || '')}${e.counterText ? ` · ${bountyCounterText(e)}` : e.counter != null ? ` · ${e.counter}` : ''}</span>
         <${RichText} as="p" text=${effectDesc(e)} />
         <${StrategyProgress} effect=${e} />
       </div>`}>

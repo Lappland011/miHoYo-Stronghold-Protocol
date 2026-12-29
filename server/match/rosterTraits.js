@@ -1,3 +1,4 @@
+import { rosterText } from '../../shared/rosterText.js';
 import { active, band, hotel, travelers, mark, rosterBondEvent } from './rosterBonds.js';
 import { pieceBonds } from './bondsMeta.js';
 import { boardOrder, pieceDir, tileKey } from './board.js';
@@ -195,7 +196,7 @@ export function rosterEvent(ps, hook, ev) {
               const item = ps.m.rollItemId({ tier: 1, exclude: ids });
               if (item) ids.push(item);
             }
-            if (ids.length) ps.pushItemOffer(ids, { label: '简易装备箱' });
+            if (ids.length) ps.pushItemOffer(ids, { label: rosterText.equipmentBox });
           }
           break;
         case 26:

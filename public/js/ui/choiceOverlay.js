@@ -1,3 +1,4 @@
+import { rosterName, rosterDescription } from '../../../shared/rosterText.js';
 // 机变 draft overlay (research 06 §4.4 / §11.5): family title | description over "倒计时结束后仍未选定将自动分配",
 // whose turn ("当前轮到你决策" / name over "正在决策…") with countdown — the pick order as ✓ / ••• on the team panel's
 // portraits (spMarks) — and a 3×2 grid (solo: 3 cards) of cards in the official layout (the official 悬赏 / 机密商店 / 战术 screenshots): a
@@ -26,7 +27,7 @@ import { itemIconUrl, enemyIconUrl, uiUrl } from './assetUrls.js';
 import { richTextPlain } from './richText.js';
 import { sortedPlayers } from './gameLogic.js';
 import { data } from '../data.js';
-import { t, tName } from '../../../shared/i18n.js';
+import { t } from '../../../shared/i18n.js';
 import { sentText } from './lang.js';
 
 const cx = (...p) => p.flat().filter(Boolean).join(' ');
@@ -44,7 +45,7 @@ const bare = (t) => String(t || '').replace(/\s+/g, '');
 export function cardText(card, rich, rawRich = rich) {
   if (card.descRaw) return rich && card.descRaw === rawRich ? rich : card.descRaw;
   if (rich && (!card.desc || bare(richTextPlain(rawRich || rich)) === bare(card.desc))) return rich;
-  return card.desc || rich || '';
+  return rosterDescription(card.desc) || rich || '';
 }
 
 /**
@@ -84,7 +85,7 @@ export function resolveSpCard(card, family) {
   else icon = uiUrl(m, `buffIcon/${team ? 'icon_team_buff' : 'icon_player_buff'}`);
   return {
     kind,
-    name: tName(card.name) || item?.name || eff?.name || bounty?.name || tactic?.name || t('机变'),
+    name: rosterName(card.name) || item?.name || eff?.name || bounty?.name || tactic?.name || t('机变'),
     desc:
       cardText(card, item?.descRaw || eff?.descRaw || '', rawRich) ||
       item?.desc ||
@@ -269,7 +270,7 @@ export function ChoiceView({
   // the official header (the event's 悬赏决策, video 9:59): 「悬赏决策 |」 with the description and the timing line stacked
   // beside the bar; on the right the player deciding (name over 正在决策…, an hourglass) or 当前轮到你决策, then the
   // countdown. The pick order lives on the team panel (✓ / ••• on the portraits, ui/teamPanel.js spMarks).
-  return html`<div class=${cx('spov', armed != null && 'has-armed', personal && 'spov--personal')} role="dialog" aria-label=${personal ? sp.name || t('教鞭选择') : t('机变阶段')} onPointerDown=${onDown}>
+  return html`<div class=${cx('spov', armed != null && 'has-armed', personal && 'spov--personal')} role="dialog" aria-label=${personal ? sp.personalTitle || t('教鞭选择') : t('机变阶段')} onPointerDown=${onDown}>
     <div class="spov__veil" aria-hidden="true"></div>
     <div class="spov__inner">
       <header class="spov__head">
