@@ -57,6 +57,17 @@ The [design record](https://claude.ai/artifact/G1BYHTpFHgkvSbQ51YKpUx#b-bs02fb47
 
 [ASSUMED] As with 远见, normal and elite copies count together, and a milestone reached at the preparation deadline pays at the start of the next round.
 
+### Thousand Stars Guild (千星商会)
+
+The [design record](https://claude.ai/artifact/G1BYHTpFHgkvSbQ51YKpUx#b-bs05fb4705) lists 托帕&账账, 真珠, 知更鸟•晴歌, 爻光, 砂金•戏浪 and 翡翠. The shared ID is `bond_x_currency_protocol_ten_thousand_stars`. The roster uses the existing character traits for layers.
+
+- Two distinct members on the board or regular Bench activate the Guild. After each refresh, gain one free refresh with probability `min(100%, 20% + 0.4% × layers)`. Upgrading any character also grants one free refresh.
+- At three members, count each player's starting Elite operators once, including Elite command reserves. Summons and other Bench units do not count. Elites gain ATK and Max HP when they enter combat. Defeat, withdrawal and redeployment never change the count. Guild Elites receive 1.5 times the bonus.
+
+[ASSUMED] Normal and Elite copies count once for activation, and temporary Bench overflow does not count. Manual refreshes qualify even when free or when other free charges remain (the 200-layer self-sustaining loop is intentional). Upgrades include merges and direct promotions, checked against bond activation after recalculating the board and Bench.
+
+[ASSUMED] The provisional `bonus_per_elite` in [the bond record](modules/bonds/thousand-stars-guild/bond.json) is 5% for both ATK and Max HP. With two starting Elites and one Elite command reserve, Guild Elites gain 22.5% and other Elites gain 15%.
+
 ### Energy (能量)
 
 The [design record](https://claude.ai/artifact/G1BYHTpFHgkvSbQ51YKpUx#b-bs20fb4714) lists 星期日, 绯英, 知更鸟·晴歌, 姬子·启行 and 藿藿. Two distinct deployed members activate Energy. Each member recovers a random fraction of their skill's SP cost when it ends. At three members the refund extends to the whole squad. Operators earn layers through their own traits.
