@@ -21,11 +21,12 @@ async function load(path) {
   }
 }
 
-const [core, addon, energy, hunters, supportMeta] = await Promise.all([
+const [core, addon, energy, hunters, quintet, supportMeta] = await Promise.all([
   load('./bonds/core.js'),
   load('./bonds/addon.js'),
   load('./bonds/energy.js'),
   load('./bonds/stellaronHunters.js'),
+  load('./bonds/highCloudQuintet.js'),
   load('./support/meta.js'),
 ]);
 const PARTS = Object.freeze([
@@ -33,6 +34,7 @@ const PARTS = Object.freeze([
   ['bonds/addon', addon],
   ['bonds/energy', energy],
   ['bonds/stellaronHunters', hunters],
+  ['bonds/highCloudQuintet', quintet],
 ]);
 
 function runAll(fnName, arg, pre = null) {

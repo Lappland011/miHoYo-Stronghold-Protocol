@@ -5,8 +5,8 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "4cc7ba468f3f165b745c93a526e93d8773cb62c5a719898cc2a4b52545acf908",
-      "bytes": 10383
+      "sha256": "c5d42ae7a637bc7ba0016f580b85cd7f29b6842fa213c3d352957ac61a53a1f0",
+      "bytes": 10417
     },
     "assets/audio/silver-rail-approach.ogg": {
       "sha256": "c9275a7692afd5244c26a47d19e38ad62b700f31cb162ad09b0db8e039359ce7",
@@ -145,20 +145,20 @@
       "bytes": 59983
     },
     "i18n/en.json": {
-      "sha256": "a6c0cf688ed912ea1ee2dc7024c30264285905d53e8467906ac68693fbd1ee89",
-      "bytes": 18773
+      "sha256": "9bfc4b6e874c535b116d613299b83122df69004ea65a0055232261c807c75391",
+      "bytes": 19373
     },
     "i18n/ja.json": {
-      "sha256": "7507641f1e7986937f32cd0c079eff3315b7678453ec4ccb0e2965f5b0196703",
-      "bytes": 19304
+      "sha256": "bc2a07ddfad077d88762f865e2ffda049e3db71a5b286c8b654864577102782e",
+      "bytes": 20131
     },
     "i18n/ko.json": {
-      "sha256": "794d54d1159d66587e95a1159dbd349f4acb3de17751ea94601170459c0892e0",
-      "bytes": 19372
+      "sha256": "e3a9817f10449a9794c845b3185fc5ede8b14ea9d9dc2fab8bde3e06ff4ca340",
+      "bytes": 20184
     },
     "i18n/zh-TW.json": {
-      "sha256": "3e889be6fcd8fc1d2276a459122286705e82d24c737af2fc96fa434be4ead2f9",
-      "bytes": 16113
+      "sha256": "6c90f94852a23a1708c22c6734c226e900409063bd2a2bcb0648d0aaf7f99250",
+      "bytes": 16779
     },
     "modules/bonds/area-attack/README.md": {
       "sha256": "3b406157bfac795c93531f7c665ddc09d7e7101b8a0a4c22821d4ec85ce98f09",
@@ -240,9 +240,13 @@
       "sha256": "42355f6b5dbcfa003e9c30e554fe19b1f32537d9cc36f4cec62361c5a749cbce",
       "bytes": 1858
     },
+    "modules/bonds/high-cloud-quintet/README.md": {
+      "sha256": "18174f62e13595cabaaae811d0948b21f5b3b8efd9433479c2d18de4a7ddab39",
+      "bytes": 1856
+    },
     "modules/bonds/high-cloud-quintet/bond.json": {
-      "sha256": "5b81f88fa99e4aab4da703ced63ac63310620057d7f8fd47902a59ff4f90147a",
-      "bytes": 360
+      "sha256": "5b0e8695eb91fabfcb8baeb25ec3541ee41029c2e3ab81f470698e71101c103f",
+      "bytes": 895
     },
     "modules/bonds/little-giants/README.md": {
       "sha256": "996e101ac98794929e07a306b709e601335daaa8c3c87136f223c9f998d3b75d",

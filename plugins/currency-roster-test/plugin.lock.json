@@ -13,8 +13,8 @@
       "bytes": 397
     },
     "data/hide-original.json": {
-      "sha256": "e24572b563d4d4763c86cee66ec3a405e286bc90ab588b825923fa9607af38dd",
-      "bytes": 56508
+      "sha256": "17643a8a71dd23e096bfd86fc929c24b914e6ce4a570660c4570e0fbf57cc7a2",
+      "bytes": 56519
     },
     "data/operator.json": {
       "sha256": "39c43017e92c28edf66a3e4fa383617cca0c3d457758b4d58635af42101cf18f",
@@ -33,8 +33,8 @@
       "bytes": 588
     },
     "roster.json": {
-      "sha256": "e6289443f828593d0121a334b866e00e930ef91ab69155b7d2b76281874c056d",
-      "bytes": 19629
+      "sha256": "7de99fd4a2cb79fc3283a66f13f3b4b76188ba60512eee00a108e6b023a7acb7",
+      "bytes": 19640
     }
   },
   "spine": {}

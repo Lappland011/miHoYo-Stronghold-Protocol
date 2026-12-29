@@ -1506,7 +1506,7 @@ Element conventions of the kits (user playtest #5 #3; official term dictionary: 
   duration,              // s (duration kind; optional cap for ammo)
   ammo,                  // attacks (ammo kind)
   spCost, initSp, charges, spType: 'time'|'attack'|'hurt'|'none',   // optional overrides of the data values
-  trigger: 'DEFAULT' | { rule, grid, allies?, hpAtMost?, enemies? },     // optional override (allies / hpAtMost: an injured ally condition, §7.1)
+  trigger: 'DEFAULT' | { rule, grid, allies?, hpAtMost?, enemies?, extraEnemyInRange? },     // optional override (allies / hpAtMost: an injured ally condition, §7.1)
   heal: bool,            // heal-type skill for the DEFAULT trigger (default: unit is a healer); trigger.enemies also permits enemies
   mods: { …mod keys },   // buff while active (instant: only during the pending attack)
   flags: { …flags },
@@ -1522,6 +1522,9 @@ Element conventions of the kits (user playtest #5 #3; official term dictionary: 
 }
 ctx = { battle, unit, skill, bb, target?, dealt?, heal?, targets?, dt?, reason?, x?, y? }
 ```
+
+`trigger.extraEnemyInRange: true` requires a targetable enemy (including airborne enemies) in the unit's current range
+for queued bonus casts. It does not alter the regular trigger rule, such as `SP_FULL`, or genuinely targetless skills.
 
 ### 7.4 Generic kit (content/generic.js)
 
