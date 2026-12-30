@@ -613,15 +613,16 @@ One handler object per key; a later `register` of the same key **replaces** the 
 the engine built-ins, so content always wins). Sugar: `registry.band(id, h)`, `.bond`, `.garrison`, `.item`,
 `.choice`, `.effect`, `.global`. A bare function registers `{ run: fn }`.
 
-| key                    | runs for                                                                                        | source (`ctx.source`)                                                |
-| ---------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `global:<name>`        | every player, every hook                                                                        | `{ kind:'global' }`                                                  |
-| `band:<bandId>`        | the band's owner                                                                                | `{ kind:'band', bandId, band }`                                      |
-| `bond:<bondId>`        | every player (active or not — check `ctx.bondActive`)                                           | `{ kind:'bond', bondId, bond: {count,active,tier,layers} }`          |
-| `garrison:<effectKey>` | owners of chess whose garrison has that `effectKey`, on its eventType hook only (§2.3)          | `{ kind:'garrison', piece, garrisonId, garrison, bb, bbStr, where }` |
-| `item:<itemKey>`       | items **equipped** on owned chess (every hook); the item itself for onEquip / onArt / onDestroy | `{ kind:'item', piece, holder, item }`                               |
-| `effect:<id>`          | EffectRefs in `ps.effects` whose `key` is this key                                              | `{ kind:'effect', ref }`                                             |
-| `choice:<effectId>`    | the picker (and teammates for team cards) when the card is applied                              | `{ kind:'choice', card }`                                            |
+| key                     | runs for                                                                                                                 | source (`ctx.source`)                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `global:<name>`         | every player, every hook                                                                                                 | `{ kind:'global' }`                                                  |
+| `band:<bandId>`         | the band's owner                                                                                                         | `{ kind:'band', bandId, band }`                                      |
+| `bond:<bondId>`         | every player (active or not — check `ctx.bondActive`)                                                                    | `{ kind:'bond', bondId, bond: {count,active,tier,layers} }`          |
+| `garrison:<effectKey>`  | owners of chess whose garrison has that `effectKey`, on its eventType hook only (§2.3)                                   | `{ kind:'garrison', piece, garrisonId, garrison, bb, bbStr, where }` |
+| `garrison:<garrisonId>` | owners of chess with that garrison when its `effectKey` is `NONE`: the way for a plugin script to run its own prep trait | as above                                                             |
+| `item:<itemKey>`        | items **equipped** on owned chess (every hook); the item itself for onEquip / onArt / onDestroy                          | `{ kind:'item', piece, holder, item }`                               |
+| `effect:<id>`           | EffectRefs in `ps.effects` whose `key` is this key                                                                       | `{ kind:'effect', ref }`                                             |
+| `choice:<effectId>`     | the picker (and teammates for team cards) when the card is applied                                                       | `{ kind:'choice', card }`                                            |
 
 `itemKey` = item id without `_a`/`_b` (`chess_item_1_03_e`); Arts have no suffix (`chess_item_6_02_m`).
 Normal and golden share the key: read `ctx.gd.item(ctx.source.piece.id).params` (or `ev.item`) for the numbers.

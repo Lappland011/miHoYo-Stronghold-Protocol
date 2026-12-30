@@ -4,7 +4,7 @@ March blocks two enemies and fires arrows up to two tiles ahead. Taking damage h
 
 Ask the project developers for the matching March 7th assets ZIP. From the project root, run `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>` to verify and install the art, Spine model, effects, and Chinese battle voices.
 
-The normal and elite forms share March's avatar, shop portrait, and full illustration from `assets/art/march7/`. The battle model in `assets/spine/march7/` uses the seated rig for `Idle`, all six emotes, `Attack`, Ice Rain (`Skill_1`), and the knockdown (`Die`). The attack release is marked by `OnAttack` at frame 8. Her three bonds are provided by `currency-protocol`.
+The normal and elite forms share March's avatar, shop portrait, and full illustration from `assets/art/march7/`. The battle model in `assets/spine/march7/` uses the seated rig for `Idle`, all six emotes, `Attack`, Ice Rain (`Skill_1`), and the knockdown (`Die`). The attack release is marked by `OnAttack` at frame 8. The avatar, portrait, illustration and skill icon follow the [shared HSR art standard](../../docs/PLUGIN-GUIDE.md#currency-protocol-character-art) and are built by `local-art/hsr-media-tools/build-art.py`. Her three bonds are provided by `currency-protocol`.
 
 Open the Studio URL from the server terminal and use **试一场** to check basic attacks. In a solo room, enable the plugin from the room's **插件** panel before starting. If the room already had this plugin enabled, click **重新应用** to load the latest files. Refresh the shop for March. Deploy her facing incoming enemies so she can take hits and freeze targets in range.
 

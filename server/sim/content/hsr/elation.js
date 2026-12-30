@@ -69,34 +69,64 @@ export function installElation(battle) {
     if (m) installMiracles(battle, pid, m);
     const tier = bondTier(battle, pid, ELATION);
     if (!tier) continue;
-    const team = { points: 0, until: 0, started: false, tier, bonus: m?.bonus || 0, shared: 50 * (m?.joke || 0) };
+    const team = {
+      points: 0,
+      until: 0,
+      started: false,
+      tier,
+      bonus: m?.bonus || 0,
+      shared: 50 * (m?.joke || 0),
+    };
     teams.set(pid, team);
   }
-  if (!teams.size) return;
-  const member = (u) => u?.kind === 'op' && u.side === 'ally' && teams.has(u.ownerId) && isMember(battle, u, ELATION);
+  const member = (u) => u?.kind === 'op' && u.side === 'ally' && isMember(battle, u, ELATION);
   const finish = (team) => {
     team.until = 0;
     team.points = team.tier >= 2 ? team.points * 0.5 : 0;
   };
   battle.elation = {
     teams,
+    /**
+     * Punchline from a member's SP or skill, scaled by the unit's own `punchlineMul` (Sparxie). Each gain emits
+     * `hsr:punchlineGain` at once, so a listener sees the battle as it was at that moment.
+     */
     gain(unit, amount) {
-      if (amount > 0 && member(unit)) teams.get(unit.ownerId).points += amount;
+      const team = teams.get(unit?.ownerId);
+      if (!team || !(amount > 0) || !member(unit)) return;
+      const total = amount * (unit.punchlineMul ?? 1);
+      if (!(total > 0)) return;
+      team.points += total;
+      battle.emit('hsr:punchlineGain', { ownerId: unit.ownerId, unit, amount: total });
     },
-    damage(source, target, dmg) {
-      if (target.side !== 'enemy' || !member(source) || !(dmg.amount > 0)) return null;
-      const team = teams.get(source.ownerId);
-      if (team.until && battle.time + 1e-9 >= team.until) finish(team);
+    /**
+     * The Elation value of a hit, or null when it stays ordinary damage. `scale` is the hit's own multiplier: 40% ATK
+     * becomes 40% of the Elation base. `dmg.elationScale` replaces it for a hit stated in Elation DMG (Silver Wolf).
+     * Tagged hits are Elation DMG even without an active bond, on the plain base.
+     */
+    damage(source, target, dmg, scale = 1) {
+      const team = teams.get(source?.ownerId);
       const tagged = dmg.tags.includes('elation');
+      if ((!team && !tagged) || target.side !== 'enemy' || !(dmg.amount > 0) || !member(source)) return null;
+      if (team?.until && battle.time + 1e-9 >= team.until) finish(team);
       // Skill-applied DoT can carry isSkill, but it is not a direct skill hit.
       if (dmg.tags.some((tag) => tag === 'dot' || tag === 'periodic')) return null;
       if (!tagged && (!team.until || (!dmg.isAttack && !dmg.isSkill) || (dmg.attackType === 'BUFF' && !dmg.isSkill)))
         return null;
       if (!tagged) dmg.tags = [...dmg.tags, 'elation'];
-      const points = team.points + (team.until ? team.shared : 0);
-      return elationDamage(bondLayers(battle, source.ownerId, ELATION), team.bonus, points);
+      const base = team
+        ? elationDamage(
+            bondLayers(battle, source.ownerId, ELATION),
+            team.bonus,
+            team.points + (team.until ? team.shared : 0),
+          )
+        : elationDamage(0, 0, 0);
+      const ratio = dmg.elationScale ?? scale;
+      const amount = base * (Number.isFinite(ratio) && ratio > 0 ? ratio : 1);
+      // A character's own Elation DMG bonus, set on the hit. Ordinary DMG boosts stay excluded.
+      return Number.isFinite(dmg.elationMul) && dmg.elationMul > 0 ? amount * dmg.elationMul : amount;
     },
   };
+  if (!teams.size) return;
   battle.on('hsr:ahaMoment', ({ ownerId, duration }) => {
     const team = teams.get(ownerId);
     if (!team) return;

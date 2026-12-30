@@ -5,7 +5,7 @@
     "zh": "星穹铁道 · 长夜月",
     "en": "HSR · Evernight"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "app": ">=0.4.0 <0.5.0",
   "api": 3,
   "class": "content",
@@ -19,8 +19,8 @@
     "chars": {
       "char_x_hsr_evernight_test_evernight": {
         "avatar": "assets/art/evernight/avatar.png",
-        "portrait": "assets/art/evernight/shop-portrait.png",
-        "illust": "assets/art/evernight/illustration.png",
+        "portrait": "assets/art/evernight/portrait.png",
+        "illust": "assets/art/evernight/illust.png",
         "spine": {
           "front": {
             "skel": "assets/spine/evernight/evernight.skel",
@@ -100,6 +100,9 @@
           "chargeTime": 0.2
         }
       }
+    },
+    "skills": {
+      "skx_hsr_evernight_test_goodnight": "assets/art/evernight/skill.png"
     }
   },
   "data": ["data/token.json"],

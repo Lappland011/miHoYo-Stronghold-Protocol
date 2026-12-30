@@ -6,6 +6,8 @@ Long Night cannot attack or block. Contact costs its full maximum HP and deals t
 
 [ASSUMED] The zero-range summon hits its own tile for Arts damage.
 
+The avatar, portrait, illustration and skill icon follow the [shared HSR art standard](../../docs/PLUGIN-GUIDE.md#currency-protocol-character-art) and are built by `local-art/hsr-media-tools/build-art.py`.
+
 ## Chinese and English battle voices
 
 The plugin uses the [Chinese](https://honkai-star-rail.fandom.com/wiki/Evernight/Voice-Overs/Chinese) and [English](https://honkai-star-rail.fandom.com/wiki/Evernight/Voice-Overs) voice-over indexes. The lines chosen by the club are: Battle Begins: Weakness Break for selection, Treasure Opening 02 for deployment, Turn Begins 02 for battle start, Battle Begins: Danger Alert for first enemy contact, Assist Skill: Trailblaze Companions and Basic ATK 01 for random basic attacks, Enemy Target Found / Ultimate: Activate / Ultimate: Unleash for random skill casts, Talent 01 for settlement, and Downed 02 when defeated. The Assist Skill entry on the wiki points to the March 7th Assist Skill 01 audio file in both languages; the plugin uses that referenced file. These lines are adapted to this prototype's events rather than claiming to match their original HSR triggers.

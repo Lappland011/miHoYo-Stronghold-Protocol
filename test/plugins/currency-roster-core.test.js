@@ -26,6 +26,9 @@ import { createDataStore } from '../../public/js/data.js';
 import { composed } from '../helpers/currencyRoster.js';
 
 const roster = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/currency-roster-test/roster.json'), 'utf8'));
+const UNIMPLEMENTED = '[未实现]';
+// The shop shows roster placeholders under this name.
+const shown = (name) => name + UNIMPLEMENTED;
 
 test('HSR attack kind takes precedence over legacy deployment metadata', () => {
   assert.equal(deploymentForAttack('ranged', 'MELEE'), 'RANGED');
@@ -40,7 +43,7 @@ test('generated roster files match the source without rewriting them', () => {
       cwd: ROOT,
       encoding: 'utf8',
     }),
-    /Built 55 operators/,
+    /Built 35 operators/,
   );
 });
 
@@ -49,14 +52,15 @@ test('the design roster is the only visible shop roster in its test version', (t
   const gd = new GameData(data);
   const visible = gd.visibleChess.map((id) => gd.chess(id));
   const consoleOptions = testChessOptions(data.chess);
-  assert.equal(visible.length, 55);
-  assert.equal(consoleOptions.length, 110);
+  assert.equal(visible.length, 35);
+  assert.equal(consoleOptions.length, 70);
   const source = new DataSource(data);
   for (const rec of Object.values(data.chess).filter((c) => c.charId?.startsWith('char_x_currency_roster_test_'))) {
+    assert.ok(rec.name.endsWith(UNIMPLEMENTED), rec.name);
+    const name = rec.name.slice(0, -UNIMPLEMENTED.length);
     const def = source.getChess(rec.chessId);
     const profile = resolveProfile(def);
-    const groundOnly =
-      ['三月七·存护', '砂金', '刻律德菈'].includes(rec.name) || (def.attackKind === 'melee' && rec.name !== '翡翠');
+    const groundOnly = name === '刻律德菈' || (def.attackKind === 'melee' && name !== '翡翠');
     const tiles = new Map([
       ['10,4', 'melee'],
       ['10,5', 'ranged'],
@@ -70,15 +74,15 @@ test('the design roster is the only visible shop roster in its test version', (t
     );
     assert.equal(profile.canHitFly, def.attackKind === 'ranged', rec.name);
     assert.equal(profile.priority, def.attackKind === 'ranged' ? 'fly' : null, rec.name);
-    assert.equal(profile.maxTargets, rec.name === '雪衣' ? 2 : 1, rec.name);
-    assert.equal(profile.noAttack, rec.name === '爻光', rec.name);
+    assert.equal(profile.maxTargets, name === '雪衣' ? 2 : 1, rec.name);
+    assert.equal(profile.noAttack, false, rec.name);
     assert.equal(!!profile.noHeal, false, rec.name);
     assert.equal(profile.hitAllBlocked, false, rec.name);
-    if (rec.name === '三月七·存护' || rec.name === '砂金' || rec.name === '刻律德菈') {
+    if (name === '刻律德菈') {
       assert.equal(def.position, 'MELEE');
       assert.equal(profile.attack, 'ranged');
     }
-    if (rec.name === '翡翠') {
+    if (name === '翡翠') {
       assert.equal(def.position, 'RANGED');
       assert.equal(profile.attack, 'melee');
     }
@@ -94,16 +98,9 @@ test('the design roster is the only visible shop roster in its test version', (t
     3: '<释放技能时>所属的已激活盟约层数+1。',
   };
   const standalone = roster.characters.filter((c) => c.standalonePlugin);
-  assert.deepEqual(
-    standalone.map((c) => [c.id, c.standalonePlugin]),
-    [
-      ['003', 'hsr-imbibitor-lunae'],
-      ['027', 'hsr-feixiao'],
-      ['031', 'hsr-castorice'],
-      ['034', 'hsr-trailblazer'],
-      ['054', 'hsr-black-swan'],
-    ],
-  );
+  assert.equal(standalone.length, 25);
+  for (const { id, standalonePlugin } of standalone)
+    assert.ok(fs.existsSync(path.join(ROOT, 'plugins', standalonePlugin, 'plugin.json')), id);
   for (const character of roster.characters) {
     const operator = operators.find((entry) => entry.charId === `char_x_currency_roster_test_${character.id}`);
     if (character.standalonePlugin) {
@@ -112,7 +109,7 @@ test('the design roster is the only visible shop roster in its test version', (t
         assert.equal(data.chess[`chess_x_currency_roster_test_${character.id}_${suffix}`], undefined);
       continue;
     }
-    assert.equal(operator?.name, character.name);
+    assert.equal(operator?.name, shown(character.name));
     if (character.name === '星神阿哈') {
       assert.match(
         operator?.trait.desc,
@@ -160,18 +157,37 @@ test('the design roster is the only visible shop roster in its test version', (t
   assert.ok(visible.every((c) => c.charId.startsWith('char_x_currency_roster_test_')));
   assert.deepEqual(
     [1, 2, 3, 4, 5].map((cost) => visible.filter((c) => c.tier === cost).length),
-    [12, 13, 9, 12, 9],
+    [6, 7, 6, 9, 7],
   );
-  assert.equal(visible.find((c) => c.name === '灵砂').tier, 2);
+  assert.equal(visible.find((c) => c.name === shown('灵砂')).tier, 2);
+  const art = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/currency-roster-test/plugin.json'), 'utf8')).assets
+    .chars;
+  const models = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'plugins/currency-roster-test/plugin.lock.json'), 'utf8'),
+  ).spine;
   for (const c of visible) {
-    assert.equal(c.assets.avatar, 'char_140_whitew');
-    assert.equal(c.assets.spine, 'char_140_whitew');
+    // Star Rail pictures on cards and a standing or sticker model on the board. Effects stay borrowed.
+    assert.equal(c.assets.avatar, c.charId);
+    assert.equal(c.assets.portrait, c.charId);
+    for (const kind of ['avatar', 'portrait', 'illust'])
+      assert.equal(art[c.charId]?.[kind], `assets/art/${c.charId.slice(-3)}/${kind}.webp`);
+    assert.equal(c.assets.spine, c.charId);
+    assert.equal(c.fx.unit, 'char_140_whitew');
+    const skel = art[c.charId].spine.front.skel;
+    assert.deepEqual(models[skel].hits, { Attack: [0.6], Skill: [0.567] }, 'hit frames of the borrowed effects');
+    // AimRange keeps attacks from cutting the skill clip, which shows a second sticker or a held pose.
+    for (const name of ['Idle', 'AimRange', 'Start', 'Attack', 'Skill', 'Die'])
+      assert.ok(models[skel].animations[name] > 0, name);
+    assert.equal(models[skel].animations.Skill, 2.5);
   }
   for (const bond of roster.bonds) {
     const members = visible.filter((c) => c.bonds.some((id) => data.bonds[id].name === bond.name));
     assert.deepEqual(
       members.map((c) => c.name).sort(),
-      bond.members.filter((name) => !standalone.some((c) => c.name === name)).sort(),
+      bond.members
+        .filter((name) => !standalone.some((c) => c.name === name))
+        .map(shown)
+        .sort(),
     );
     const record = Object.values(data.bonds).find((entry) => entry.name === bond.name);
     assert.deepEqual(record.thresholds, bond.thresholds);
@@ -188,7 +204,7 @@ test('the design roster is the only visible shop roster in its test version', (t
 });
 
 test('High-Cloud Quintet carries nine casts, rewards only deployed members and shares DMG once', (t) => {
-  const set = composed(t, ['hsr-imbibitor-lunae'], true);
+  const set = composed(t, ['hsr-imbibitor-lunae', 'hsr-blade'], true);
   const id = 'bond_x_currency_protocol_high_cloud_quintet';
   const en = JSON.parse(contentSetFiles(set).get('i18n/en.json').body.toString('utf8')).files.bonds[id];
   assert.equal(en.name, 'High-Cloud Quintet');
@@ -205,8 +221,8 @@ test('High-Cloud Quintet carries nine casts, rewards only deployed members and s
   h.toPrep(1, { band: h.m.gd.bandIds()[0] });
   const ps = h.ps('p_0');
   const deploy = (suffix) => {
-    const chess =
-      suffix === '003' ? 'chess_x_hsr_imbibitor_lunae_one_a' : 'chess_x_currency_roster_test_' + suffix + '_a';
+    const own = { '003': 'hsr_imbibitor_lunae_one', '012': 'hsr_blade_one' }[suffix];
+    const chess = 'chess_x_' + (own ?? 'currency_roster_test_' + suffix) + '_a';
     give(h.m, ps, chess, 'board', legalTileFor(h.m, ps, chess));
   };
   const start = () => {
@@ -300,11 +316,11 @@ test('High-Cloud Quintet carries nine casts, rewards only deployed members and s
 
   deploy('012');
   deploy('003');
-  deploy('001');
+  deploy('010');
   assert.equal(ps.bonds[id].tier, 3);
   const second = start();
   const b = second.b;
-  const outside = b.allyUnits.find((u) => u.defId.endsWith('001_a'));
+  const outside = b.allyUnits.find((u) => u.defId.endsWith('010_a'));
   const team = b.allyUnits.filter((u) => u !== outside && u.kind === 'op');
   assert.equal(team.length, 5);
   const trigger = team.find((u) => u.defId.endsWith('049_a'));
@@ -328,17 +344,21 @@ test('High-Cloud Quintet carries nine casts, rewards only deployed members and s
   assert.equal(synergy[4].members.length, 5);
   assert.ok(synergy[4].members.every((m) => m.count === 1 && m.defId === team.find((u) => u.id === m.id).defId));
   const dragon = team.find((u) => u.defId.includes('imbibitor_lunae'));
+  // Both standalone skills need an enemy in range, so their extra casts wait.
+  const blade = team.find((u) => u.defId.includes('hsr_blade'));
   assert.deepEqual(
     casts.slice().sort(),
     team
-      .filter((u) => u !== dragon)
+      .filter((u) => u !== dragon && u !== blade)
       .map((u) => u.id)
       .sort(),
   );
-  second.spawn('enemy_1422_lrsldr', {
-    pos: [dragon.tileR - 1, dragon.tileC],
-    mods: { hpMul: 1000, speedMul: 0, atkMul: 0 },
-  });
+  // Blade reaches his own tile and the tiles ahead, but not the one beside him.
+  for (const pos of [
+    [dragon.tileR - 1, dragon.tileC],
+    [blade.tileR, blade.tileC],
+  ])
+    second.spawn('enemy_1422_lrsldr', { pos, mods: { hpMul: 1000, speedMul: 0, atkMul: 0 } });
   second.step();
   second.step();
   assert.deepEqual(casts.sort(), team.map((u) => u.id).sort());
@@ -376,13 +396,13 @@ test('Energy counts distinct board members and fills squad SP from a match snaps
     return tile.join(',');
   };
   ps.layers[energy] = 40;
-  deploy('041_a'); // Sunday
-  const duplicate = deploy('041_b');
+  deploy('046_a'); // Robin · Summeretto
+  const duplicate = deploy('046_b');
   give(h.m, ps, 'chess_x_currency_roster_test_020_a', 'hand');
   assert.equal(ps.bonds[energy].tier, 0);
   ps.board.delete(duplicate);
   const huohuo = deploy('014_a');
-  deploy('001_a'); // Kafka, outside Energy
+  deploy('002_a'); // Clara, outside Energy
   assert.equal(ps.bonds[energy].tier, 1);
   const input = ps.battleInput();
   const battle = makeBattle({ data: new DataSource(set.data), players: [input] });
@@ -437,9 +457,11 @@ test('an inactive roster bond does not gain a prep-end trait layer', (t) => {
   h.toPrep(1, { band: h.m.gd.bandIds()[0] });
   const character = roster.characters.find(
     (c) =>
-      c.template === 1 && c.bonds.some((name) => roster.bonds.find((bond) => bond.name === name).thresholds[0] > 1),
+      !c.standalonePlugin &&
+      c.template === 1 &&
+      c.bonds.some((name) => roster.bonds.find((bond) => bond.name === name).thresholds[0] > 1),
   );
-  const piece = Object.values(set.data.chess).find((c) => c.name === character.name && !c.isGolden);
+  const piece = Object.values(set.data.chess).find((c) => c.name === shown(character.name) && !c.isGolden);
   const bond = piece.bonds.find((id) => set.data.bonds[id].activeCount > 1);
   const ps = h.ps('p_0');
   assert.deepEqual(h.m.handle('p_0', { t: 'g.test', cmd: 'chess', args: { id: piece.chessId } }), { ok: true });
@@ -449,7 +471,7 @@ test('an inactive roster bond does not gain a prep-end trait layer', (t) => {
   assert.equal(ps.layers[bond] ?? 0, before);
 });
 
-test('English content keeps both original character names and the roster garden threshold', async (t) => {
+test('English content keeps the original character name and the roster garden threshold', async (t) => {
   const set = composed(t, ['hsr-hysilens'], true);
   const files = contentSetFiles(set);
   const store = createDataStore({ fetch: async () => ({ ok: false }), retryDelays: [] });
@@ -462,9 +484,8 @@ test('English content keeps both original character names and the roster garden 
   await store.setLocale('en');
   const options = testChessOptions(store.get('chess'), (name) => store.localeName(name), store.getRaw('chess'));
   const hysilens = options.filter((option) => option.sourceName === '海瑟音' && !option.isGolden);
-  assert.equal(hysilens.length, 2);
-  assert.ok(hysilens.every((option) => option.name === 'Hysilens'));
-  assert.equal(resolveTestChessId('海瑟音', options), '海瑟音', 'the two original-name matches are ambiguous');
+  assert.equal(hysilens.length, 1, 'the placeholder is gone');
+  assert.equal(hysilens[0].name, 'Hysilens');
   for (const option of hysilens) {
     assert.match(testChessOptionLabel(option), /海瑟音/);
     assert.equal(resolveTestChessId(testChessOptionLabel(option), options), option.id);
@@ -490,12 +511,13 @@ test('test console grants a plugin character and fires its gain template', (t) =
   t.after(() => h.m.dispose());
   h.toPrep(1, { band: h.m.gd.bandIds()[0] });
   const ps = h.ps('p_0');
-  const welt = Object.values(set.data.chess).find((c) => c.name === '瓦尔特' && !c.isGolden);
-  assert.ok(welt);
-  const before = Object.fromEntries(welt.bonds.map((id) => [id, ps.layers[id] ?? 0]));
-  assert.deepEqual(h.m.handle('p_0', { t: 'g.test', cmd: 'chess', args: { id: welt.chessId } }), { ok: true });
-  assert.ok(ps.allChess().some((piece) => piece.id === welt.chessId));
-  for (const id of welt.bonds) assert.equal(ps.layers[id], before[id] + 1);
+  const character = roster.characters.find((c) => !c.standalonePlugin && c.template === 2);
+  const granted = Object.values(set.data.chess).find((c) => c.name === shown(character.name) && !c.isGolden);
+  assert.ok(granted);
+  const before = Object.fromEntries(granted.bonds.map((id) => [id, ps.layers[id] ?? 0]));
+  assert.deepEqual(h.m.handle('p_0', { t: 'g.test', cmd: 'chess', args: { id: granted.chessId } }), { ok: true });
+  assert.ok(ps.allChess().some((piece) => piece.id === granted.chessId));
+  for (const id of granted.bonds) assert.equal(ps.layers[id], before[id] + 1);
   assert.deepEqual(h.logs.error, []);
 });
 
@@ -511,8 +533,11 @@ test('a template-one roster trait gains an active bond layer at the real prep de
   }).start();
   t.after(() => h.m.dispose());
   h.toPrep(1, { band: h.m.gd.bandIds()[0] });
-  const character = roster.characters.find((c) => c.template === 1);
-  const piece = Object.values(set.data.chess).find((c) => c.name === character.name && !c.isGolden);
+  // Galactic Voyager repeats prep-end traits, so its members gain more than one layer.
+  const character = roster.characters.find(
+    (c) => !c.standalonePlugin && c.template === 1 && !c.bonds.includes('星间旅人'),
+  );
+  const piece = Object.values(set.data.chess).find((c) => c.name === shown(character.name) && !c.isGolden);
   const bond = piece.bonds[0];
   const ps = h.ps('p_0');
   assert.deepEqual(h.m.handle('p_0', { t: 'g.test', cmd: 'chess', args: { id: piece.chessId } }), { ok: true });
@@ -526,11 +551,11 @@ test('a template-one roster trait gains an active bond layer at the real prep de
   assert.equal(ps.layers[bond], before + 1);
 });
 
-test('test console distinguishes same-name roster and individual plugin forms', (t) => {
+test('test console distinguishes the normal and elite forms of a plugin character', (t) => {
   const set = composed(t, ['hsr-evernight-test']);
   const options = testChessOptions(set.data.chess);
   const evernight = options.filter((option) => option.name === '长夜月');
-  assert.equal(evernight.length, 4);
+  assert.equal(evernight.length, 2);
   for (const option of evernight) assert.equal(resolveTestChessId(testChessOptionLabel(option), options), option.id);
   const h = makeMatch({
     data: set.data,
@@ -549,43 +574,39 @@ test('test console distinguishes same-name roster and individual plugin forms', 
   }
 });
 
-test('the five standalone plugins restore 60 shop operators with only the standalone normal and elite forms', (t) => {
-  const { data } = composed(t, [
-    'hsr-trailblazer',
-    'hsr-imbibitor-lunae',
-    'hsr-feixiao',
-    'hsr-castorice',
-    'hsr-black-swan',
-  ]);
+test('the standalone plugins restore 60 shop operators with one entry per roster character', (t) => {
+  const standalone = roster.characters.filter((c) => c.standalonePlugin);
+  const { data } = composed(
+    t,
+    standalone.map((c) => c.standalonePlugin),
+  );
   const gd = new GameData(data);
   const shop = gd.visibleChess.map((id) => gd.chess(id));
-  const options = testChessOptions(data.chess);
   assert.equal(shop.length, 60);
-  assert.equal(options.length, 120);
+  assert.equal(testChessOptions(data.chess).length, 120);
   assert.deepEqual(
     [1, 2, 3, 4, 5].map((cost) => shop.filter((c) => c.tier === cost).length),
     [13, 13, 12, 12, 10],
   );
-  for (const [name, base] of [
-    ['飞霄', 'chess_x_hsr_feixiao_one'],
-    ['遐蝶', 'chess_x_hsr_castorice_one'],
-    ['黑天鹅', 'chess_x_hsr_black_swan_one'],
-    ['开拓者', 'chess_x_hsr_trailblazer_one'],
-    ['丹恒·饮月', 'chess_x_hsr_imbibitor_lunae_one'],
-  ]) {
-    const matches = (c) => c.name.replace('•', '·') === name;
-    assert.deepEqual(
-      shop.filter(matches).map((c) => c.chessId),
-      [base + '_a'],
-    );
-    assert.deepEqual(
-      options
-        .filter((o) => matches(data.chess[o.id]))
-        .map((o) => o.id)
-        .sort(),
-      [base + '_a', base + '_b'],
-    );
+  for (const { name, standalonePlugin, cost } of standalone) {
+    const prefix = `char_x_${standalonePlugin.replaceAll('-', '_')}_`;
+    const own = shop.filter((c) => c.charId.startsWith(prefix));
+    assert.equal(own.length, 1, name);
+    assert.equal(own[0].tier, cost, name);
+    assert.ok(!shop.some((c) => c.name === shown(name)), name);
   }
+  // Complete bond membership of all 60, from the design roster to the composed shop.
+  const bondNames = (ids) => ids.map((id) => data.bonds[id].name).sort();
+  const membership = (chess) => bondNames(chess.bonds);
+  for (const { name, standalonePlugin, bonds } of roster.characters) {
+    const prefix = standalonePlugin && `char_x_${standalonePlugin.replaceAll('-', '_')}_`;
+    const own = shop.find((c) => (prefix ? c.charId.startsWith(prefix) : c.name === shown(name)));
+    assert.ok(own, name);
+    assert.deepEqual(membership(own), [...bonds].sort(), `${name} normal`);
+    assert.deepEqual(membership(data.chess[own.chessId.replace(/_a$/, '_b')]), [...bonds].sort(), `${name} elite`);
+  }
+  for (const { name, members } of roster.bonds)
+    assert.equal(shop.filter((c) => membership(c).includes(name)).length, members.length, name);
 });
 
 test('every compatible standalone character plugin has grantable normal and elite console choices', (t) => {
@@ -645,7 +666,7 @@ test('skill template grants only active bonds when the placeholder skill starts'
     await installOperatorTraits(DATA);
     setGameData(null);
   });
-  const jingyuan = Object.values(set.data.chess).find((c) => c.name === '景元' && !c.isGolden);
+  const jingyuan = Object.values(set.data.chess).find((c) => c.name === shown('景元') && !c.isGolden);
   const h = makeBattle({ data: new DataSource(set.data), units: [{ chessId: jingyuan.chessId, row: 10, col: 5 }] });
   h.step();
   const unit = h.b.allyUnits[0];
@@ -666,14 +687,14 @@ test('skill template grants only active bonds when the placeholder skill starts'
   assert.deepEqual(h.b.errors, []);
 });
 
-test('Heal bond composes the six roster members, standalone members and localized layer tooltip', async (t) => {
+test('Heal bond composes the roster members, standalone members and localized layer tooltip', async (t) => {
   const id = 'bond_x_currency_protocol_healing';
   const set = composed(t, ['hsr-hyacine', 'hsr-natasha'], true);
   const records = Object.values(set.data.chess);
   const members = records.filter(
     (c) => c.charId.startsWith('char_x_currency_roster_test_') && !c.isGolden && c.bonds.includes(id),
   );
-  assert.deepEqual(members.map((c) => c.charId.slice(-3)).sort(), ['014', '017', '023', '035', '036', '051']);
+  assert.deepEqual(members.map((c) => c.charId.slice(-3)).sort(), ['014', '023', '036', '051']);
   for (const prefix of ['char_x_hsr_hyacine', 'char_x_hsr_natasha']) {
     const standalone = records.filter((c) => c.charId.startsWith(prefix));
     assert.ok(standalone.length > 0);
@@ -997,14 +1018,14 @@ test('Break tooltip renders layer-specific bonuses in both original and English 
 test('Toughness follows a single deployed Break member in the composed roster', (t) => {
   const { data } = composed(t);
   const piece = (name, uid, col) => ({
-    chessId: Object.values(data.chess).find((c) => c.name === name && !c.isGolden).chessId,
+    chessId: Object.values(data.chess).find((c) => c.name === shown(name) && !c.isGolden).chessId,
     uid,
     row: 10,
     col,
   });
   const h = makeBattle({
     data: new DataSource(data),
-    units: [piece('景元', 1, 3), piece('流萤', 2, 5)],
+    units: [piece('景元', 1, 3), piece('大丽花', 2, 5)],
     autoFinish: false,
   });
   h.step();
@@ -1021,13 +1042,13 @@ test('Toughness follows a single deployed Break member in the composed roster', 
 
 test('Break roster: tier-specific Toughness, Super Break payouts and percentage recovery', (t) => {
   const { data } = composed(t);
-  const names = ['流萤', '雪衣', '乱破', '大丽花', '灵砂', '忘归人', '波提欧', '景元'];
+  const names = ['波提欧', '雪衣', '乱破', '大丽花', '灵砂', '忘归人', '波提欧', '景元'];
   const h = makeBattle({
     data: new DataSource(data),
     autoFinish: false,
     timeLimit: 60,
     units: names.map((name, i) => ({
-      chessId: Object.values(data.chess).find((c) => c.name === name && !c.isGolden).chessId,
+      chessId: Object.values(data.chess).find((c) => c.name === shown(name) && !c.isGolden).chessId,
       uid: i + 1,
       row: 10,
       col: i + 1,
@@ -1066,10 +1087,11 @@ test('Break roster: tier-specific Toughness, Super Break payouts and percentage 
     hit(h.unit(i + 1), enemy);
     near(before - enemy.toughness, amount);
   }
-  assert.equal(b.forceAttack(op, [enemy]), true);
-  near(enemy.toughness, 925);
   // Keep natural attacks out of the explicitly driven damage/recovery cases below.
   for (const ally of h.allies()) ally.atkCd = 999;
+  assert.equal(b.forceAttack(op, [enemy]), true);
+  h.runUntil(() => enemy.toughness < 935, 3); // a ranged attack lands after its flight
+  near(enemy.toughness, 925);
   hit(op, enemy, { isSkill: true });
   near(enemy.toughness, 925);
   expectExtras(op, []);
@@ -1210,7 +1232,6 @@ test('roster heals use the designed base, splash ratio and ally eligibility', (t
   for (const [id, ratio] of [
     ['014', 0.5],
     ['051', 1],
-    ['017', 0],
   ]) {
     const h = makeBattle({
       data,
@@ -1219,7 +1240,7 @@ test('roster heals use the designed base, splash ratio and ally eligibility', (t
         { uid: 1, chessId: 'chess_x_currency_roster_test_' + id + '_a', row: 10, col: 4 },
         { uid: 2, chessId: 'chess_x_currency_roster_test_002_a', row: 10, col: 5 },
         { uid: 3, chessId: 'chess_x_currency_roster_test_007_a', row: 10, col: 6 },
-        { uid: 4, chessId: 'chess_x_currency_roster_test_012_a', row: 9, col: 5 },
+        { uid: 4, chessId: 'chess_x_currency_roster_test_060_a', row: 9, col: 5 },
       ],
     });
     h.b.start();
@@ -1228,7 +1249,7 @@ test('roster heals use the designed base, splash ratio and ally eligibility', (t
     neighbor.hp = neighbor.maxHp / 2;
     immune.hp = immune.maxHp / 2;
     h.b.addBuff(immune, { key: 'test:noheal', flags: { noHeal: true }, duration: 2 });
-    const amount = id === '017' ? healer.maxHp * 0.1 : healer.s.atk * 0.5;
+    const amount = healer.s.atk * 0.5;
     h.step();
     assert.ok(Math.abs(main.hp - 1 - amount) < 1e-6, id);
     assert.ok(Math.abs(neighbor.hp - neighbor.maxHp / 2 - amount * ratio) < 1e-6, id);

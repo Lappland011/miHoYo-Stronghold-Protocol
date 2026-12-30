@@ -1,0 +1,145 @@
+{
+  "lock": 1,
+  "id": "hsr-sparxie",
+  "version": "1.0.0",
+  "generator": "tools/plugin.mjs pack",
+  "files": {
+    "README.md": {
+      "sha256": "17b1f01b61235afc4e6ebcc16a7f0b7994bb79eda25eb66baff8e2735a0067f8",
+      "bytes": 1984
+    },
+    "assets/art/sparxie/avatar.png": {
+      "sha256": "8ce951895d4406cbe0c6c25664b044e1f946c4233d9bf10eef8a7420249a0d0f",
+      "bytes": 125793
+    },
+    "assets/art/sparxie/illust.png": {
+      "sha256": "4ba43b6dc92f4279be3fa62ee2a207a1d111a323b044b442564a470f488f0864",
+      "bytes": 1473199
+    },
+    "assets/art/sparxie/portrait.png": {
+      "sha256": "b12f363f2b187f009d9413ce1ce857e12ae8cd0abb1076348aadb85d46717342",
+      "bytes": 428472
+    },
+    "assets/art/sparxie/skill.png": {
+      "sha256": "9e5a607f0f78f86dcdc5f46d9f2767d9eb05b6dceee2ddacd195f07274f9f7a8",
+      "bytes": 16335
+    },
+    "assets/spine/sparxie/sparxie.atlas": {
+      "sha256": "8198a2d28566531b3612316065ca57ae58718a5cea255a5e2c88e4bd084c1cd9",
+      "bytes": 3940
+    },
+    "assets/spine/sparxie/sparxie.png": {
+      "sha256": "bb26bd444ed835d5badda2c23f8ca756adbaf576b077f283e8ee33aff26f71c5",
+      "bytes": 693538
+    },
+    "assets/spine/sparxie/sparxie.skel": {
+      "sha256": "2a160600aa1c2eb75e1d9024708d0c20e59ac44a2409abf1524b8bb93298e4d5",
+      "bytes": 182313
+    },
+    "data/operator.json": {
+      "sha256": "8c029efb1dd29aca1624bd9674ef1bf521016e22fd6a347be393d0c692706d50",
+      "bytes": 1914
+    },
+    "data/trait.json": {
+      "sha256": "a88f5a4d03f67397eeaf483d5a85763a573c0bfe9a424d185408b5384c479596",
+      "bytes": 1316
+    },
+    "i18n/en.json": {
+      "sha256": "caad85ff692c8e70168a632199742cfdb7d63ec08ef836ff3cbfbc62859ccba2",
+      "bytes": 3030
+    },
+    "i18n/ja.json": {
+      "sha256": "daa718eacb93b52ba4cfd72b64e40457a23534ffdfc6e41b8eaa54e8a5a4f988",
+      "bytes": 3558
+    },
+    "i18n/ko.json": {
+      "sha256": "d1602f58327fad54813ed5816df9ff7050d086f431503a6be89dfdd036fdd020",
+      "bytes": 3642
+    },
+    "i18n/zh-TW.json": {
+      "sha256": "2cdc20791a5455b1b5750e0e235def27b9bacdc645261cc340a1dff9ddb1b896",
+      "bytes": 3075
+    },
+    "plugin.json": {
+      "sha256": "c21e797149f3cedf4446997fc46966bc6148914c6aa9cff282de6abf7ec7781d",
+      "bytes": 1517
+    },
+    "sim/index.js": {
+      "sha256": "404df2aef0e93465c14ef9de6f7c996c623715b73429628cb0899948cc2c52ef",
+      "bytes": 1154
+    }
+  },
+  "spine": {
+    "assets/spine/sparxie/sparxie.skel": {
+      "sha256": "2a160600aa1c2eb75e1d9024708d0c20e59ac44a2409abf1524b8bb93298e4d5",
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": "Skill_1_Begin",
+          "loop": "Skill_1_Loop",
+          "end": "Skill_1_End",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": "Skill_1_Begin",
+            "loop": "Skill_1_Loop",
+            "end": "Skill_1_End",
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "animations": {
+        "Idle": 3.867,
+        "Start": 0.55,
+        "Attack": 0.62,
+        "Skill_1_Begin": 0.36,
+        "Skill_1_Loop": 2,
+        "Skill_1_End": 0.4,
+        "Die": 0.8
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.28
+        ]
+      },
+      "bounds": {
+        "x": -320.784,
+        "y": -8.556,
+        "width": 510.314,
+        "height": 501.471
+      }
+    }
+  }
+}

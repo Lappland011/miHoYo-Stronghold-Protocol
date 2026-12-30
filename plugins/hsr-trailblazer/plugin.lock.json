@@ -1,24 +1,28 @@
 {
   "lock": 1,
   "id": "hsr-trailblazer",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "2bcbd108e9419d9b324acb6df61b51f17d4426b3fb120dcf6194132bc7762cdc",
-      "bytes": 2433
+      "sha256": "3f46ecad5dabd66cc362d0b14fd52d1d416ea71318cc2be6d247fed374091ad2",
+      "bytes": 2750
     },
     "assets/art/trailblazer/avatar.png": {
-      "sha256": "fe13f40cad9b3273ee0377d1c7c86c0ce0ed9506e5e3a7d2d9acf9d986cf8566",
-      "bytes": 116118
+      "sha256": "c2f8e096dfd3c0369d245487ef7bb4ba27cc95dfe2ab1d4afc9c642dbfeb84ef",
+      "bytes": 95969
     },
     "assets/art/trailblazer/illust.png": {
       "sha256": "9d753e7a2a3745605c9b7685760696e34f34d905ce300110a326955e2b3cd63d",
       "bytes": 1596465
     },
     "assets/art/trailblazer/portrait.png": {
-      "sha256": "570247d50ed5b5c928df0121521b13af46e618609dc0b901d69e3ac1ee42ad45",
-      "bytes": 545869
+      "sha256": "efb2638e27bfa5a11d2da712b40dfa0edd5bfad3172d7dfefcca933b36d6ebc0",
+      "bytes": 353559
+    },
+    "assets/art/trailblazer/skill.png": {
+      "sha256": "bd3c2b1da71b84b75e687739264d47f104d41c5b1a5ef2d4e777891404632e98",
+      "bytes": 16831
     },
     "assets/spine/trailblazer/trailblazer.atlas": {
       "sha256": "d6e3ab927ddd87ec80e35f3e82d04868f5fa64af92320bf5095fdc404341e122",
@@ -33,24 +37,24 @@
       "bytes": 143248
     },
     "data/operator.json": {
-      "sha256": "24e000658a8bfe7d89b2a9c70760541b935bd96a4cd813c0c76778756603b0b3",
-      "bytes": 1980
+      "sha256": "390342242dc36e2f16f7dd5e14d5ff23c00f5cd9e0bb04ac7c5a4e7760b65e25",
+      "bytes": 1968
     },
     "data/trait.json": {
       "sha256": "fb398f5cabe6aa53eb6778434e6e4179cd64f1c78f8c6c8d8031b945ae01f5e3",
       "bytes": 1282
     },
     "i18n/en.json": {
-      "sha256": "a3efe928ae0f1f4dc18d8dada9b3aaefe74618773d420097ae8d59e42d4f5f06",
-      "bytes": 3742
+      "sha256": "2a97fd7dc6836961483eca9c721491a977aef07954f84ae87a1cd2f10186e0be",
+      "bytes": 3730
     },
     "plugin.json": {
-      "sha256": "592d8f12cd22226afb3caf7b4f4d937309a288a9319de62a1688fcb6292e59ba",
-      "bytes": 1376
+      "sha256": "31f37cb3b2b621f025cc651cd965dd0b4f0782db6f090355ae7db5c69b5459a2",
+      "bytes": 1468
     },
     "sim/index.js": {
-      "sha256": "d677b54643ed20d29fdc195386c855c679840f529fecdd649573fced0168284b",
-      "bytes": 2553
+      "sha256": "51cc0ed61ccdb238ad2166f18567ff68d180d1cf20cc90d0314819e9784811f7",
+      "bytes": 2584
     }
   },
   "spine": {

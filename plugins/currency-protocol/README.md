@@ -78,7 +78,7 @@ The refund uses the SP spent at activation and a random percentage up to `10% + 
 
 Run `node tools/plugin.mjs check currency-protocol --json` when iterating on the plugin manifest and data. Runtime media is kept out of Git and distributed separately under the project's plugin-media policy.
 
-The combined `currency-protocol-0.1.20-assets.zip` contains 34 locked media files. It adds the Elation icon, Miracle card frame and coin to the 31 files in version 0.1.19.
+The combined `currency-protocol-0.1.21-assets.zip` contains 34 locked media files, the same media as version 0.1.20. That version added the Elation icon, Miracle card frame and coin to the 31 files in version 0.1.19.
 
 Run `npm run package:currency-protocol` (or `npm run package:plugin-assets -- currency-protocol`) to write the icons ZIP to `.cache/plugin-assets/`. Install a received ZIP with hash verification via `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <ZIP>`.
 

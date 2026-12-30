@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "currency-protocol",
-  "version": "0.1.20",
+  "version": "0.1.21",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "671496f6160ab34509932a0c930dc0300b6b44b68b1e278b552392628375a692",
-      "bytes": 11878
+      "sha256": "182e5187341e4ec6956ed59d3e64f9eec3dbb627460a209153944f1142239074",
+      "bytes": 11923
     },
     "assets/audio/silver-rail-approach.ogg": {
       "sha256": "c9275a7692afd5244c26a47d19e38ad62b700f31cb162ad09b0db8e039359ce7",
@@ -145,20 +145,20 @@
       "bytes": 59983
     },
     "i18n/en.json": {
-      "sha256": "e91e623a04242798d371eccdea7fb923eea4c238e5777b254355bf1463c99fc2",
-      "bytes": 20013
+      "sha256": "b292f3cea33693b477d4d195e00644418f3bba2161b24be0be05c7d66065277c",
+      "bytes": 20076
     },
     "i18n/ja.json": {
-      "sha256": "9cf81038f6069160fc5bd081f49cd4a525449a37b0b73507926efa14a33bffe4",
-      "bytes": 20977
+      "sha256": "46bc3fef812a143a40cebb3cf449b71881efd6e4522ece488c8950a975e0349a",
+      "bytes": 21037
     },
     "i18n/ko.json": {
-      "sha256": "c72d6361a4eda2a948b8a7a5dc9bea3768245eba0c3cdde5f8facf2e43593116",
-      "bytes": 20994
+      "sha256": "93591d71ae79717d0aefa29514b0a8565bff8bdc5c3a612fa1d16e40da855dd0",
+      "bytes": 21047
     },
     "i18n/zh-TW.json": {
-      "sha256": "d7ed61186b1d5a7694933aebe904f20bba6a02b134fbee14dce669f1e1251265",
-      "bytes": 17442
+      "sha256": "65c45503849796a1af7ad5e37d2c2dbadb1c2b87210e2055a53d12db1cc69718",
+      "bytes": 17499
     },
     "modules/bonds/area-attack/README.md": {
       "sha256": "3b406157bfac795c93531f7c665ddc09d7e7101b8a0a4c22821d4ec85ce98f09",
@@ -197,8 +197,8 @@
       "bytes": 1881
     },
     "modules/bonds/elation/bond.json": {
-      "sha256": "5a9f2578305057a5490d71a07c00bb606996659c705d63daf7645e3d8ae6d8b6",
-      "bytes": 1015
+      "sha256": "d62909305b64db4a71e72779e725b57b36c90cbc45628b9191061e82f4ab9881",
+      "bytes": 1072
     },
     "modules/bonds/energy/bond.json": {
       "sha256": "5ae085c6107b23f9d1735720f022b2ed8a675ad96b2ca32dc6db25e2f758043c",
@@ -309,7 +309,7 @@
       "bytes": 781
     },
     "plugin.json": {
-      "sha256": "47f6c1badcac9d113ae500c3b5883b405cf73bb2a16e392fab8515bd95d750a9",
+      "sha256": "3c2bdad4b9fb9148a4d20813d0265a64440bf9311b628dd1e311ff484e0825ca",
       "bytes": 4420
     }
   },

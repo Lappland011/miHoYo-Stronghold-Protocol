@@ -23,6 +23,19 @@ import { fillShowTags } from '../../public/js/ui/showTags.js';
 import { createDataStore } from '../../public/js/data.js';
 import { composed } from '../helpers/currencyRoster.js';
 
+// The shop shows roster placeholders under this name.
+const shown = (name) => `${name}[未实现]`;
+const roster = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/currency-roster-test/roster.json'), 'utf8'));
+// The chess ID of a roster character: its placeholder, or its own plugin once it has one ('012_a' is Blade's normal form).
+const rosterChess = (data, key) => {
+  const [id, suffix] = key.split('_');
+  const own = roster.characters.find((c) => c.id === id).standalonePlugin;
+  if (!own) return `chess_x_currency_roster_test_${key}`;
+  const prefix = `char_x_${own.replaceAll('-', '_')}_`;
+  return Object.values(data.chess).find((c) => c.charId.startsWith(prefix) && c.chessId.endsWith(`_${suffix}`)).chessId;
+};
+const HUNTER_PLUGINS = ['hsr-kafka', 'hsr-blade', 'hsr-silver-wolf-lv999', 'hsr-firefly'];
+
 test('Elation rolls at most one paid cover, protects the underlying shop and reserves special rolls for Aha', (t) => {
   const set = composed(t);
   const h = makeMatch({
@@ -87,7 +100,7 @@ test('Elation rolls at most one paid cover, protects the underlying shop and res
   assert.ok(buy().error);
   assert.equal(ps.funds, 4);
   hit = false;
-  const aha = ps.gd.visibleChess.find((cid) => ps.gd.chess(cid).name === '星神阿哈');
+  const aha = ps.gd.visibleChess.find((cid) => ps.gd.chess(cid).name === shown('星神阿哈'));
   assert.ok(aha);
   ps.shop.freeRefreshes = 0;
   ps.acquireChess(aha);
@@ -265,15 +278,15 @@ test('Elation Encore consumes each purchase using its own previous lineup', (t) 
   assert.equal(ps.elation.log[1].status, 'done');
 });
 
-test('Elation converts damage from live shared SP, ignores defenses and boosts but pays shields', (t) => {
+test('Elation converts damage at its own multiplier from live shared SP, ignores defenses and boosts but pays shields', (t) => {
   const { data } = composed(t);
   const id = 'bond_x_currency_protocol_elation';
   const h = makeBattle({
     data: new DataSource(data),
     autoFinish: false,
     bonds: { [id]: { active: true, tier: 2, layers: 30, count: 5 } },
-    units: ['火花', '花火', '景元'].map((name, i) => ({
-      chessId: Object.values(data.chess).find((c) => c.name === name && !c.isGolden).chessId,
+    units: ['星神阿哈', '砂金•戏浪', '景元'].map((name, i) => ({
+      chessId: Object.values(data.chess).find((c) => c.name === shown(name) && !c.isGolden).chessId,
       uid: i + 1,
       row: 10,
       col: i + 1,
@@ -294,7 +307,8 @@ test('Elation converts damage from live shared SP, ignores defenses and boosts b
   b.emit('hsr:ahaMoment', { ownerId: a.ownerId, duration: 14.3 });
   b.addBuff(other, { key: 'boost', mods: { dmgDealtMul: 3 } });
   b.addBuff(target, { key: 'barrier', shield: 100, mods: { defFlat: 5000, resFlat: 90, dmgTakenMul: 2 } });
-  const hit = (type) => b.dealDamage({ source: other, target, type, amount: 5, isAttack: true });
+  const atk = other.s.atk;
+  const hit = (type, scale = 1) => b.dealDamage({ source: other, target, type, amount: atk * scale, isAttack: true });
   assert.ok(Math.abs(hit('phys') - ((830 * 33) / 31 - 100)) < 1e-6);
   a.skill.gainSp(1, 'talent');
   assert.ok(Math.abs(hit('arts') - (830 * 333) / 311) < 1e-6);
@@ -302,7 +316,18 @@ test('Elation converts damage from live shared SP, ignores defenses and boosts b
   assert.equal(team.points, 5.5);
   team.points = 300;
   assert.equal(hit('arts'), 1660);
-  assert.equal(b.dealDamage({ source: other, target, type: 'arts', amount: 5, isSkill: true }), 1660);
+  assert.equal(b.dealDamage({ source: other, target, type: 'arts', amount: atk, isSkill: true }), 1660);
+  // 40% ATK becomes 40% of the Elation base, 250% ATK becomes 250%.
+  assert.ok(Math.abs(hit('phys', 0.4) - 664) < 1e-6);
+  assert.ok(Math.abs(hit('arts', 2.5) - 4150) < 1e-6);
+  // The instance's own scale counts (two 50% hits), a boost from a `hit` handler does not.
+  const half = { source: other, target, type: 'phys', amount: atk, mul: 0.5, isAttack: true };
+  assert.ok(Math.abs(b.dealDamage(half) - 830) < 1e-6);
+  b.on('hit', ({ dmg }) => {
+    if (dmg.tags.includes('test:boost')) dmg.amount *= 3;
+  });
+  const boosted = { source: other, target, type: 'phys', amount: atk, isAttack: true, tags: ['test:boost'] };
+  assert.ok(Math.abs(b.dealDamage(boosted) - 1660) < 1e-6);
   // These non-attack paths must retain normal damage calculations during Aha Instant.
   for (const extra of [{ isSkill: true, tags: ['skill', 'dot'] }, { isAttack: true, tags: ['periodic'] }, {}]) {
     const request = { source: other, target, type: 'arts', amount: 0.01, ...extra };
@@ -321,13 +346,13 @@ test('Elation converts damage from live shared SP, ignores defenses and boosts b
   b.time += 1.1;
   hit('phys');
   assert.equal(team.points, 0);
-  assert.equal(b.dealDamage({ source: other, target, type: 'arts', amount: 5, tags: ['elation'] }), 830);
+  assert.equal(b.dealDamage({ source: other, target, type: 'arts', amount: atk, tags: ['elation'] }), 830);
   assert.deepEqual(b.errors, []);
 });
 
 test('Elation battle miracles apply on deployment and normal enemy spawn', (t) => {
   const { data } = composed(t);
-  const chessId = Object.values(data.chess).find((c) => c.name === '三月七·存护' && !c.isGolden).chessId;
+  const chessId = Object.values(data.chess).find((c) => c.name === shown('克拉拉') && !c.isGolden).chessId;
   const run = (elation) => {
     const h = makeBattle({
       data: new DataSource(data),
@@ -373,7 +398,7 @@ test('AoE ATK spreads one debuff, keeps DoT clocks independent and pays fixed Tr
     autoFinish: false,
     bonds: { [id]: { active: true, tier: 3, count: 5, layers: 30 } },
     units: ['椒丘', '景元'].map((name, i) => ({
-      chessId: Object.values(data.chess).find((c) => c.name === name && !c.isGolden).chessId,
+      chessId: Object.values(data.chess).find((c) => c.name === shown(name) && !c.isGolden).chessId,
       uid: i + 1,
       row: 10,
       col: i + 1,
@@ -483,14 +508,14 @@ test('AoE ATK spreads one debuff, keeps DoT clocks independent and pays fixed Tr
   assert.equal(payouts.length, 4, 'a callback-bearing effect without a target-specific handler cannot spread');
 });
 
-test('Defender bond composes the six roster members and localized layer tooltip', async (t) => {
+test('Defender bond composes the roster members and localized layer tooltip', async (t) => {
   const id = 'bond_x_currency_protocol_guard';
   const set = composed(t, [], true);
   const records = Object.values(set.data.chess);
   const members = records.filter(
     (c) => c.charId.startsWith('char_x_currency_roster_test_') && !c.isGolden && c.bonds.includes(id),
   );
-  assert.deepEqual(members.map((c) => c.charId.slice(-3)).sort(), ['007', '022', '024', '037', '052', '060']);
+  assert.deepEqual(members.map((c) => c.charId.slice(-3)).sort(), ['007', '024', '037', '060']);
   assert.deepEqual(set.data.bonds[id].thresholds, [2, 3]);
   // Exercise the real lobby bond counter: distinct base characters on the board, not copies or bench pieces.
   const gd = new GameData(set.data, 'mode_multi_normal');
@@ -811,14 +836,14 @@ for (const [swapBond, effectId] of [
   });
 }
 
-test('Follow-Up counts seven members and localizes all three tiers', async (t) => {
+test('Follow-Up counts roster and standalone members and localizes all three tiers', async (t) => {
   const id = 'bond_x_currency_protocol_follow_up';
-  const set = composed(t, ['hsr-feixiao'], true);
+  const set = composed(t, ['hsr-feixiao', 'hsr-mydei'], true);
   const records = Object.values(set.data.chess);
   const members = records.filter(
     (c) => c.charId.startsWith('char_x_currency_roster_test_') && !c.isGolden && c.bonds.includes(id),
   );
-  assert.deepEqual(members.map((c) => c.charId.slice(-3)).sort(), ['004', '016', '022', '039', '043', '052']);
+  assert.deepEqual(members.map((c) => c.charId.slice(-3)).sort(), ['004', '016', '039']);
   assert.ok(records.some((c) => c.charId.startsWith('char_x_hsr_feixiao') && c.bonds.includes(id)));
   assert.deepEqual(set.data.bonds[id].thresholds, [2, 3, 5]);
   // Exercise the real lobby bond counter: distinct base characters on the board, not copies or bench pieces.
@@ -842,7 +867,9 @@ test('Follow-Up counts seven members and localizes all three tiers', async (t) =
     layers: 30,
   });
   assert.deepEqual(count([a.chessId, b.chessId, c.chessId]), { count: 3, active: true, tier: 2, layers: 30 });
-  assert.equal(count(members.slice(0, 5).map((c) => c.chessId)).tier, 3);
+  const all = records.filter((c) => !c.isGolden && c.bonds?.includes(id));
+  assert.equal(all.length, 5);
+  assert.equal(count(all.map((c) => c.chessId)).tier, 3);
   const files = contentSetFiles(set);
   const store = createDataStore({ fetch: async () => ({ ok: false }), retryDelays: [] });
   store.setContent({
@@ -1171,7 +1198,7 @@ test('Summon activates from distinct deployed members and only buffs declared su
 test('Summon counts distinct attackers per enemy, caps at 6 + floor(layers / 30) and excludes ship and train', (t) => {
   const { data } = composed(t);
   const id = 'bond_x_currency_protocol_summon';
-  const chessId = Object.values(data.chess).find((c) => c.name === '景元' && !c.isGolden).chessId;
+  const chessId = Object.values(data.chess).find((c) => c.name === shown('景元') && !c.isGolden).chessId;
   const units = Array.from({ length: 7 }, (_, i) => ({ uid: i + 1, chessId, row: 10, col: i + 1 }));
   const h = makeBattle({
     data: new DataSource(data),
@@ -1257,8 +1284,8 @@ test('Summon weakening spreads through AoE ATK and deduplicates overlapping atta
       bond_x_currency_protocol_area_attack: { active: true, tier: 2, count: 3, layers: 0 },
       bond_x_currency_protocol_summon: { active: true, tier: 2, count: 3, layers: 0 },
     },
-    units: ['椒丘', '景元', '瓦尔特'].map((name, i) => ({
-      chessId: Object.values(data.chess).find((c) => c.name === name && !c.isGolden).chessId,
+    units: ['椒丘', '景元', '忘归人'].map((name, i) => ({
+      chessId: Object.values(data.chess).find((c) => c.name === shown(name) && !c.isGolden).chessId,
       uid: i + 1,
       row: 10,
       col: i + 1,
@@ -1351,7 +1378,7 @@ test('Summon live cap is resolved once in all five locales', async (t) => {
 
 test('Dreamweave counts the five distinct board members through a match and localizes the live share', async (t) => {
   const id = 'bond_x_currency_protocol_dreamweave';
-  const set = composed(t, ['hsr-black-swan'], true);
+  const set = composed(t, ['hsr-black-swan', 'hsr-evernight-test', 'hsr-sparkle'], true);
   assert.equal(set.data.bonds[id].isCore, true);
   const { data } = set;
   const match = makeMatch({
@@ -1366,7 +1393,10 @@ test('Dreamweave counts the five distinct board members through a match and loca
   match.toPrep(1, { band: match.m.gd.bandIds()[0] });
   const ps = match.ps('p_0');
   const members = Object.values(data.chess).filter((c) => !c.isGolden && c.bonds?.includes(id));
-  assert.deepEqual(members.map((c) => c.name).sort(), ['长夜月', '黑天鹅', '花火', '大丽花', '黄泉'].sort());
+  assert.deepEqual(
+    members.map((c) => c.name).sort(),
+    ['长夜月', '黑天鹅', '花火', shown('大丽花'), shown('黄泉')].sort(),
+  );
   const deploy = (chessId) => {
     const tile = legalTileFor(match.m, ps, chessId);
     give(match.m, ps, chessId, 'board', tile);
@@ -1464,10 +1494,13 @@ test('Elation does not put new ordinary Miracles over frozen characters', (t) =>
 });
 
 test('Little Giants counts six roster characters, excludes duplicates and shows live bonuses', async (t) => {
-  const set = composed(t),
+  const set = composed(t, ['hsr-sparkle'], true),
     id = 'bond_x_currency_protocol_little_giants';
   const members = Object.values(set.data.chess).filter((c) => !c.isGolden && c.bonds?.includes(id));
-  assert.deepEqual(members.map((x) => x.name).sort(), ['克拉拉', '花火', '刻律德菈', '符玄', '藿藿', '缇宝'].sort());
+  assert.deepEqual(
+    members.map((x) => x.name).sort(),
+    ['花火', ...['克拉拉', '刻律德菈', '符玄', '藿藿', '缇宝'].map(shown)].sort(),
+  );
   const files = contentSetFiles(set);
   const store = createDataStore({ fetch: async () => ({ ok: false }), retryDelays: [] });
   store.setContent({
@@ -1514,7 +1547,7 @@ test('Little Giants counts six roster characters, excludes duplicates and shows 
   h.toPrep(1, { band: h.m.gd.bandIds()[0] });
   const ps = h.ps('p_0');
   const deploy = (id) => {
-    const chess = 'chess_x_currency_roster_test_' + id;
+    const chess = rosterChess(set.data, id);
     const tile = legalTileFor(h.m, ps, chess);
     give(h.m, ps, chess, 'board', tile);
     return tile.join(',');
@@ -1547,7 +1580,7 @@ test('Little Giants expands diagonally, overlaps once, respects stronger Shelter
       row,
       col,
       uid: i + 1,
-      chessId: 'chess_x_currency_roster_test_' + (['002', '038'][i] ?? '020') + '_a',
+      chessId: 'chess_x_currency_roster_test_' + (['002', '057'][i] ?? '020') + '_a',
     })),
   });
   h.b.recordEvents = true;
@@ -1693,7 +1726,7 @@ test('Thousand Stars Guild grants one refresh per character merge or promotion, 
   h.m.dispatch(ps, 'onMerge', { kind: 'item' });
   h.m.dispatch(ps, 'onLevelUp', { level: 2 });
   assert.equal(ps.shop.freeRefreshes, 0);
-  const outsider = add('001_a', 'board');
+  const outsider = add('010_a', 'board');
   assert.ok(ps.promote(outsider));
   assert.equal(ps.promote(outsider), false);
   assert.equal(ps.shop.freeRefreshes, 1);
@@ -1713,7 +1746,7 @@ test('Thousand Stars Guild checks post-recompute bond activation consistently fo
     const mergeId = 'chess_x_currency_roster_test_002_a';
     const need = ps.gd.mergeCount(mergeId);
     for (let i = 0; i < need - 1; i++) add('002_a');
-    while (ps.hand.includes(null)) add('001_a');
+    while (ps.hand.includes(null)) add('010_a');
     const pearl = ps.newPiece('chess', 'chess_x_currency_roster_test_060_a');
     assert.equal(ps.stow(pearl), 'temp');
     ps.recompute();
@@ -1732,7 +1765,7 @@ test('Thousand Stars Guild checks post-recompute bond activation consistently fo
     const pearlId = 'chess_x_currency_roster_test_060_a';
     const tile = legalTileFor(h.m, ps, pearlId);
     give(h.m, ps, pearlId, 'board', tile); // Guild #2 on board
-    while (ps.hand.includes(null)) add('001_a');
+    while (ps.hand.includes(null)) add('010_a');
     const extraCopies = ps.gd.mergeCount(pearlId) - 2;
     for (let i = 0; i < extraCopies; i++) assert.equal(ps.stow(ps.newPiece('chess', pearlId)), 'temp');
     ps.recompute();
@@ -1749,7 +1782,7 @@ test('Thousand Stars Guild checks post-recompute bond activation consistently fo
   {
     const { ps, h, add } = guildRoom(t);
     add('048_a', 'board');
-    const outsider = add('001_a', 'board');
+    const outsider = add('010_a', 'board');
     while (ps.hand.includes(null)) add('002_a');
     const pearl = ps.newPiece('chess', 'chess_x_currency_roster_test_060_a');
     assert.equal(ps.stow(pearl), 'temp');
@@ -1770,7 +1803,7 @@ test('Thousand Stars Guild checks post-recompute bond activation consistently fo
     const pearlId = 'chess_x_currency_roster_test_060_a';
     const tile = legalTileFor(h.m, ps, pearlId);
     give(h.m, ps, pearlId, 'board', tile);
-    const outsider = add('001_a', 'board');
+    const outsider = add('010_a', 'board');
     while (ps.hand.includes(null)) add('002_a');
     ps.recompute();
     assert.equal(ps.bonds[GUILD].active, true);
@@ -1786,7 +1819,7 @@ test('Thousand Stars Guild checks post-recompute bond activation consistently fo
 test('Thousand Stars Guild keeps each owner’s initial Elite bonus through defeat, withdrawal and redeployment', (t) => {
   const { set, ps, add } = guildRoom(t);
   add('048_b', 'board');
-  add('001_b', 'board');
+  add('010_b', 'board');
   add('060_a', 'board');
   const two = ps.battleInput();
   add('005_b');
@@ -1806,7 +1839,7 @@ test('Thousand Stars Guild keeps each owner’s initial Elite bonus through defe
     return {
       b,
       guild: find('048_b'),
-      other: find('001_b'),
+      other: find('010_b'),
       normal: find('060_a'),
       helper: b.getPlayer('helper').units[0],
     };
@@ -1839,7 +1872,7 @@ test('Thousand Stars Guild keeps each owner’s initial Elite bonus through defe
 test('Thousand Stars Guild counts an Elite command reserve once and buffs it only on entry', (t) => {
   const { set, ps, add } = guildRoom(t, 'band_breakaway');
   const marked = add('048_b', 'board');
-  const other = add('001_b', 'board');
+  const other = add('010_b', 'board');
   add('060_a', 'board');
   const bench = add('005_b');
   ps.commandMarks = [{ id: 1, tag: 'eff_band22', uid: marked.uid, round: ps.m.round }];
@@ -1872,7 +1905,7 @@ test('Thousand Stars Guild counts an Elite command reserve once and buffs it onl
 });
 
 function hunterRoom(t, mode = 'solo', clientCombat = false) {
-  const { data, rules } = composed(t);
+  const { data, rules } = composed(t, HUNTER_PLUGINS);
   setGameData(data);
   t.after(() => setGameData(null));
   const h = makeMatch({
@@ -1891,20 +1924,20 @@ function hunterRoom(t, mode = 'solo', clientCombat = false) {
   h.toPrep(1, { band: m.gd.bandIds()[0] });
   const ps = h.ps('p_0');
   const deploy = (id) => {
-    const chess = 'chess_x_currency_roster_test_' + id;
+    const chess = rosterChess(data, id);
     return give(m, ps, chess, 'board', legalTileFor(m, ps, chess));
   };
   const tickets = () => [...ps.hand, ...ps.temp].filter((p) => isHunterTicket(p?.id));
   const equip = (item, target) => m.handle(ps.playerId, { t: 'g.equip', itemUid: item.uid, targetUid: target.uid });
   const pick = (choice, idx) => m.handle(ps.playerId, { t: 'g.choice', choiceId: choice.id, idx });
-  return { m, ps, h, deploy, tickets, equip, pick };
+  return { m, ps, h, data, deploy, tickets, equip, pick };
 }
 
 test('Stellaron Hunters count distinct deployed members and grant consumables only at prep start', (t) => {
-  const { m, ps, deploy, tickets, equip, pick } = hunterRoom(t);
+  const { m, ps, data, deploy, tickets, equip, pick } = hunterRoom(t);
   const carrier = deploy('012_a');
   deploy('012_b');
-  give(m, ps, 'chess_x_currency_roster_test_001_a');
+  give(m, ps, rosterChess(data, '001_a'));
   m.enterPrep();
   assert.equal(ps.bonds[HUNTERS].count, 1);
   assert.equal(tickets().length, 0);
@@ -2125,10 +2158,13 @@ test('Stellaron Hunters in client combat pay only the ticket owner after a joint
 });
 
 test('Stellaron Hunters show the five design members, ticket descriptions and special rewards in each locale', async (t) => {
-  const set = composed(t, [], true);
+  const set = composed(t, HUNTER_PLUGINS, true);
   const { bonds, items, effects, chess } = set.data;
   const members = Object.values(chess).filter((c) => c.visible && !c.isGolden && c.bonds.includes(HUNTERS));
-  assert.deepEqual(new Set(members.map((c) => c.name)), new Set(['流萤', '银狼LV.999', '千冶•刃', '刃', '卡芙卡']));
+  assert.deepEqual(
+    new Set(members.map((c) => c.name)),
+    new Set(['流萤', '银狼LV.999', shown('千冶•刃'), '刃', '卡芙卡']),
+  );
   assert.ok(!bonds.bond_x_currency_roster_test_stellaron_hunters);
   const files = contentSetFiles(set);
   const store = createDataStore({ fetch: async () => ({ ok: false }), retryDelays: [] });
@@ -2161,10 +2197,10 @@ test('Stellaron Hunters show the five design members, ticket descriptions and sp
 });
 
 test('Girls Band only activates at one and four and raises lower active layers in the battle copy', (t) => {
-  const set = composed(t),
+  const set = composed(t, ['hsr-sparxie']),
     id = 'bond_x_currency_protocol_girls_band';
   const members = Object.values(set.data.chess).filter((c) => !c.isGolden && c.bonds?.includes(id));
-  assert.deepEqual(members.map((c) => c.name).sort(), ['火花', '知更鸟', '乱破', '希露瓦'].sort());
+  assert.deepEqual(members.map((c) => c.name).sort(), ['火花', ...['知更鸟', '乱破', '希露瓦'].map(shown)].sort());
   for (const lang of ['en', 'ja', 'ko', 'zh-TW']) {
     const card = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'plugins/currency-protocol/i18n/' + lang + '.json'), 'utf8'),
@@ -2186,7 +2222,7 @@ test('Girls Band only activates at one and four and raises lower active layers i
   h.toPrep(1, { band: h.m.gd.bandIds()[0] });
   const ps = h.ps('p_0');
   const deploy = (id) => {
-    const chess = 'chess_x_currency_roster_test_' + id;
+    const chess = rosterChess(set.data, id);
     const tile = legalTileFor(h.m, ps, chess);
     give(h.m, ps, chess, 'board', tile);
     return tile.join(',');
@@ -2225,7 +2261,7 @@ test('Girls Band only activates at one and four and raises lower active layers i
   assert.equal(ps.layers[id], 30);
 });
 test('Girls Band solo grants two layers once at prep start and uses match RNG for ties', (t) => {
-  const set = composed(t),
+  const set = composed(t, ['hsr-sparxie']),
     id = 'bond_x_currency_protocol_girls_band';
   const h = makeMatch({
     data: set.data,
@@ -2239,7 +2275,7 @@ test('Girls Band solo grants two layers once at prep start and uses match RNG fo
   h.toPrep(1, { band: h.m.gd.bandIds()[0] });
   const ps = h.ps('p_0');
   const deploy = (id) => {
-    const chess = 'chess_x_currency_roster_test_' + id;
+    const chess = rosterChess(set.data, id);
     const tile = legalTileFor(h.m, ps, chess);
     give(h.m, ps, chess, 'board', tile);
     return tile.join(',');
@@ -2278,14 +2314,14 @@ test('Girls Band solo grants two layers once at prep start and uses match RNG fo
 });
 
 test('Galactic Voyager grants active bonds once and repeats eligible prep-end traits across factions', (t) => {
-  const set = composed(t, [], true);
+  const set = composed(t, ['hsr-aventurine', 'hsr-natasha'], true);
   const id = 'bond_x_currency_protocol_stellar_travelers';
   const br = 'bond_x_currency_protocol_break';
   const guard = 'bond_x_currency_protocol_guard';
   const members = Object.values(set.data.chess).filter((c) => !c.isGolden && c.bonds?.includes(id));
   assert.deepEqual(
     members.map((c) => c.name).sort(),
-    ['忘归人', '波提欧', '娜塔莎', '大黑塔', '罗刹', '砂金', '克拉拉'].sort(),
+    ['娜塔莎', '砂金', ...['忘归人', '波提欧', '大黑塔', '罗刹', '克拉拉'].map(shown)].sort(),
   );
   const files = contentSetFiles(set);
   for (const lang of ['en', 'ja', 'ko', 'zh-TW']) {
@@ -2305,7 +2341,7 @@ test('Galactic Voyager grants active bonds once and repeats eligible prep-end tr
   h.toPrep(1, { band: h.m.gd.bandIds()[0] });
   const ps = h.ps('p_0');
   const deploy = (suffix) => {
-    const chess = 'chess_x_currency_roster_test_' + suffix;
+    const chess = rosterChess(set.data, suffix);
     const tile = legalTileFor(h.m, ps, chess);
     give(h.m, ps, chess, 'board', tile);
     return tile.join(',');
@@ -2322,7 +2358,7 @@ test('Galactic Voyager grants active bonds once and repeats eligible prep-end tr
   deploy('028_a'); // Rappa has a prep-end trait, but is not a Voyager.
   assert.equal(ps.bonds[id].tier, 1);
   assert.deepEqual(gains(), [2, 3, 0]);
-  const tile = deploy('022_a'); // Aventurine
+  const tile = deploy('002_a'); // Clara
   assert.equal(ps.bonds[id].tier, 2);
   assert.deepEqual(gains(), [4, 4, 0]);
   ps.layers[br] = 998;
@@ -2331,7 +2367,7 @@ test('Galactic Voyager grants active bonds once and repeats eligible prep-end tr
   ps.board.delete(tile);
   ps.recompute();
   assert.deepEqual(gains(), [2, 0, 0]);
-  deploy('022_a');
+  deploy('002_a');
   ps.layers[br] = 998;
   ps.recompute();
   const expected = Object.fromEntries(
@@ -2349,7 +2385,7 @@ test('Galactic Voyager grants active bonds once and repeats eligible prep-end tr
   assert.deepEqual(
     cue.uids.sort(),
     [...ps.board.values()]
-      .filter((p) => ['022_a', '028_a'].some((s) => p.id.endsWith(s)))
+      .filter((p) => ['002_a', '028_a'].some((s) => p.id === rosterChess(set.data, s)))
       .map((p) => p.uid)
       .sort(),
   );
@@ -2359,7 +2395,7 @@ test('Galactic Voyager grants active bonds once and repeats eligible prep-end tr
 const PHANTASMOON = 'bond_x_currency_protocol_phantasmoon_games';
 
 function phantasmoonRoom(t, script) {
-  const set = composed(t, [], true);
+  const set = composed(t, ['hsr-sunday'], true);
   const h = makeMatch({
     data: set.data,
     rules: set.rules,
@@ -2372,7 +2408,7 @@ function phantasmoonRoom(t, script) {
   h.toPrep(1, { band: h.m.gd.bandIds()[0] });
   const ps = h.ps('p_0');
   const add = (suffix, where = 'hand') => {
-    const id = 'chess_x_currency_roster_test_' + suffix;
+    const id = rosterChess(set.data, suffix);
     return give(h.m, ps, id, where, where === 'board' ? legalTileFor(h.m, ps, id) : null);
   };
   return { set, h, ps, add };
@@ -2392,8 +2428,9 @@ test('Phantasmoon Games counts distinct characters on board and Bench for activa
     assert.equal(richTextPlain(fillShowTags(desc, [])), desc);
   }
   const state = () => ps.bonds[PHANTASMOON];
-  add('041_a');
-  add('041_b', 'board');
+  // Sunday adds layers at prep start, so he only stands on the temporary Bench here.
+  add('045_a');
+  add('045_b', 'board');
   assert.equal(state().count, 1);
   assert.equal(state().active, false);
   add('060_a');
@@ -2431,9 +2468,9 @@ test('Phantasmoon Games counts distinct characters on board and Bench for activa
   ps.recompute();
   assert.equal(state().layers, 10);
   add('019_a');
-  for (const slot of ps.hand) if (!slot) add('041_a');
-  const ashveil = ps.newPiece('chess', 'chess_x_currency_roster_test_045_a');
-  assert.equal(ps.stow(ashveil), 'temp');
+  for (const slot of ps.hand) if (!slot) add('045_a');
+  const sunday = ps.newPiece('chess', rosterChess(set.data, '041_a'));
+  assert.equal(ps.stow(sunday), 'temp');
   ps.bondCountBonus[PHANTASMOON] = 1;
   ps.recompute();
   assert.equal(state().count, 5, 'four actual members plus one virtual member; temporary Bench excluded');

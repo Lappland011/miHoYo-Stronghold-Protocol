@@ -44,9 +44,11 @@ for (const bond of source.bonds) {
     [...bond.members].sort(),
     bond.name,
   );
-  assert.deepEqual(
-    new Set(bond.members.map((name) => source.characters.find((c) => c.name === name).template)),
-    new Set([1, 2, 3]),
+  // Two members (反击, which is being retired) cannot cover all three templates.
+  assert.equal(
+    new Set(bond.members.map((name) => source.characters.find((c) => c.name === name).template)).size,
+    Math.min(3, bond.members.length),
+    bond.name,
   );
   for (const cost of [1, 2, 3, 4, 5]) {
     const pair = source.characters.filter((c) => c.cost === cost && c.bonds.includes(bond.name));
@@ -80,7 +82,7 @@ const write = (name, doc) => {
 // Keep the full workbook above for membership checks. Standalone kits own both
 // forms and must never receive a second shop entry or a placeholder reward.
 const templates = source.characters.filter((c) => !c.standalonePlugin);
-assert.equal(templates.length, 55);
+assert.equal(templates.length, 35);
 const operators = templates.map((c) => {
   const id = c.id;
   const position = positions[c.profession.split('+')[0]];
@@ -119,10 +121,12 @@ const operators = templates.map((c) => {
           [1, 0],
           [-1, 0],
         ];
+  const charId = `char_x_currency_roster_test_${id}`;
   return {
     op: 1,
-    charId: `char_x_currency_roster_test_${id}`,
-    name: c.name,
+    charId,
+    // Shown in game, so nobody mistakes the shared test kit for the real character.
+    name: `${c.name}[未实现]`,
     position,
     rarity: Math.min(6, c.cost + 1),
     as: 'chess',
@@ -165,10 +169,21 @@ const operators = templates.map((c) => {
         skill: { kind: 'instant', spCost: 20, initSp: 0, trigger: 'SP_FULL', on: { start: [] } },
       },
     },
-    art: { ref: 'char_140_whitew' },
+    // Pictures, the sticker board model and its sounds come from this plugin's own assets entries.
+    // The voice bank and the attack effects are still borrowed.
+    art: {
+      ref: 'char_140_whitew',
+      assets: { avatar: charId, avatarGolden: charId, portrait: charId, portraitGolden: charId, spine: charId },
+    },
+    fx: { unit: 'char_140_whitew' },
   };
 });
 write('operator.json', operators);
+const manifest = JSON.parse(readFileSync(path.join(plugin, 'plugin.json'), 'utf8'));
+assert.deepEqual(
+  Object.keys(manifest.assets.chars),
+  operators.map((op) => op.charId),
+);
 
 const chess = JSON.parse(readFileSync(path.join(root, 'data/versions/act3autochess-v3_1/chess.json'), 'utf8'));
 const hide = Object.entries(chess)

@@ -8,7 +8,7 @@ In a solo room, deploy the tier-3 Guard facing a lane. Both forms block three en
 Basic hits deal 50% ATK with full splash within 0.5 tiles. The instant wave costs 15 SP
 (5 initial, natural recovery, 5s cooldown) and hits every ground enemy in the next three
 tiles for 100% ATK, pushing each 3 tiles along the facing. Walls and displacement immunity still apply.
-A train impact in attack range adds 50% ATK as Elation damage and one tile of knockback.
+A train impact in attack range adds 50% Elation DMG (50% of the Elation base, also without an active bond) and one tile of knockback.
 Every departure or Aha Instant adds one layer per active personal bond (two for elite), capped at ten per bond per battle (twenty for elite).
 
 ## Prototype choices
@@ -29,8 +29,9 @@ then run `node tools/plugin.mjs pack hsr-trailblazer` and
 `npm run package:plugin-assets -- hsr-trailblazer`.
 Install the matching ZIP with `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>`.
 The rig uses the 3.8 JSON export and original texture. [ASSUMED] The Attack hit is at 0.28s.
-The supplied Caelus (Elation) WebP provides the face crop, shop portrait and room illustration.
-Run `node local-art/rail-cards/build-media.mjs <webp-directory>` before packing to rebuild the cards
-for both Rail plugins from the four supplied files. The archive does not include voice banks.
+The avatar, portrait, illustration and skill icon follow the [shared HSR art standard](../../docs/PLUGIN-GUIDE.md#currency-protocol-character-art) and are built by `local-art/hsr-media-tools/build-art.py`.
+Two pictures differ. `hsr_splash_art` has no Elation Trailblazer, so `illust.png` stays the crop of the supplied Caelus (Elation)
+WebP (`node local-art/rail-cards/build-media.mjs <webp-directory>`, before the art script). The thumbnail shows Stelle, so the avatar
+is the head of the Caelus picture in `hsr_avatar`. The archive does not include voice banks.
 
 Run `node --test test/plugins/trailblazer.test.js` for the media-free combat and sandbox checks.

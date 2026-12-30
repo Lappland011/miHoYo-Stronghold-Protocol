@@ -24,8 +24,8 @@
         "talents": [
           {
             "name": "Train Impact",
-            "desc": "When a train hits an enemy in attack range, deal 50% Elation damage and push it back one tile.",
-            "descRaw": "When a train hits an enemy in attack range, deal 50% Elation damage and push it back one tile."
+            "desc": "When a train hits an enemy in attack range, deal 50% Elation DMG and push it back one tile.",
+            "descRaw": "When a train hits an enemy in attack range, deal 50% Elation DMG and push it back one tile."
           }
         ]
       },
@@ -50,8 +50,8 @@
         "talents": [
           {
             "name": "Train Impact",
-            "desc": "When a train hits an enemy in attack range, deal 50% Elation damage and push it back one tile.",
-            "descRaw": "When a train hits an enemy in attack range, deal 50% Elation damage and push it back one tile."
+            "desc": "When a train hits an enemy in attack range, deal 50% Elation DMG and push it back one tile.",
+            "descRaw": "When a train hits an enemy in attack range, deal 50% Elation DMG and push it back one tile."
           }
         ]
       }

@@ -5,7 +5,7 @@
     "zh": "货币协议",
     "en": "Currency Protocol"
   },
-  "version": "0.1.20",
+  "version": "0.1.21",
   "app": ">=0.4.0 <0.5.0",
   "api": 3,
   "class": "content",
@@ -84,6 +84,7 @@
     "modules/bonds/counter/bond.json",
     "modules/bonds/phantasmoon-games/bond.json",
     "modules/bonds/thousand-stars-guild/bond.json",
+    "modules/bonds/stellaron-hunters/bond.json",
     "modules/bonds/energy/bond.json",
     "modules/bonds/elation/bond.json",
     "modules/bonds/high-cloud-quintet/bond.json",
@@ -92,7 +93,6 @@
     "modules/bonds/break/bond.json",
     "modules/bonds/healing/bond.json",
     "modules/bonds/summon/bond.json",
-    "modules/bonds/stellaron-hunters/bond.json",
     "modules/bonds/stellaron-hunters/bounties.json",
     "modules/bonds/roster-bonds.json"
   ],
