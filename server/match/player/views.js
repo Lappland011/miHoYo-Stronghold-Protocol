@@ -158,6 +158,12 @@ export class PlayerViews {
     const bossMate = typeof this.m.bossMateView === 'function' ? this.m.bossMateView(this) : null;
     return {
       t: 'm.private',
+      ...(this.trialHistory
+        ? {
+            trialHistory: this.trialHistory.map((x) => ({ ...x })),
+            trialRows: this.trialRows?.map((row) => ({ ...row })) ?? [],
+          }
+        : {}),
       playerId: this.playerId,
       ...(Number.isInteger(this.aiTakeoverRound) ? { aiTakeoverRound: this.aiTakeoverRound } : {}),
       seat: this.seat,
