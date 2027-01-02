@@ -131,7 +131,10 @@ test('simulated win settles once and records actual income and permanent gains i
     assert.equal(ps.layers[id], 20 + 1 + 5);
     // Layer details include the manual seed. Trial history counts only earned gains.
     assert.equal(ps.layerSources[id].test, 20);
-    assert.equal(Object.values(ps.layerSources[id]).reduce((sum, n) => sum + n, 0), ps.layers[id]);
+    assert.equal(
+      Object.values(ps.layerSources[id]).reduce((sum, n) => sum + n, 0),
+      ps.layers[id],
+    );
     const first = ps.privateView().trialHistory.at(-1);
     assert.equal(first.refreshes, 1);
     assert.equal(first.income, prior.income + 3);
