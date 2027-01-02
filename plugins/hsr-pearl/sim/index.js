@@ -22,8 +22,9 @@ export default function setup(sp) {
       );
       battle.on(
         'spLoss',
-        ({ unit: ally, amount }) => {
-          if (own(ally)) gain(amount);
+        // The SP a cast spends is counted at `skillStart`.
+        ({ unit: ally, amount, reason }) => {
+          if (reason !== 'cast' && own(ally)) gain(amount);
         },
         opts,
       );

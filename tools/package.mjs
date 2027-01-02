@@ -169,15 +169,20 @@ export const PLAYER_DOC_DIRS = ['docs/examples/ui-theme-demo/'];
 export const AUTHOR_TEST_FILES = ['test/helpers/battleHarness.js', 'test/fixtures/operator-kits-data.json'];
 const MARCH7_FILES = [
   MARCH7_LOCK,
-  ...['README.md', 'plugin.json', 'data/operator.json'].map((file) => `plugins/hsr-march-test/${file}`),
+  ...['README.md', 'plugin.json', 'data/operator.json', 'i18n/en.json'].map((file) => `plugins/hsr-march-test/${file}`),
 ];
 const ANAXA_FILES = ['i18n/en.json', 'README.md', 'plugin.json', 'plugin.lock.json', 'data/operator.json'].map(
   (file) => `plugins/hsr-anaxa-test/${file}`,
 );
-const EVERNIGHT_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'data/operator.json', 'data/token.json'].map(
-  (file) => `plugins/hsr-evernight-test/${file}`,
-);
-const WELT_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'operators/hsr_welt.json'].map(
+const EVERNIGHT_FILES = [
+  'README.md',
+  'plugin.json',
+  'plugin.lock.json',
+  'data/operator.json',
+  'data/token.json',
+  'i18n/en.json',
+].map((file) => `plugins/hsr-evernight-test/${file}`);
+const WELT_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'operators/hsr_welt.json', 'i18n/en.json'].map(
   (file) => `plugins/hsr-welt/${file}`,
 );
 const HYSILENS_FILES = [
@@ -255,6 +260,19 @@ const SUNDAY_FILES = [
   'sim/index.js',
   'i18n/en.json',
 ].map((file) => `plugins/hsr-sunday/${file}`);
+const HSR_META_SCRIPTS = new Set([
+  'hsr-topaz',
+  'hsr-fugue',
+  'hsr-cerydra',
+  'hsr-pearl',
+  'hsr-aventurine',
+  'hsr-yao-guang',
+  'hsr-silver-wolf-lv999',
+  'hsr-lingsha',
+  'hsr-yunli',
+  'hsr-summeretto-robin',
+  'hsr-robin',
+]);
 const HSR_NEW_CHARACTER_FILES = [
   'hsr-black-swan',
   'hsr-feixiao',
@@ -274,6 +292,13 @@ const HSR_NEW_CHARACTER_FILES = [
   'hsr-aventurine',
   'hsr-yao-guang',
   'hsr-silver-wolf-lv999',
+  'hsr-lingsha',
+  'hsr-yunli',
+  'hsr-evanescia',
+  'hsr-the-herta',
+  'hsr-summeretto-robin',
+  'hsr-bailu',
+  'hsr-robin',
 ].flatMap((id) =>
   [
     'README.md',
@@ -282,19 +307,15 @@ const HSR_NEW_CHARACTER_FILES = [
     'data/operator.json',
     'data/trait.json',
     'sim/index.js',
+    // Some of these characters are translated into English only; a language without a file adds nothing.
     'i18n/en.json',
-    ...(['hsr-castorice', 'hsr-topaz', 'hsr-jing-yuan'].includes(id) ? ['data/token.json'] : []),
-    ...([
-      'hsr-topaz',
-      'hsr-fugue',
-      'hsr-cerydra',
-      'hsr-pearl',
-      'hsr-aventurine',
-      'hsr-yao-guang',
-      'hsr-silver-wolf-lv999',
-    ].includes(id)
-      ? ['meta/index.js']
+    'i18n/ja.json',
+    'i18n/ko.json',
+    'i18n/zh-TW.json',
+    ...(['hsr-castorice', 'hsr-topaz', 'hsr-jing-yuan', 'hsr-lingsha', 'hsr-summeretto-robin'].includes(id)
+      ? ['data/token.json']
       : []),
+    ...(HSR_META_SCRIPTS.has(id) ? ['meta/index.js'] : []),
   ].map((file) => `plugins/${id}/${file}`),
 );
 const HSR_SUPPORT_FILES = ['hsr-cipher', 'hsr-hyacine'].flatMap((id) =>
@@ -303,6 +324,7 @@ const HSR_SUPPORT_FILES = ['hsr-cipher', 'hsr-hyacine'].flatMap((id) =>
     'plugin.json',
     'plugin.lock.json',
     'data/operator.json',
+    'data/trait.json',
     'i18n/en.json',
     'voice-catalog.json',
     ...(id === 'hsr-hyacine' ? ['data/token.json'] : []),

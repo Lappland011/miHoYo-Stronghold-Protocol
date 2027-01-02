@@ -10,6 +10,19 @@ import { build, isRefused, plan, selectTracked, stageProblems } from '../tools/p
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const ENV = { ...process.env, SP_PACKAGE_SCAN_USER: '0' };
+const HSR_META_SCRIPTS = new Set([
+  'hsr-topaz',
+  'hsr-fugue',
+  'hsr-cerydra',
+  'hsr-pearl',
+  'hsr-aventurine',
+  'hsr-yao-guang',
+  'hsr-silver-wolf-lv999',
+  'hsr-lingsha',
+  'hsr-yunli',
+  'hsr-summeretto-robin',
+  'hsr-robin',
+]);
 const REQUIRED = [
   'tools/plugin.mjs',
   'test/helpers/battleHarness.js',
@@ -142,6 +155,13 @@ const REQUIRED = [
     'hsr-aventurine',
     'hsr-yao-guang',
     'hsr-silver-wolf-lv999',
+    'hsr-lingsha',
+    'hsr-yunli',
+    'hsr-evanescia',
+    'hsr-the-herta',
+    'hsr-summeretto-robin',
+    'hsr-bailu',
+    'hsr-robin',
   ].flatMap((id) =>
     [
       'README.md',
@@ -151,18 +171,10 @@ const REQUIRED = [
       'data/trait.json',
       'sim/index.js',
       'i18n/en.json',
-      ...(['hsr-castorice', 'hsr-topaz', 'hsr-jing-yuan'].includes(id) ? ['data/token.json'] : []),
-      ...([
-        'hsr-topaz',
-        'hsr-fugue',
-        'hsr-cerydra',
-        'hsr-pearl',
-        'hsr-aventurine',
-        'hsr-yao-guang',
-        'hsr-silver-wolf-lv999',
-      ].includes(id)
-        ? ['meta/index.js']
+      ...(['hsr-castorice', 'hsr-topaz', 'hsr-jing-yuan', 'hsr-lingsha', 'hsr-summeretto-robin'].includes(id)
+        ? ['data/token.json']
         : []),
+      ...(HSR_META_SCRIPTS.has(id) ? ['meta/index.js'] : []),
     ].map((file) => `plugins/${id}/${file}`),
   ),
   'plugins/currency-protocol/modules/bonds/grand-restaurant/bond.json',
@@ -312,6 +324,32 @@ test('full and lite include author resources, refuse even tracked private plugin
       p.problems.filter((x) => !x.startsWith('missing art:') && !x.startsWith('no art under')),
       [],
     );
+  }
+});
+
+/** Every data, translation and script file a manifest names. Media is distributed separately. */
+function declaredFiles(manifest) {
+  const files = [];
+  const walk = (value) => {
+    if (typeof value === 'string') {
+      if (/^[\w./-]+\.(json|js)$/.test(value)) files.push(value);
+    } else if (value && typeof value === 'object') Object.values(value).forEach(walk);
+  };
+  for (const [key, value] of Object.entries(manifest)) if (key !== 'assets') walk(value);
+  return files;
+}
+
+test('full and lite ship every data, translation and script file the shipped plugins declare', () => {
+  for (const lite of [false, true]) {
+    const files = new Set(plan(ROOT, { lite, allowDirty: true, scan: false, measure: false }).files);
+    const manifests = [...files].filter((file) => /^plugins\/(hsr|currency)-[^/]+\/plugin\.json$/.test(file));
+    assert.ok(manifests.includes('plugins/hsr-evanescia/plugin.json'));
+    const missing = manifests.flatMap((file) =>
+      declaredFiles(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')))
+        .map((rel) => path.posix.join(path.posix.dirname(file), rel))
+        .filter((rel) => !files.has(rel)),
+    );
+    assert.deepEqual(missing, [], lite ? 'lite' : 'full');
   }
 });
 

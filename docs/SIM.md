@@ -37,7 +37,7 @@ hits any enemy occupying that tile, including late arrivals. Each vehicle can hi
 The arriving vehicle owns the overlapping coupler [ASSUMED]. The final carriage covers its full ten tiles,
 so collisions remain active until the tail clears the lane.
 
-[ASSUMED] Each vehicle checks the Space Anchor's tile against the owner's active Sunday skill ranges at impact.
+[ASSUMED] Each vehicle checks at impact whether the Space Anchor's tile is in the attack range of one of the owner's Sundays whose Benison bonus (4s after a cast) is running.
 Only the strongest Benison applies. Engine and carriage hits keep a null damage source. The first non-reserve
 Silver Rail operator in the owner's starting lineup receives damage and kill credit for that player's trains.
 After the engine hits a surviving enemy,
@@ -1036,6 +1036,9 @@ The handler must register new target-specific state and preserve the source and 
 `durationResolved: true, spread: true` when applying the copy. Plain strongest effects use `applyStrongest` with these
 same options to preserve the recipient's strongest value and expiry chain; the origin's dormant tail is not copied.
 
+A neutral mark can opt in to spreading with the tag `hsr:spreadableMark` (The Herta's Decipher). It counts as one kind for the
+roll, but never as a debuff: no duration extension and no payout bonus.
+
 [ASSUMED] Effects marked `spreadable: false` or legacy callback-bearing buffs without a target-specific handler still
 count as negative effects for the five-member payout, but are not eligible for generic spread. This prevents legacy
 custom callbacks that close over the originating target (e.g. mixed-roster Arknights effects) from leaking state across
@@ -1153,6 +1156,7 @@ consumes a once-hook. These are identity scopes, not predicate callbacks. `battl
 | `skillStart` / `skillEnd` | `{ unit, skill, reason }` | mutate `skill.ammoLeft` / `skill.timeLeft` in skillStart (bullets added there raise `skill.ammoMax`, the ammo bar's full mark) |
 | `ammoUsed` | `{ unit, left, skill }` | per ammo consumed |
 | `spGain` | `{ unit, amount, reason:'time' \| 'attack' \| 'hurt' \| 'init' \| …, skill }` | mutable `amount` (time gains fire every tick) |
+| `spLoss` | `{ unit, amount, reason:'cast' \| 'drain', skill }` | SP that left the bar: a paid cast's cost, or SP an effect took. Free and extra casts spend none |
 | `beforeStatus` | `{ source, target, status, duration, value, cancel }` | set `cancel` (e.g. 浓缩嗅盐) |
 | `statusApplied` | `{ source, target, status, duration, value, entered }` | after immunity check; `duration` = final (after 抵抗 / weight); `entered` = newly started (not a refresh) |
 | `blocked` | `{ blocker, enemy }` | enemy became blocked |
@@ -2147,7 +2151,7 @@ The [Heal style](../plugins/currency-protocol/modules/bonds/healing/README.md) t
 
 `battle.applyDot(target, { source, key, ticks, atkRatio, type: "arts" })` costs one plugin action and adds the plugin tag. Use `amount` instead of `atkRatio` for flat damage. Independent applications tick after each interval (default 1s, minimum one simulation frame). Detonation leaves the clock unchanged. Provide a nonblank string key and a finite positive atkRatio (or a finite positive amount when atkRatio is absent or null). Invalid requests return null. Limits are 600 ticks including extensions and 256 simultaneous periodic effects per target across keys.
 
-`battle.detonateDots(targets, scale = 1)` triggers every periodic effect on the targets at once for `scale` of its damage. `battle.reduceToughness(source, target, base, bonuses)` applies the Break rules, with optional `efficiency`, `damage`, `effect` and `superBreak` bonuses. Each costs one plugin action. Both reuse the rules behind the Damage over Time and Break bonds and work without the bond.
+`battle.detonateDots(targets, scale = 1)` triggers every periodic effect on the targets at once for `scale` of its damage. `battle.reduceToughness(source, target, base, bonuses)` applies the Break rules, with optional `efficiency`, `damage`, `effect` and `superBreak` bonuses. Each reduction that lands emits `hsr:toughnessReduced` with `{ source, target, amount, broke }` (a broken enemy prevents it, so nothing fires). Each costs one plugin action. Both reuse the rules behind the Damage over Time and Break bonds and work without the bond.
 
 After target validation, `hsr:beforeToughness` exposes `source`, `target` and two mutable bonuses for this hit. Add fractions to `efficiency` and Break Effect points to `effect`. These bonuses apply before the bond modifiers and are discarded after settlement.
 
@@ -2161,7 +2165,7 @@ While a player has the bond active, `battle.littleGiants.covers(unit)` tells whe
 
 ### Elation
 
-The shared bond emits `hsr:ahaMoment` every 30s from the first damaging contact per player. Each window lasts 14 + 0.01 × layers seconds (maximum 30). An early restart closes the previous window. Each member contributes actual positive SP gained after the cap, excluding initialization. `battle.elation.gain(unit, amount)` adds it, multiplied by the unit's `punchlineMul` (default 1, Sparxie sets 2). `teams.get(playerId).points` is the live pool. Every gain emits `hsr:punchlineGain` with `{ ownerId, unit, amount }` at that moment (`amount` after the multiplier): react to the event, not to changes of `points`, which a window's end reduces. The team keeps half at five members and zero otherwise. During the window each member's direct basic attack (including skill-enhanced basic attacks) or direct skill hit uses its own multiplier × (800 + layers + purchased base bonuses) × (1 + 2 × P / (P + 300)), where P is [current Punchline](https://claude.ai/artifact/G1BYHTpFHgkvSbQ51YKpUx#formulas), ignoring ATK, outgoing boosts, DEF and RES while preserving shields. The multiplier is the hit's amount × `mul` ÷ the source's ATK, read before `hit` handlers, so 40% ATK becomes 40% of the Elation base. A hit stated directly in Elation DMG sets `dmg.elationScale` instead (Silver Wolf LV.999). DoT ticks (including skill-applied DoT) and other non-attack damage retain their normal values. Explicitly tagged Elation damage, such as Trailblazer's train impact, still uses the formula outside the window, and without an active bond uses the plain base of 800. Shared Punchline adds 50 only during that battle's windows. A `hit` handler may set `dmg.elationMul` for a dedicated Elation DMG bonus (Yao Guang), which scales the formula result. The Trailblazer listens for the event without starting a second clock.
+The shared bond emits `hsr:ahaMoment` every 30s from the first damaging contact per player. Each window lasts 14 + 0.01 × layers seconds (maximum 30). An early restart closes the previous window. Each member contributes actual positive SP gained after the cap, excluding initialization. `battle.elation.gain(unit, amount)` adds it, multiplied by the unit's `punchlineMul` (default 1, Sparxie sets 2). `teams.get(playerId).points` is the live pool. Every gain emits `hsr:punchlineGain` with `{ ownerId, unit, amount }` at that moment (`amount` after the multiplier): react to the event, not to changes of `points`, which a window's end reduces. That reduction emits `hsr:punchlineLoss` with `{ ownerId, amount }`. The team keeps half at five members and zero otherwise. During the window each member's direct basic attack (including skill-enhanced basic attacks) or direct skill hit uses its own multiplier × (800 + layers + purchased base bonuses) × (1 + 2 × P / (P + 300)), where P is [current Punchline](https://claude.ai/artifact/G1BYHTpFHgkvSbQ51YKpUx#formulas), ignoring ATK, outgoing boosts, DEF and RES while preserving shields. The multiplier is the hit's amount × `mul` ÷ the source's ATK, read before `hit` handlers, so 40% ATK becomes 40% of the Elation base. A hit stated directly in Elation DMG sets `dmg.elationScale` instead (Silver Wolf LV.999). DoT ticks (including skill-applied DoT) and other non-attack damage retain their normal values. Explicitly tagged Elation damage, such as Trailblazer's train impact, still uses the formula outside the window, and without an active bond uses the plain base of 800. Shared Punchline adds 50 only during that battle's windows. A `hit` handler may set `dmg.elationMul` for a dedicated Elation DMG bonus (Yao Guang), which scales the formula result. The Trailblazer listens for the event without starting a second clock.
 
 ### Ground patrol summons
 
