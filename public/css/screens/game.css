@@ -5324,7 +5324,7 @@
 }
 .trial-tabs button[aria-pressed='true'] {
   background: var(--accent-500);
-  color: var(--bg-0);
+  color: var(--text-on-accent);
 }
 .trial-kpis {
   grid-template-columns: repeat(3, 1fr);
