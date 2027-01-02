@@ -5,6 +5,7 @@
 
 import { settleElation } from '../elation.js';
 import { PHASE, layerGainRoom } from '../../../shared/constants.js';
+import { noteBattleLayers } from '../../../shared/layerSources.js';
 import { uniteSurvivors } from '../unite.js';
 import { buildResult } from '../results.js';
 import { FLOW_TICKER_PRIORITY, DELAYS } from './common.js';
@@ -21,6 +22,7 @@ export class MatchSettle {
     for (const ps of this.order)
       if (ps.pendingLayerGains) {
         ps.pendingLayerGains = null;
+        ps.pendingLayerSources = null;
         ps.dirty();
       }
     const cap = this.gd.lpCapPerRound;
@@ -97,6 +99,7 @@ export class MatchSettle {
         const add = layerGainRoom(before, Math.floor(n));
         if (!(add > 0)) continue;
         ps.layers[bondId] = before + add;
+        noteBattleLayers(ps.layerSources, bondId, add, r.layerSources?.[bondId]);
         if (ps.trialHistory) {
           const row = ps.trialHistory.at(-1);
           row.layers += add;

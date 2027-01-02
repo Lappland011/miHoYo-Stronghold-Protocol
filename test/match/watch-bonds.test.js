@@ -25,6 +25,7 @@ import { composed } from '../helpers/currencyRoster.js';
 import { officialModeId } from '../../shared/versions.js';
 import { snapHud } from '../../public/js/ui/gameLogic.js';
 import { FakeBattle } from './fakeBattle.js';
+import { ownLayerSources } from '../../public/js/ui/watchBonds.js';
 
 const row = (h, pid) => h.m.publicView().players.find((p) => p.playerId === pid);
 const entry = (list, id) => (list || []).find((b) => b.bondId === id) || null;
@@ -394,10 +395,29 @@ test('Girls Band removes only the opening boost on b.end and keeps real gains th
   e.battle.addLayers('p_0', high, 3, 'test');
   r.advance(100);
   assert.equal(layers()[other], 31);
+  const sources = () => {
+    const { bondLayers, bondLayerSources, bondLayerTemps } = r.store.get().match.battle;
+    const priv = { bonds: [{ bondId: other, layers: 7 }], layerSources: { [other]: { 'chess:a': 7 } } };
+    const of = (p) =>
+      ownLayerSources({
+        priv: p,
+        bondId: other,
+        live: bondLayers.p_0,
+        liveSources: bondLayerSources.p_0,
+        liveTemps: bondLayerTemps.p_0,
+      });
+    // the second view already carries the battle's gain
+    return [
+      of(priv),
+      of({ bonds: [{ bondId: other, layers: 8 }], layerSources: { [other]: { 'chess:a': 7, other: 1 } } }),
+    ];
+  };
+  for (const list of sources()) assert.deepEqual(list, { 'chess:a': 7, other: 1, [`temp:${id}`]: 23 });
   r.net.emit('b.end', { battleId: start.battleId, reason: 'forced' });
   r.store.patch('match', { public: { phase: 'SETTLE' } });
   assert.equal(e.result.perPlayer.p_0.layerGains[other], 1);
   assert.equal(layers()[other], 8);
+  for (const list of sources()) assert.deepEqual(list, { 'chess:a': 7, other: 1 }, 'gone with the battle');
   assert.equal(layers()[id], 32);
   assert.equal(layers()[high], 43);
 });
@@ -549,7 +569,7 @@ test('server-run Quintet snapshots stream 9 to 0 and restore a silenced member o
   t.after(() => h.m.dispose());
   h.toPrep(1, { band: h.m.gd.bandIds()[0] });
   const ps = h.ps('p_0');
-  for (const suffix of ['049', '036']) {
+  for (const suffix of ['025', '036']) {
     const chessId = 'chess_x_currency_roster_test_' + suffix + '_a';
     give(h.m, ps, chessId, 'board', legalTileFor(h.m, ps, chessId));
   }
@@ -557,7 +577,7 @@ test('server-run Quintet snapshots stream 9 to 0 and restore a silenced member o
   assert.ok(h.drive(() => h.m.phase === PHASE.COMBAT && h.m.fields.length === 2));
   const battle = h.m.fields.find((f) => f.fieldId === 'n:p_0').battle;
   h.sched.advance(100);
-  const leader = battle.allyUnits.find((u) => u.defId.endsWith('049_a'));
+  const leader = battle.allyUnits.find((u) => u.defId.endsWith('025_a'));
   const waiting = battle.allyUnits.find((u) => u.defId.endsWith('036_a'));
   assert.ok(leader?.deployed && waiting?.deployed);
   battle.addBuff(waiting, { key: 'test:silence', flags: { silence: true } });

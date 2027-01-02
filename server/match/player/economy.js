@@ -6,6 +6,7 @@
 
 import { rollMiracles, onCharacterBought } from '../elation.js';
 import { ERR, PHASE, layerGainRoom } from '../../../shared/constants.js';
+import { noteLayers } from '../../../shared/layerSources.js';
 import { ruleOption } from '../../../shared/plugins/rules.js';
 import { freeSlot } from '../board.js';
 import { computeBonds } from '../bondsMeta.js';
@@ -50,15 +51,17 @@ export class PlayerEconomy {
 
   /**
    * Bond layer gain (prep-side). `requireActive` = "使已激活的【X】层数+N". Returns layers added: at most the room left
-   * under BOND_LAYER_CAP (999, shared/constants.js) — a gain at the cap adds 0 and dispatches nothing.
+   * under BOND_LAYER_CAP (999, shared/constants.js) — a gain at the cap adds 0 and dispatches nothing. `source`: a
+   * shared/layerSources.js key, for the 叠层详情 list only.
    */
-  addLayers(bondId, n, { requireActive = false, reason = '' } = {}) {
+  addLayers(bondId, n, { requireActive = false, reason = '', source = 'other' } = {}) {
     if (!this.gd.bond(bondId) || !Number.isFinite(n) || n <= 0) return 0;
     if (requireActive && !(this.bonds[bondId] && this.bonds[bondId].active)) return 0;
     const before = this.layers[bondId] || 0;
     const add = layerGainRoom(before, Math.floor(n));
     if (add <= 0) return 0;
     this.layers[bondId] = before + add;
+    noteLayers(this.layerSources, bondId, source, add);
     if (reason !== 'test' && this.trialHistory) this.trialHistory.at(-1).layers += add;
     this.recompute();
     // A live prep gain, not a view delta: reconnects and combat-result backfill must not replay the cue.
@@ -85,7 +88,7 @@ export class PlayerEconomy {
   }
 
   _rollChessSlot() {
-    const id = this.m.pool.roll(this.m.rngShop, { maxTier: this.shop.level });
+    const id = this.m.pool.roll(this.m.rngShop, { maxTier: Math.max(this.shop.level, this.m.pool.shopFloor ?? 1) });
     return id ? { kind: 'chess', id, basePrice: this.gd.chessPrice(id), frozen: false, sold: false } : null;
   }
 
@@ -169,7 +172,7 @@ export class PlayerEconomy {
       if (cur && cur.frozen) continue;
       if (hasBond(cur)) continue;
       const id = this.m.pool.roll(this.m.rngShop, {
-        maxTier: this.shop.level,
+        maxTier: Math.max(this.shop.level, this.m.pool.shopFloor ?? 1),
         filter: (cid) => {
           const rec = this.gd.chess(cid);
           return !!(rec && Array.isArray(rec.bonds) && rec.bonds.includes(job.bond));
