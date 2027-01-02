@@ -82,7 +82,7 @@ const write = (name, doc) => {
 // Keep the full workbook above for membership checks. Standalone kits own both
 // forms and must never receive a second shop entry or a placeholder reward.
 const templates = source.characters.filter((c) => !c.standalonePlugin);
-assert.equal(templates.length, 29);
+assert.equal(templates.length, 22);
 const operators = templates.map((c) => {
   const id = c.id;
   const position = positions[c.profession.split('+')[0]];
@@ -200,16 +200,17 @@ for (const file of ['bands', 'choices', 'effects']) {
   const visit = (value, path = []) => {
     if (typeof value === 'string' && /^chess_char_.*_a$/.test(value) && chess[value]) {
       if (!replacements.has(value)) {
-        const tier = chess[value].tier;
-        // No tier-one placeholders remain. Keep choice pools valid even without script plugins.
-        const poolTier = tier === 1 ? 2 : tier;
+        // A tier whose characters all have plugins leaves no placeholder. Take the next tier up then, and use its
+        // pieces again when there are more grants than pieces, so the pools stay valid without script plugins.
+        let tier = chess[value].tier;
+        while (tier < 5 && !operators.some((op) => op.chess.tier === tier)) tier++;
         const candidates = operators
-          .filter((op) => op.chess.tier === poolTier)
+          .filter((op) => op.chess.tier === tier)
           .sort((a, b) => a.charId.localeCompare(b.charId));
-        const index = nextByTier.get(poolTier) ?? 0;
-        assert.ok(index < candidates.length, value);
-        replacements.set(value, candidates[index].charId.replace(/^char_x_/, 'chess_x_') + '_a');
-        nextByTier.set(poolTier, index + 1);
+        assert.ok(candidates.length, value);
+        const index = nextByTier.get(tier) ?? 0;
+        replacements.set(value, candidates[index % candidates.length].charId.replace(/^char_x_/, 'chess_x_') + '_a');
+        nextByTier.set(tier, index + 1);
       }
       fixedGrants.push({ op: 'set', file, path, value: replacements.get(value) });
     } else if (value && typeof value === 'object') {

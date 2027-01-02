@@ -302,13 +302,20 @@ export class SkillRuntime {
     if (this.spCost <= 0) this.charges = this.maxCharges;
   }
 
-  /** Report actual combat drains separately from deployment carry and skill costs. */
+  /** Report SP that left the bar: spent by a cast (`reason` 'cast') or taken by an effect ('drain'). */
+  lostSp(amount, reason) {
+    const b = this.battle;
+    if (amount > 1e-9 && b._hooks.spLoss) b.emit('spLoss', { unit: this.unit, amount, reason, skill: this });
+  }
+
+  /** An effect takes SP away. Deployment carry and skill costs do not go through here. */
   loseSp(amount) {
     if (!(amount > 0)) return;
     const before = this.spTotal;
     this.setSpTotal(Math.max(0, before - amount));
-    if (before > this.spTotal) this.battle.emit('spLoss', { unit: this.unit, amount: before - this.spTotal });
+    this.lostSp(before - this.spTotal, 'drain');
   }
+
   /**
    * Called on every (re)deployment. `carry` = { sp } for unite (联防) helpers: their 技力 at the end of their own combat
    * (unitsEnd `sp` = spTotal, rebuilt into charges here). Nothing else of the skill is carried — PRTS 卫戍协议/帮助 §联防阶段
@@ -721,6 +728,7 @@ export class SkillRuntime {
       const wasFull = this.charges >= this.maxCharges;
       this.charges--;
       if (this.maxCharges === 1 || wasFull) this.sp = 0;
+      this.lostSp(this.spSpent, 'cast');
     }
     this.activations++;
     // Timed skills and attack overrides may end on a later tick. Keep this choice with the cast.
