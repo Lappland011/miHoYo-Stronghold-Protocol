@@ -88,6 +88,28 @@ test('max and manual trials respect adjacency, special events, separate caps and
   assert.equal(calc([{ ...healer[0], rank: 2 }, healer[1]]).a, 5);
   assert.deepEqual(calc(healer, [{ ...blankTrial(14), alive: false }, blankTrial(47)]), {});
 });
+test('deployed Natasha counts surviving pairs even after falling, in both forms', () => {
+  const bonds = { a: { active: true, layers: 3 } };
+  const rows = [{ ...blankTrial(1), alive: false }, blankTrial(2), blankTrial(3)];
+  for (const rank of [1, 2]) {
+    const board = [{ uid: 1, num: 35, rank }, { uid: 2 }, { uid: 3 }];
+    assert.deepEqual(trialGains(board, rows, bonds), { a: rank });
+    assert.deepEqual(trialGains(board, [...rows.slice(0, 2), { ...blankTrial(3), alive: false }], bonds), {});
+  }
+});
+
+test('Natasha breaks highest-active ties by ascending ID regardless of insertion order', () => {
+  const board = [{ uid: 1, num: 35, rank: 1 }, { uid: 2 }];
+  const rows = [blankTrial(1), blankTrial(2)];
+  const active = { active: true, layers: 3 };
+  for (const bonds of [
+    { z: active, a: active },
+    { a: active, z: active },
+  ]) {
+    assert.deepEqual(trialGains(board, rows, bonds), { a: 1 });
+  }
+});
+
 test('simulated win settles once and records actual income and permanent gains in both runners', (t) => {
   const set = composed(t);
   for (const clientCombat of [false, true]) {

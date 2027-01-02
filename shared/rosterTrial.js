@@ -81,15 +81,16 @@ export function maximumTrial(board) {
 export function trialGains(board, rows, bonds) {
   const byId = new Map(rows.map((x) => [x.uid, x]));
   const gains = {};
+  function grantBond(id, amount) {
+    if (!bonds[id]?.active) return;
+    const prior = gains[id] ?? 0;
+    const n = layerGainRoom((bonds[id].layers ?? 0) + prior, amount);
+    if (n > 0) gains[id] = prior + n;
+  }
   function grant(target, base, events, field) {
     if (!base) return;
     const bonus = field.filter((a) => a.num === 11 && front(field, a) === target).reduce((sum, p) => sum + p.rank, 0);
-    for (const id of new Set(target.bonds)) {
-      if (!bonds[id]?.active) continue;
-      const prior = gains[id] ?? 0;
-      const n = layerGainRoom((bonds[id].layers ?? 0) + prior, base + events * bonus);
-      if (n > 0) gains[id] = prior + n;
-    }
+    for (const id of new Set(target.bonds)) grantBond(id, base + events * bonus);
   }
   for (const t of triggers(board)) {
     let used = 0,
@@ -105,13 +106,17 @@ export function trialGains(board, rows, bonds) {
   }
   const survivors = board.filter((p) => byId.get(p.uid)?.alive ?? true);
   for (const p of survivors) if (p.num === 14) for (const target of survivors) grant(target, p.rank, 1, survivors);
-  for (const p of survivors) {
+  // Match highestActivePerPair in dslMeta: every deployed Natasha triggers, even if defeated.
+  const pairs = Math.floor(survivors.length / 2);
+  if (!pairs) return gains;
+  const layers = (id) => (bonds[id].layers ?? 0) + (gains[id] ?? 0);
+  for (const p of board) {
     if (p.num !== 35) continue;
-    const layers = (id) => (bonds[id].layers ?? 0) + (gains[id] ?? 0);
-    const best = Object.keys(bonds)
-      .filter((id) => bonds[id].active)
-      .sort((a, b) => layers(b) - layers(a))[0];
-    if (best) grant({ ...p, bonds: [best] }, Math.floor(survivors.length / 2) * p.rank, 1, survivors);
+    let best = null;
+    for (const id of Object.keys(bonds).sort()) {
+      if (bonds[id].active && (best === null || layers(id) > layers(best))) best = id;
+    }
+    if (best !== null) grantBond(best, pairs * p.rank);
   }
   return gains;
 }
